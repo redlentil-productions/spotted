@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.7';
+const SPOTTED_VERSION = '1.8';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -34,9 +34,34 @@ function cams_config(): array {
     return $data;
 }
 
-/** Cams shown on the site: all but trial cams, which are watched without alerts while being tuned. */
+/**
+ * Preview mode shows trial cams too, for whoever is tuning them. Visiting ?preview=1 turns it on
+ * for this browser (a cookie, kept 30 days) and ?preview=0 turns it off. It isn't a secret or a
+ * login: it only reveals cams that aren't finished yet. Call it once before any output so the
+ * cookie can be set; later calls reuse the answer.
+ */
+function preview_mode(): bool {
+    static $on = null;
+    if ($on === null) {
+        $q = $_GET['preview'] ?? null;
+        if ($q === '1' || $q === '0') {
+            $on = $q === '1';
+            if (!headers_sent()) {
+                setcookie('spotted_preview', $on ? '1' : '', [
+                    'expires' => $on ? time() + 30 * 86400 : time() - 3600,
+                    'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax',
+                ]);
+            }
+        } else {
+            $on = ($_COOKIE['spotted_preview'] ?? '') === '1';
+        }
+    }
+    return $on;
+}
+
+/** Cams shown on the site: all but trial cams (watched without alerts while being tuned), unless previewing. */
 function listed_cams(): array {
-    return array_filter(cams(), fn($c) => empty($c['trial']));
+    return preview_mode() ? cams() : array_filter(cams(), fn($c) => empty($c['trial']));
 }
 
 /** Zoos with at least one listed cam, keyed by slug, in cams.json order. */
@@ -311,25 +336,32 @@ function rules_match_cam(array $rules, array $cam): bool {
 }
 
 /** Confirmed subscribers whose rules cover a cam: rows with id, email, token. */
+/** Confirmed subscribers, keyed by id, each with their 'rules'. */
+function confirmed_subscribers(): array {
+    $rows = db()->query('SELECT s.id, s.email, s.token, r.kind, r.value FROM subscribers s
+        JOIN subscription_rules r ON r.subscriber_id = s.id WHERE s.confirmed = 1 ORDER BY s.id')->fetchAll();
+    $subs = [];
+    foreach ($rows as $r) {
+        $subs[$r['id']] = $subs[$r['id']] ?? ['id' => (int)$r['id'], 'email' => $r['email'], 'token' => $r['token'], 'rules' => []];
+        $subs[$r['id']]['rules'][] = [$r['kind'], $r['value']];
+    }
+    return $subs;
+}
+
 function subscribers_for_cam(string $slug): array {
-    // Each row also carries the subscriber's 'rules'.
     $cam = cams()[$slug] ?? null;
     if ($cam === null) {
         return [];
     }
-    $rows = db()->query('SELECT s.id, s.email, s.token, r.kind, r.value FROM subscribers s
-        JOIN subscription_rules r ON r.subscriber_id = s.id WHERE s.confirmed = 1 ORDER BY s.id')->fetchAll();
-    $subs = [];
-    $rules = [];
-    foreach ($rows as $r) {
-        $subs[$r['id']] = ['id' => (int)$r['id'], 'email' => $r['email'], 'token' => $r['token']];
-        $rules[$r['id']][] = [$r['kind'], $r['value']];
-    }
+    return array_values(array_filter(confirmed_subscribers(), fn($s) => rules_match_cam($s['rules'], $cam)));
+}
+
+/** How many confirmed subscribers each of these cams would alert, keyed by cam slug. */
+function follower_counts(array $cams): array {
+    $subs = confirmed_subscribers();
     $out = [];
-    foreach ($subs as $id => $s) {
-        if (rules_match_cam($rules[$id], $cam)) {
-            $out[] = $s + ['rules' => $rules[$id]];
-        }
+    foreach ($cams as $slug => $cam) {
+        $out[$slug] = count(array_filter($subs, fn($s) => rules_match_cam($s['rules'], $cam)));
     }
     return $out;
 }
@@ -460,7 +492,8 @@ function page_header(string $title): void {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?></title>
-<link rel="stylesheet" href="style.css?v=<?= SPOTTED_VERSION ?>">
+<?php if (preview_mode()): ?><meta name="robots" content="noindex">
+<?php endif; ?><link rel="stylesheet" href="style.css?v=<?= SPOTTED_VERSION ?>">
 </head>
 <body>
 <header class="top"><a href="./" class="brand">Spotted<span>.</span></a>

@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 
+preview_mode(); // before any output: ?preview=1 sets its cookie
+
 $zoos = site_zoos();
 $animals = site_animals();
 $filter = filter_from_query($_GET);
@@ -25,6 +27,7 @@ foreach ($cams as $slug => $cam) {
     ], $rows);
 }
 $recent = recent_sightings_for(array_keys($cams), 24);
+$followers = follower_counts($cams);
 $what = $filter ? describe_rules($filter)[0] : '';
 $flash = $_GET['m'] ?? '';
 $messages = [
@@ -36,6 +39,9 @@ $messages = [
 
 page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
 ?>
+<?php if (preview_mode()): ?>
+<p class="flash preview">Preview: trial cams are shown, marked "Trial". They're watched and their detections saved here, but nobody is alerted about them yet. <a href="./?preview=0">Leave preview</a></p>
+<?php endif; ?>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
 <?php endif; ?>
@@ -77,21 +83,22 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
   <?php endif; ?>
   <section class="cams">
   <?php foreach ($zooCams as $slug => $cam): $s = $latest[$slug]; ?>
-    <article class="cam<?= $cam['enabled'] ? '' : ' off' ?>">
+    <article class="cam<?= $cam['enabled'] ? '' : ' off' ?><?= empty($cam['trial']) ? '' : ' trial' ?>">
       <?php if ($s): ?>
         <a href="uploads/<?= h($s['image']) ?>" data-lightbox="cam" data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>" data-gallery="<?= h(json_encode($camPhotos[$slug], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
       <?php else: ?>
         <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Cam not live yet' ?></div>
       <?php endif; ?>
       <div class="body">
-        <h3><?= h($cam['name']) ?></h3>
+        <h3><?= h($cam['name']) ?><?php if (!empty($cam['trial'])): ?> <span class="badge">Trial</span><?php endif; ?></h3>
         <p class="meta">
           <?php if (!$cam['enabled']): ?><?= h($cam['note'] ?? 'Not being watched right now.') ?>
           <?php elseif ($s): ?>Last spotted <?= h(ago((int)$s['created_at'])) ?>
           <?php else: ?>Watching&hellip;<?php endif; ?>
+          <?php if ($cam['enabled'] && $followers[$slug] > 0): ?><span class="followers">· <?= $followers[$slug] ?> <?= $followers[$slug] === 1 ? 'person' : 'people' ?> following</span><?php endif; ?>
         </p>
         <p class="links"><a href="<?= h($cam['page']) ?>" target="_blank" rel="noopener">Watch live</a>
-        <?php if ($cam['enabled'] && ($t = ntfy_topic($slug))): ?>
+        <?php if ($cam['enabled'] && empty($cam['trial']) && ($t = ntfy_topic($slug))): ?>
           · <a href="<?= h(ntfy_server() . '/' . $t) ?>" target="_blank" rel="noopener">Push alerts (ntfy)</a>
         <?php endif; ?></p>
       </div>

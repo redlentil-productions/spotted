@@ -22,7 +22,8 @@ spotted.lentil.red (Hostinger, PHP + MySQL)
 - Each cam can have its own `"detection"` overrides and `"ignore"` polygons (0-1 coordinates) for areas to skip, such as trees, water or a timestamp.
 - The watcher's state (streaks, cooldowns, the last image from slow sources) is kept between runs in the Actions cache.
 - Source types so far: `ozolio` (`id`), `hls` (`url` of a public `.m3u8` stream: one segment is downloaded per frame) and `twitch` (`channel`: the public preview image, which changes about every 5 minutes, so each run also compares against the previous run's image).
-- A cam with `"trial": true` is watched and its detections saved, but it sends no alerts and isn't shown on the website. Use it while tuning a new cam's `ignore` areas.
+- A cam with `"trial": true` is watched and its detections are sent to the site, but nobody is emailed or pushed about them, and regular visitors don't see the cam. Use it while tuning a new cam's `ignore` areas.
+- **Preview mode** shows trial cams and their detections: visit `/?preview=1` (a cookie keeps it on in that browser for 30 days) and `/?preview=0` to leave. It isn't a login, just a way to keep unfinished cams out of sight.
 - To support another camera provider, add a `Source` subclass to `watcher/sources.py`. Only use public, unrestricted still images: leave out cams whose owner has limited where they can be shown, such as with a domain lock.
 
 ## Watcher

@@ -92,8 +92,10 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 
 ## Cams and sources
 
-- New cams start with `"trial": true`: watched and detection images saved, but no alerts and hidden on the
-  site. Before removing `trial`, review a few days of detections and draw `ignore` polygons (visitor areas,
+- New cams start with `"trial": true`: watched, and detections stored on the site with no alerts (the watcher
+  sends `trial=1`; `sighting.php` also checks its own `cams.json`). Hidden from visitors; `/?preview=1` shows them.
+  Deploy `api/sighting.php` before a watcher that posts trial sightings, or an old copy would email about them.
+  Before removing `trial`, review a few days of detections and draw `ignore` polygons (visitor areas,
   stream overlays, water, wind-blown trees) on daytime snapshots, with a 10% grid laid over them.
 - `shadow_filter` is for outdoor cams. Leave it off for indoor cams and night-mode feeds, which have no color to
   compare.
