@@ -336,25 +336,32 @@ function rules_match_cam(array $rules, array $cam): bool {
 }
 
 /** Confirmed subscribers whose rules cover a cam: rows with id, email, token. */
+/** Confirmed subscribers, keyed by id, each with their 'rules'. */
+function confirmed_subscribers(): array {
+    $rows = db()->query('SELECT s.id, s.email, s.token, r.kind, r.value FROM subscribers s
+        JOIN subscription_rules r ON r.subscriber_id = s.id WHERE s.confirmed = 1 ORDER BY s.id')->fetchAll();
+    $subs = [];
+    foreach ($rows as $r) {
+        $subs[$r['id']] = $subs[$r['id']] ?? ['id' => (int)$r['id'], 'email' => $r['email'], 'token' => $r['token'], 'rules' => []];
+        $subs[$r['id']]['rules'][] = [$r['kind'], $r['value']];
+    }
+    return $subs;
+}
+
 function subscribers_for_cam(string $slug): array {
-    // Each row also carries the subscriber's 'rules'.
     $cam = cams()[$slug] ?? null;
     if ($cam === null) {
         return [];
     }
-    $rows = db()->query('SELECT s.id, s.email, s.token, r.kind, r.value FROM subscribers s
-        JOIN subscription_rules r ON r.subscriber_id = s.id WHERE s.confirmed = 1 ORDER BY s.id')->fetchAll();
-    $subs = [];
-    $rules = [];
-    foreach ($rows as $r) {
-        $subs[$r['id']] = ['id' => (int)$r['id'], 'email' => $r['email'], 'token' => $r['token']];
-        $rules[$r['id']][] = [$r['kind'], $r['value']];
-    }
+    return array_values(array_filter(confirmed_subscribers(), fn($s) => rules_match_cam($s['rules'], $cam)));
+}
+
+/** How many confirmed subscribers each of these cams would alert, keyed by cam slug. */
+function follower_counts(array $cams): array {
+    $subs = confirmed_subscribers();
     $out = [];
-    foreach ($subs as $id => $s) {
-        if (rules_match_cam($rules[$id], $cam)) {
-            $out[] = $s + ['rules' => $rules[$id]];
-        }
+    foreach ($cams as $slug => $cam) {
+        $out[$slug] = count(array_filter($subs, fn($s) => rules_match_cam($s['rules'], $cam)));
     }
     return $out;
 }

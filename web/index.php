@@ -27,6 +27,7 @@ foreach ($cams as $slug => $cam) {
     ], $rows);
 }
 $recent = recent_sightings_for(array_keys($cams), 24);
+$followers = follower_counts($cams);
 $what = $filter ? describe_rules($filter)[0] : '';
 $flash = $_GET['m'] ?? '';
 $messages = [
@@ -94,6 +95,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
           <?php if (!$cam['enabled']): ?><?= h($cam['note'] ?? 'Not being watched right now.') ?>
           <?php elseif ($s): ?>Last spotted <?= h(ago((int)$s['created_at'])) ?>
           <?php else: ?>Watching&hellip;<?php endif; ?>
+          <?php if ($cam['enabled'] && $followers[$slug] > 0): ?><span class="followers">· <?= $followers[$slug] ?> <?= $followers[$slug] === 1 ? 'person' : 'people' ?> following</span><?php endif; ?>
         </p>
         <p class="links"><a href="<?= h($cam['page']) ?>" target="_blank" rel="noopener">Watch live</a>
         <?php if ($cam['enabled'] && empty($cam['trial']) && ($t = ntfy_topic($slug))): ?>
