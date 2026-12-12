@@ -55,3 +55,10 @@ Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_h
 3. Make sure the `mail_from` mailbox exists on lentil.red.
 
 `private/` is blocked from the web by `.htaccess`, and `uploads/` can't run scripts.
+
+### Hostinger cron trigger
+
+GitHub's scheduler runs late or skips runs, so a Hostinger cron job (every 5 minutes) runs
+`private/trigger.php`, which starts the workflow through GitHub's API during camera hours.
+It needs `github_token` in `private/config.php`: a fine-grained token limited to this
+repository with **Actions: Read and write**.

@@ -27,4 +27,8 @@ return [
 
     // How many sighting images to keep on disk.
     'keep_sightings' => 300,
+
+    // Used by private/trigger.php (Hostinger cron) to start the watcher workflow.
+    // Fine-grained GitHub token: only this repository, Actions: Read and write.
+    'github_token' => 'CHANGE_ME',
 ];
