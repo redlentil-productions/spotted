@@ -20,14 +20,30 @@ if ($token === '' || $token === 'CHANGE_ME') {
     exit(1);
 }
 
-// Only during camera hours (from cams.json), in the zoo's time zone.
-$cams = json_decode((string)file_get_contents(__DIR__ . '/cams.json'), true);
-$tz = new DateTimeZone($cams['timezone'] ?? 'America/New_York');
-$now = new DateTimeImmutable('now', $tz);
-$hm = $now->format('H:i');
-if ($hm < ($cams['hours']['start'] ?? '08:30') || $hm > ($cams['hours']['end'] ?? '18:00')) {
+// Only while at least one zoo with a live cam is within its camera hours
+// (from cams.json, in that zoo's time zone). The watcher skips the closed ones.
+$camsCfg = json_decode((string)file_get_contents(__DIR__ . '/cams.json'), true);
+$liveZoos = [];
+foreach ($camsCfg['cams'] as $c) {
+    if (!empty($c['enabled'])) {
+        $liveZoos[$c['zoo'] ?? ''] = true;
+    }
+}
+$open = false;
+foreach ($camsCfg['zoos'] ?? [] as $zoo) {
+    if (!isset($liveZoos[$zoo['slug']])) {
+        continue;
+    }
+    $hm = (new DateTimeImmutable('now', new DateTimeZone($zoo['timezone'])))->format('H:i');
+    if ($hm >= $zoo['hours']['start'] && $hm <= $zoo['hours']['end']) {
+        $open = true;
+        break;
+    }
+}
+if (!$open) {
     exit(0);
 }
+$now = new DateTimeImmutable('now');
 
 $ch = curl_init("https://api.github.com/repos/$repo/actions/workflows/$workflow/dispatches");
 curl_setopt_array($ch, [

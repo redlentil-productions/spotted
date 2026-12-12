@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Quick gate so runs outside camera hours skip the Python setup. watch.py checks
+      # each zoo's own hours from cams.json; widen this when adding a zoo in another time zone.
       - name: Check camera hours
         id: hours
         run: |

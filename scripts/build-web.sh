@@ -3,6 +3,7 @@
 # private/config.php is never included: create it on the server once.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 scripts/check-cams.py
 rm -rf dist/spotted
 mkdir -p dist/spotted
 cp -R web/. dist/spotted/

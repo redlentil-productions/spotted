@@ -75,9 +75,7 @@ if ($notify) {
     $intro = "Spotted saw movement on the {$cam['name']} cam just now.";
     ntfy_publish($slug, $title, $intro, $imageUrl, $cam['page']);
 
-    $st = $pdo->prepare('SELECT s.email, s.token FROM subscribers s JOIN subscriptions x ON x.subscriber_id = s.id WHERE s.confirmed = 1 AND x.cam = ?');
-    $st->execute([$slug]);
-    foreach ($st->fetchAll() as $row) {
+    foreach (subscribers_for_cam($slug) as $row) {
         $unsubCam = base_url() . '/unsubscribe.php?t=' . $row['token'] . '&cam=' . urlencode($slug);
         $body = "$intro\n\nWatch live: {$cam['page']}\nSnapshot: $imageUrl\n\n"
             . "Animals move around a lot, so they may have wandered off by the time you look.\n\n"

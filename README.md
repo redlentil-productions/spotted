@@ -18,7 +18,7 @@ spotted.lentil.red (Hostinger, PHP + MySQL)
   index.php         cams, latest sightings, email signup (double opt-in)
 ```
 
-- `cams.json` lists the cams (Ozolio IDs), camera hours and detection settings. It's shared by the watcher and the website.
+- `cams.json` lists the zoos (with each zoo's time zone and camera hours), the animals, and the cams (Ozolio IDs), plus detection settings. Each cam names its `zoo` and the `animals` it shows. It's shared by the watcher and the website. `scripts/check-cams.py` checks it for mistakes; `build-web.sh` runs it.
 - Each cam can have its own `"detection"` overrides and `"ignore"` polygons (0-1 coordinates) for areas to skip, such as trees, water or a timestamp.
 - The watcher's state (streaks, cooldowns) is kept between runs in the Actions cache.
 
@@ -55,6 +55,12 @@ Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_h
 3. Make sure the `mail_from` mailbox exists on lentil.red.
 
 `private/` is blocked from the web by `.htaccess`, and `uploads/` can't run scripts.
+
+Alert subscriptions are stored as rules in `subscription_rules`: each row is a zoo, an animal or a single cam.
+Rules of the same kind are alternatives, and different kinds must all match: `animal: red-panda` means every
+red panda cam at any zoo, and adding `zoo: beardsley` limits that to Beardsley. Databases from before this change
+are upgraded automatically on the first request. The old `subscriptions` table is kept as `subscriptions_v1`
+and can be dropped once you're happy with the upgrade.
 
 ### Hostinger cron trigger
 

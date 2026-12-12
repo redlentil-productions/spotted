@@ -36,7 +36,7 @@ if ($sub && $now - (int)$sub['last_mail_at'] < 600) {
 }
 
 // Changes only take effect once the address owner clicks the emailed link.
-$pending = implode(',', $picked);
+$pending = format_rules(array_map(fn($s) => ['cam', $s], $picked));
 if ($sub) {
     $pdo->prepare('UPDATE subscribers SET pending_cams = ?, last_mail_at = ? WHERE id = ?')
         ->execute([$pending, $now, $sub['id']]);

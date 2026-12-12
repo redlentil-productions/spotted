@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spotted watcher: checks the Beardsley Zoo cams for animal activity.
+"""Spotted watcher: checks the zoo cams in cams.json for animal activity.
 
 Each run takes a short burst of snapshots from every enabled cam (the Ozolio
 snapshot refreshes about once a minute), looks for movement between them, and
@@ -37,10 +37,12 @@ def load_config(path: Path) -> dict:
     return json.loads(path.read_text())
 
 
-def within_hours(cfg: dict, now: dt.datetime) -> bool:
-    start = dt.time.fromisoformat(cfg["hours"]["start"])
-    end = dt.time.fromisoformat(cfg["hours"]["end"])
-    return start <= now.time() <= end
+def within_hours(zoo: dict, now: dt.datetime) -> bool:
+    """Whether it's camera hours at a zoo, in the zoo's own time zone."""
+    local = now.astimezone(ZoneInfo(zoo["timezone"])).time()
+    start = dt.time.fromisoformat(zoo["hours"]["start"])
+    end = dt.time.fromisoformat(zoo["hours"]["end"])
+    return start <= local <= end
 
 
 def fetch_snapshot(url: str) -> bytes | None:
@@ -147,11 +149,8 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_config(Path(args.config))
-    tz = ZoneInfo(cfg["timezone"])
-    now = dt.datetime.now(tz)
-    if not args.force and not within_hours(cfg, now):
-        print(f"Outside camera hours ({now:%H:%M %Z}); nothing to do.")
-        return 0
+    zoos = {z["slug"]: z for z in cfg["zoos"]}
+    now = dt.datetime.now(dt.timezone.utc)
 
     endpoint = os.environ.get("SPOTTED_ENDPOINT", "").strip()
     secret = os.environ.get("SPOTTED_SECRET", "").strip()
@@ -167,6 +166,14 @@ def main() -> int:
     cams = [c for c in cfg["cams"] if c.get("enabled") and c.get("oid")]
     if args.cam:
         cams = [c for c in cams if c["slug"] in args.cam]
+    if not args.force:
+        closed = sorted({c["zoo"] for c in cams if not within_hours(zoos[c["zoo"]], now)})
+        if closed:
+            print(f"Outside camera hours at: {', '.join(closed)}")
+        cams = [c for c in cams if c["zoo"] not in closed]
+        if not cams:
+            print("No zoo is within camera hours; nothing to do.")
+            return 0
     base_det = cfg["detection"]
     n_frames = args.frames or base_det["burst_frames"]
     interval = base_det["burst_interval_s"] if args.interval is None else args.interval
