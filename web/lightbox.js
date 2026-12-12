@@ -54,13 +54,51 @@
   });
   box.addEventListener('close', function () { img.removeAttribute('src'); });
 
-  // Swipe left/right on touch screens.
-  var startX = null;
-  box.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  // Touch screens: swipe left/right for the next image, swipe down to close.
+  // While swiping down, the image follows the finger and fades.
+  var figure = box.querySelector('figure');
+  var startX = null, startY = 0, dragging = false;
+  function resetDrag() {
+    figure.style.transform = '';
+    figure.style.opacity = '';
+  }
+  box.addEventListener('touchstart', function (e) {
+    startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+    startY = startX === null ? 0 : e.touches[0].clientY;
+    dragging = false;
+    figure.style.transition = 'none';
+  }, { passive: true });
+  box.addEventListener('touchmove', function (e) {
+    if (startX === null) return;
+    var dx = e.touches[0].clientX - startX;
+    var dy = e.touches[0].clientY - startY;
+    if (!dragging && dy > 10 && dy > Math.abs(dx)) dragging = true;
+    if (!dragging) return;
+    e.preventDefault();
+    var d = Math.max(0, dy);
+    figure.style.transform = 'translateY(' + d + 'px)';
+    figure.style.opacity = String(Math.max(0.3, 1 - d / 400));
+  }, { passive: false });
   box.addEventListener('touchend', function (e) {
-    if (startX === null || links.length < 2) return;
+    if (startX === null) return;
     var dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    var dy = e.changedTouches[0].clientY - startY;
+    figure.style.transition = 'transform 0.2s, opacity 0.2s';
+    if (dragging) {
+      if (dy > 100) {
+        box.close();
+        figure.style.transition = 'none';
+      }
+      resetDrag();
+    } else if (links.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      show(current + (dx < 0 ? 1 : -1));
+    }
     startX = null;
+    dragging = false;
+  });
+  box.addEventListener('touchcancel', function () {
+    startX = null;
+    dragging = false;
+    resetDrag();
   });
 })();
