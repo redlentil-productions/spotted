@@ -28,12 +28,66 @@
       "cams_page": "https://www.twitch.tv/streamingourzoo",
       "timezone": "America/Edmonton",
       "hours": { "start": "08:00", "end": "20:00" }
+    },
+    {
+      "slug": "stone-zoo",
+      "name": "Stone Zoo",
+      "short_name": "Stone Zoo",
+      "location": "Stoneham, MA",
+      "site": "https://www.zoonewengland.org/stone-zoo/",
+      "cams_page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
+      "timezone": "America/New_York",
+      "hours": { "start": "09:00", "end": "17:45" }
+    },
+    {
+      "slug": "franklin-park-zoo",
+      "name": "Franklin Park Zoo",
+      "short_name": "Franklin Park Zoo",
+      "location": "Boston, MA",
+      "site": "https://www.zoonewengland.org/franklin-park-zoo/",
+      "cams_page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
+      "timezone": "America/New_York",
+      "hours": { "start": "09:00", "end": "17:00" }
+    },
+    {
+      "slug": "living-desert",
+      "name": "The Living Desert Zoo and Gardens",
+      "short_name": "The Living Desert",
+      "location": "Palm Desert, CA",
+      "site": "https://www.livingdesert.org/",
+      "cams_page": "https://www.ozolio.com/explore/ZOET00000EAD",
+      "timezone": "America/Los_Angeles",
+      "hours": { "start": "08:00", "end": "17:00" }
+    },
+    {
+      "slug": "pittsburgh",
+      "name": "Pittsburgh Zoo & Aquarium",
+      "short_name": "Pittsburgh Zoo",
+      "location": "Pittsburgh, PA",
+      "site": "https://www.pittsburghzoo.org/",
+      "cams_page": "https://www.ozolio.com/explore/QYIH00000A25",
+      "timezone": "America/New_York",
+      "hours": { "start": "09:00", "end": "17:00" }
+    },
+    {
+      "slug": "oakland",
+      "name": "Oakland Zoo",
+      "short_name": "Oakland Zoo",
+      "location": "Oakland, CA",
+      "site": "https://www.oaklandzoo.org/",
+      "cams_page": "https://www.ozolio.com/explore/NRKX000015DD",
+      "timezone": "America/Los_Angeles",
+      "hours": { "start": "09:00", "end": "17:00" }
     }
   ],
   "animals": [
     { "slug": "red-panda", "name": "Red Pandas" },
     { "slug": "river-otter", "name": "River Otters" },
-    { "slug": "spider-monkey", "name": "Spider Monkeys" }
+    { "slug": "spider-monkey", "name": "Spider Monkeys" },
+    { "slug": "gorilla", "name": "Gorillas" },
+    { "slug": "african-wild-dog", "name": "African Wild Dogs" },
+    { "slug": "cheetah", "name": "Cheetahs" },
+    { "slug": "giraffe", "name": "Giraffes" }
   ],
   "cams": [
     {
@@ -142,6 +196,70 @@
       ],
       "ignore_notes": "Stream overlay: recent-follower bar, cartoon red panda, zoo logo.",
       "note": "The stream switches between the nest box and the indoor habitat, and Twitch's preview only changes every 5 minutes, so motion is only caught when two previews in a row show the same view."
+    },
+    {
+      "slug": "stone-zoo-river-otter",
+      "name": "River Otters",
+      "zoo": "stone-zoo",
+      "animals": ["river-otter"],
+      "source": { "type": "ozolio", "id": "CID_XEEP00000C91" },
+      "page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
+      "enabled": true,
+      "trial": true,
+      "ignore": [],
+      "ignore_notes": "Not drawn yet: first snapshot was in night mode.",
+      "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "franklin-park-gorilla",
+      "name": "Gorillas",
+      "zoo": "franklin-park-zoo",
+      "animals": ["gorilla"],
+      "source": { "type": "ozolio", "id": "CID_TXOJ00000D40" },
+      "page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
+      "enabled": true,
+      "trial": true,
+      "ignore": [],
+      "ignore_notes": "Not drawn yet: first snapshot was dark (indoor exhibit, lights off)."
+    },
+    {
+      "slug": "living-desert-wild-dog",
+      "name": "African Wild Dogs",
+      "zoo": "living-desert",
+      "animals": ["african-wild-dog"],
+      "source": { "type": "ozolio", "id": "CID_ZOET00000EAD" },
+      "page": "https://www.ozolio.com/explore/ZOET00000EAD",
+      "enabled": true,
+      "trial": true,
+      "ignore": [
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 0.42], [0.0, 0.45]]
+      ],
+      "ignore_notes": "Tree canopy, the far fence and the visitor path and buildings behind it.",
+      "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "pittsburgh-cheetah",
+      "name": "Cheetahs",
+      "zoo": "pittsburgh",
+      "animals": ["cheetah"],
+      "source": { "type": "ozolio", "id": "CID_QYIH00000A25" },
+      "page": "https://www.ozolio.com/explore/QYIH00000A25",
+      "enabled": true,
+      "trial": true,
+      "ignore": [],
+      "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "oakland-giraffe",
+      "name": "Giraffes",
+      "zoo": "oakland",
+      "animals": ["giraffe"],
+      "source": { "type": "ozolio", "id": "CID_NRKX000015DD" },
+      "page": "https://www.ozolio.com/explore/NRKX000015DD",
+      "enabled": true,
+      "trial": true,
+      "ignore": [],
+      "detection": { "shadow_filter": true }
     }
   ],
   "detection": {
