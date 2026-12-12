@@ -31,6 +31,11 @@ function cams_config(): array {
     return $data;
 }
 
+/** Cams shown on the site: all but trial cams, which are watched without alerts while being tuned. */
+function listed_cams(): array {
+    return array_filter(cams(), fn($c) => empty($c['trial']));
+}
+
 /** Zoos keyed by slug. */
 function zoos(): array {
     static $zoos = null;

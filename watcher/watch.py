@@ -94,6 +94,30 @@ def motion_between(a: np.ndarray, b: np.ndarray, mask: np.ndarray, det: dict) ->
     return {"changed": changed, "blobs": blobs, "lighting": lighting, "moving": moving}
 
 
+def with_previous_image(frames: list, st: dict, prev_path: Path, now: dt.datetime, det: dict) -> list:
+    """For slow sources: drop repeated images and put the previous run's image first.
+
+    The previous image is used only if it was seen within streak_gap_min. The newest
+    image is saved for the next run.
+    """
+    distinct = [frames[0]]
+    for f in frames[1:]:
+        if f[0] != distinct[-1][0]:
+            distinct.append(f)
+    prev_at = st.get("prev_image_at")
+    fresh = prev_at and (now - dt.datetime.fromisoformat(prev_at)).total_seconds() <= det["streak_gap_min"] * 60
+    if fresh and prev_path.exists():
+        prev = prev_path.read_bytes()
+        img = decode(prev) if prev != distinct[0][0] else None
+        if img is not None:
+            distinct.insert(0, (prev, img))
+    if distinct[-1][0] != (prev_path.read_bytes() if prev_path.exists() else b""):
+        prev_path.parent.mkdir(parents=True, exist_ok=True)
+        prev_path.write_bytes(distinct[-1][0])
+        st["prev_image_at"] = now.isoformat(timespec="seconds")
+    return distinct
+
+
 def annotate(img: np.ndarray, blobs: list, work_width: int) -> np.ndarray:
     out = img.copy()
     scale = img.shape[1] / work_width
@@ -152,6 +176,7 @@ def main() -> int:
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    frames_dir = state_path.parent / "frames"
 
     cams = [c for c in cfg["cams"] if c.get("enabled")]
     if args.cam:
@@ -169,10 +194,10 @@ def main() -> int:
     interval = base_det["burst_interval_s"] if args.interval is None else args.interval
 
     # Take the burst: every cam at each tick, fetched in parallel.
-    sources = {c["slug"]: make_source(c) for c in cams}
-    with cf.ThreadPoolExecutor(max_workers=len(sources) or 1) as pool:
-        ready = dict(zip(sources, pool.map(lambda s: s.prepare(), sources.values())))
-    sources = {slug: s for slug, s in sources.items() if ready[slug]}
+    all_sources = {c["slug"]: make_source(c) for c in cams}
+    with cf.ThreadPoolExecutor(max_workers=len(all_sources) or 1) as pool:
+        ready = dict(zip(all_sources, pool.map(lambda s: s.prepare(), all_sources.values())))
+    sources = {slug: s for slug, s in all_sources.items() if ready[slug]}
     bursts: dict[str, list[tuple[bytes, np.ndarray]]] = {c["slug"]: [] for c in cams}
     for i in range(n_frames):
         if i:
@@ -190,6 +215,14 @@ def main() -> int:
         det = {**base_det, **cam.get("detection", {})}
         frames = bursts[slug]
         st = state.setdefault(slug, {"streak": 0, "last_alert": 0})
+        slow = all_sources[slug].slow
+        if slow and frames:
+            frames = with_previous_image(frames, st, frames_dir / f"{slug}.jpg", now, det)
+            if len(frames) < 2:
+                # No new image since the last run: keep the streak as it is.
+                print(f"{slug}: no new image yet streak={st['streak']}")
+                summary.append((slug, "no new image", 0.0, st["streak"], ""))
+                continue
         if len(frames) < 2:
             print(f"{slug}: not enough frames ({len(frames)})")
             summary.append((slug, "no frames", 0.0, st["streak"], ""))
@@ -224,8 +257,8 @@ def main() -> int:
             stamp = now.strftime("%Y%m%d-%H%M%S")
             (out_dir / f"{slug}-{stamp}.jpg").write_bytes(enc.tobytes())
             if st["streak"] >= det["confirm_runs"] and cooldown_ok:
-                if dry:
-                    note = "would alert"
+                if dry or cam.get("trial"):
+                    note = "would alert" + (" (trial cam)" if cam.get("trial") else "")
                     st["last_alert"] = time.time()
                 elif send_alert(endpoint, secret, cam, enc.tobytes(), score, now.isoformat(timespec="seconds")):
                     note = "alerted"

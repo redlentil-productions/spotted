@@ -9,6 +9,25 @@
       "cams_page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/",
       "timezone": "America/New_York",
       "hours": { "start": "08:30", "end": "18:00" }
+    },
+    {
+      "slug": "chattanooga",
+      "name": "Chattanooga Zoo",
+      "short_name": "Chattanooga Zoo",
+      "location": "Chattanooga, TN",
+      "site": "https://www.chattzoo.org/",
+      "cams_page": "https://www.chattzoo.org/streams/?id=60026",
+      "timezone": "America/New_York",
+      "hours": { "start": "09:00", "end": "17:00" }
+    },
+    {
+      "slug": "edmonton",
+      "name": "Edmonton Valley Zoo",
+      "short_name": "Edmonton Valley Zoo",
+      "location": "Edmonton, AB",
+      "cams_page": "https://www.twitch.tv/streamingourzoo",
+      "timezone": "America/Edmonton",
+      "hours": { "start": "08:00", "end": "20:00" }
     }
   ],
   "animals": [
@@ -83,6 +102,39 @@
       "enabled": false,
       "ignore": [],
       "note": "No feed until Pabu debuts in the Natt Family Habitat."
+    },
+    {
+      "slug": "chattanooga-red-panda",
+      "name": "Red Pandas",
+      "zoo": "chattanooga",
+      "animals": ["red-panda"],
+      "source": { "type": "hls", "url": "https://cha-fi1-prd-vid-str-002.epbfi.com/live/redpanda.stream/playlist.m3u8" },
+      "page": "https://www.chattzoo.org/streams/?id=60026",
+      "enabled": true,
+      "trial": true,
+      "ignore": [
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 0.06], [0.0, 0.06]],
+        [[0.17, 0.06], [0.42, 0.06], [0.42, 0.16], [0.38, 0.17], [0.17, 0.22]],
+        [[0.60, 0.19], [0.70, 0.18], [0.80, 0.24], [0.92, 0.27], [0.92, 0.36], [0.60, 0.33]]
+      ],
+      "ignore_notes": "Treetops above the netting, buildings and the visitor path beyond the back fence. Ramps and platforms inside the yard are left in."
+    },
+    {
+      "slug": "edmonton-red-panda",
+      "name": "Red Pandas (indoor)",
+      "zoo": "edmonton",
+      "animals": ["red-panda"],
+      "source": { "type": "twitch", "channel": "streamingourzoo" },
+      "page": "https://www.twitch.tv/streamingourzoo",
+      "enabled": true,
+      "trial": true,
+      "ignore": [
+        [[0.0, 0.91], [1.0, 0.91], [1.0, 1.0], [0.0, 1.0]],
+        [[0.0, 0.76], [0.26, 0.76], [0.26, 1.0], [0.0, 1.0]],
+        [[0.95, 0.82], [1.0, 0.82], [1.0, 0.93], [0.95, 0.93]]
+      ],
+      "ignore_notes": "Stream overlay: recent-follower bar, cartoon red panda, zoo logo.",
+      "note": "The stream switches between the nest box and the indoor habitat, and Twitch's preview only changes every 5 minutes, so motion is only caught when two previews in a row show the same view."
     }
   ],
   "detection": {

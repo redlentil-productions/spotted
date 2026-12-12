@@ -16,7 +16,7 @@ if (($_POST['website'] ?? '') !== '') {
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $picked = array_values(array_filter(
     (array)($_POST['cams'] ?? []),
-    fn($s) => is_string($s) && isset(cams()[$s]) && cams()[$s]['enabled']
+    fn($s) => is_string($s) && isset(listed_cams()[$s]) && cams()[$s]['enabled']
 ));
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || !$picked) {
     header('Location: ./?m=bad#signup');

@@ -5,7 +5,7 @@ Alerts when the animals on [Connecticut's Beardsley Zoo cams](https://beardsleyz
 ## How it works
 
 ```
-GitHub Actions, started every 5 min by a Hostinger cron job (8:30 a.m.-6 p.m. Eastern)
+GitHub Actions, started every 5 min by a Hostinger cron job (while any zoo is within its camera hours)
   watcher/watch.py
     fetch 3 snapshots per cam, ~1 min apart (watcher/sources.py: one adapter per camera provider)
     look for movement between them (masked, brightness-compensated frame diff)
@@ -20,7 +20,9 @@ spotted.lentil.red (Hostinger, PHP + MySQL)
 
 - `cams.json` lists the zoos (with each zoo's time zone and camera hours), the animals, and the cams, plus detection settings. Each cam names its `zoo`, the `animals` it shows, and its `source`: the camera provider and its ID for the cam, such as `{ "type": "ozolio", "id": "EMB_..." }`. It's shared by the watcher and the website. `scripts/check-cams.py` checks it for mistakes; `build-web.sh` runs it.
 - Each cam can have its own `"detection"` overrides and `"ignore"` polygons (0-1 coordinates) for areas to skip, such as trees, water or a timestamp.
-- The watcher's state (streaks, cooldowns) is kept between runs in the Actions cache.
+- The watcher's state (streaks, cooldowns, the last image from slow sources) is kept between runs in the Actions cache.
+- Source types so far: `ozolio` (`id`), `hls` (`url` of a public `.m3u8` stream: one segment is downloaded per frame) and `twitch` (`channel`: the public preview image, which changes about every 5 minutes, so each run also compares against the previous run's image).
+- A cam with `"trial": true` is watched and its detections saved, but it sends no alerts and isn't shown on the website. Use it while tuning a new cam's `ignore` areas.
 - To support another camera provider, add a `Source` subclass to `watcher/sources.py`. Only use public, unrestricted still images: leave out cams whose owner has limited where they can be shown, such as with a domain lock.
 
 ## Watcher
