@@ -22,18 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+
+      # Quick gate so runs when every zoo is outside its camera hours (from cams.json)
+      # skip the Python setup. watch.py then skips the zoos that are closed.
       - name: Check camera hours
         id: hours
         run: |
-          now=$(TZ=America/New_York date +%H%M)
-          if [ "${{ inputs.force }}" = "true" ] || { [ "$now" -ge 0830 ] && [ "$now" -le 1800 ]; }; then
+          if [ "${{ inputs.force }}" = "true" ] || python3 scripts/zoo-hours.py; then
             echo "open=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Outside camera hours ($now Eastern); skipping."
           fi
-
-      - uses: actions/checkout@v4
-        if: steps.hours.outputs.open == 'true'
 
       - uses: actions/setup-python@v5
         if: steps.hours.outputs.open == 'true'

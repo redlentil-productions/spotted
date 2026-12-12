@@ -1,12 +1,47 @@
 {
-  "timezone": "America/New_York",
-  "hours": { "start": "08:30", "end": "18:00" },
-  "snapshot_url": "https://relay.ozolio.com/pub.api?cmd=poster&oid={oid}",
+  "zoos": [
+    {
+      "slug": "beardsley",
+      "name": "Connecticut's Beardsley Zoo",
+      "short_name": "Beardsley Zoo",
+      "location": "Bridgeport, CT",
+      "site": "https://beardsleyzoo.org/",
+      "cams_page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/",
+      "timezone": "America/New_York",
+      "hours": { "start": "08:30", "end": "18:00" }
+    },
+    {
+      "slug": "chattanooga",
+      "name": "Chattanooga Zoo",
+      "short_name": "Chattanooga Zoo",
+      "location": "Chattanooga, TN",
+      "site": "https://www.chattzoo.org/",
+      "cams_page": "https://www.chattzoo.org/streams/?id=60026",
+      "timezone": "America/New_York",
+      "hours": { "start": "09:00", "end": "17:00" }
+    },
+    {
+      "slug": "edmonton",
+      "name": "Edmonton Valley Zoo",
+      "short_name": "Edmonton Valley Zoo",
+      "location": "Edmonton, AB",
+      "cams_page": "https://www.twitch.tv/streamingourzoo",
+      "timezone": "America/Edmonton",
+      "hours": { "start": "08:00", "end": "20:00" }
+    }
+  ],
+  "animals": [
+    { "slug": "red-panda", "name": "Red Pandas" },
+    { "slug": "river-otter", "name": "River Otters" },
+    { "slug": "spider-monkey", "name": "Spider Monkeys" }
+  ],
   "cams": [
     {
       "slug": "river-otter",
       "name": "River Otters",
-      "oid": "EMB_NMXR000006D3",
+      "zoo": "beardsley",
+      "animals": ["river-otter"],
+      "source": { "type": "ozolio", "id": "EMB_NMXR000006D3" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/river-otter-cam/",
       "enabled": true,
       "ignore": [
@@ -18,7 +53,9 @@
     {
       "slug": "red-panda-indoor",
       "name": "Red Pandas (indoor)",
-      "oid": "EMB_ELGS00000971",
+      "zoo": "beardsley",
+      "animals": ["red-panda"],
+      "source": { "type": "ozolio", "id": "EMB_ELGS00000971" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-red-panda-cam/",
       "enabled": true,
       "ignore": []
@@ -26,7 +63,9 @@
     {
       "slug": "red-panda-outdoor",
       "name": "Red Pandas (outdoor)",
-      "oid": "CID_XYOB0000092B",
+      "zoo": "beardsley",
+      "animals": ["red-panda"],
+      "source": { "type": "ozolio", "id": "CID_XYOB0000092B" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-red-panda-cam/",
       "enabled": true,
       "ignore": [
@@ -38,7 +77,9 @@
     {
       "slug": "spider-monkey-indoor",
       "name": "Spider Monkeys (indoor)",
-      "oid": "EMB_ETRF00000976",
+      "zoo": "beardsley",
+      "animals": ["spider-monkey"],
+      "source": { "type": "ozolio", "id": "EMB_ETRF00000976" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-spider-monkey-cam/",
       "enabled": true,
       "ignore": [
@@ -49,7 +90,9 @@
     {
       "slug": "spider-monkey-outdoor",
       "name": "Spider Monkeys (outdoor)",
-      "oid": "EMB_SGPR0000096C",
+      "zoo": "beardsley",
+      "animals": ["spider-monkey"],
+      "source": { "type": "ozolio", "id": "EMB_SGPR0000096C" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-spider-monkey-cam/",
       "enabled": true,
       "ignore": [],
@@ -58,11 +101,47 @@
     {
       "slug": "baby-red-panda",
       "name": "Baby Red Panda (Pabu)",
-      "oid": "",
+      "zoo": "beardsley",
+      "animals": ["red-panda"],
+      "source": { "type": "ozolio", "id": "" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/baby-red-panda-cam/",
       "enabled": false,
       "ignore": [],
       "note": "No feed until Pabu debuts in the Natt Family Habitat."
+    },
+    {
+      "slug": "chattanooga-red-panda",
+      "name": "Red Pandas",
+      "zoo": "chattanooga",
+      "animals": ["red-panda"],
+      "source": { "type": "hls", "url": "https://cha-fi1-prd-vid-str-002.epbfi.com/live/redpanda.stream/playlist.m3u8" },
+      "page": "https://www.chattzoo.org/streams/?id=60026",
+      "enabled": true,
+      "trial": true,
+      "ignore": [
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 0.06], [0.0, 0.06]],
+        [[0.17, 0.06], [0.42, 0.06], [0.42, 0.16], [0.38, 0.17], [0.17, 0.22]],
+        [[0.60, 0.19], [0.70, 0.18], [0.80, 0.24], [0.92, 0.27], [0.92, 0.36], [0.60, 0.33]]
+      ],
+      "ignore_notes": "Treetops above the netting, buildings and the visitor path beyond the back fence. Ramps and platforms inside the yard are left in.",
+      "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "edmonton-red-panda",
+      "name": "Red Pandas (indoor)",
+      "zoo": "edmonton",
+      "animals": ["red-panda"],
+      "source": { "type": "twitch", "channel": "streamingourzoo" },
+      "page": "https://www.twitch.tv/streamingourzoo",
+      "enabled": true,
+      "trial": true,
+      "ignore": [
+        [[0.0, 0.91], [1.0, 0.91], [1.0, 1.0], [0.0, 1.0]],
+        [[0.0, 0.76], [0.26, 0.76], [0.26, 1.0], [0.0, 1.0]],
+        [[0.95, 0.82], [1.0, 0.82], [1.0, 0.93], [0.95, 0.93]]
+      ],
+      "ignore_notes": "Stream overlay: recent-follower bar, cartoon red panda, zoo logo.",
+      "note": "The stream switches between the nest box and the indoor habitat, and Twitch's preview only changes every 5 minutes, so motion is only caught when two previews in a row show the same view."
     }
   ],
   "detection": {

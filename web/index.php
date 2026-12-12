@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 
-$cams = cams();
+$cams = listed_cams();
 $latest = [];
 foreach ($cams as $slug => $_) {
     $latest[$slug] = recent_sightings(1, $slug)[0] ?? null;
@@ -67,7 +67,7 @@ page_header('Spotted: Beardsley Zoo cam alerts');
 <section class="recent">
   <h2>Recent sightings</h2>
   <div class="grid">
-  <?php foreach ($recent as $s): $cam = $cams[$s['cam']] ?? ['name' => $s['cam']]; ?>
+  <?php foreach ($recent as $s): $cam = cams()[$s['cam']] ?? ['name' => $s['cam']]; ?>
     <figure><a href="uploads/<?= h($s['image']) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="<?= h($cam['name']) ?>" loading="lazy"></a>
       <figcaption><?= h($cam['name']) ?> · <?= h(ago((int)$s['created_at'])) ?></figcaption></figure>
   <?php endforeach; ?>

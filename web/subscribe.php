@@ -16,7 +16,7 @@ if (($_POST['website'] ?? '') !== '') {
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $picked = array_values(array_filter(
     (array)($_POST['cams'] ?? []),
-    fn($s) => is_string($s) && isset(cams()[$s]) && cams()[$s]['enabled']
+    fn($s) => is_string($s) && isset(listed_cams()[$s]) && cams()[$s]['enabled']
 ));
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || !$picked) {
     header('Location: ./?m=bad#signup');
@@ -36,7 +36,7 @@ if ($sub && $now - (int)$sub['last_mail_at'] < 600) {
 }
 
 // Changes only take effect once the address owner clicks the emailed link.
-$pending = implode(',', $picked);
+$pending = format_rules(array_map(fn($s) => ['cam', $s], $picked));
 if ($sub) {
     $pdo->prepare('UPDATE subscribers SET pending_cams = ?, last_mail_at = ? WHERE id = ?')
         ->execute([$pending, $now, $sub['id']]);

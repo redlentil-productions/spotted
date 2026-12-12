@@ -12,9 +12,9 @@ $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($sub && $isPost) {
     $pdo = db();
     if ($cam !== '' && isset(cams()[$cam])) {
-        $pdo->prepare('DELETE FROM subscriptions WHERE subscriber_id = ? AND cam = ?')->execute([$sub['id'], $cam]);
+        delete_subscriber_rule((int)$sub['id'], 'cam', $cam);
     } else {
-        $pdo->prepare('DELETE FROM subscriptions WHERE subscriber_id = ?')->execute([$sub['id']]);
+        $pdo->prepare('DELETE FROM subscription_rules WHERE subscriber_id = ?')->execute([$sub['id']]);
         $pdo->prepare('DELETE FROM subscribers WHERE id = ?')->execute([$sub['id']]);
     }
 }

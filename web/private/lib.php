@@ -16,21 +16,54 @@ function config(): array {
     return $cfg;
 }
 
-/** Cam list shared with the watcher. Deployed copy first, repo copy for local dev. */
+/** cams.json, shared with the watcher. Deployed copy first, repo copy for local dev. */
+function cams_config(): array {
+    static $data = null;
+    if ($data === null) {
+        $data = ['zoos' => [], 'animals' => [], 'cams' => []];
+        foreach ([__DIR__ . '/cams.json', __DIR__ . '/../../cams.json'] as $p) {
+            if (is_file($p)) {
+                $data = array_merge($data, json_decode((string)file_get_contents($p), true));
+                break;
+            }
+        }
+    }
+    return $data;
+}
+
+/** Cams shown on the site: all but trial cams, which are watched without alerts while being tuned. */
+function listed_cams(): array {
+    return array_filter(cams(), fn($c) => empty($c['trial']));
+}
+
+/** Zoos keyed by slug. */
+function zoos(): array {
+    static $zoos = null;
+    if ($zoos === null) {
+        $zoos = array_column(cams_config()['zoos'], null, 'slug');
+    }
+    return $zoos;
+}
+
+/** Animals (species) keyed by slug. */
+function animals(): array {
+    static $animals = null;
+    if ($animals === null) {
+        $animals = array_column(cams_config()['animals'], null, 'slug');
+    }
+    return $animals;
+}
+
+/** Cams keyed by slug, each with a 'zoo' slug and an 'animals' list. */
 function cams(): array {
     static $cams = null;
     if ($cams === null) {
-        foreach ([__DIR__ . '/cams.json', __DIR__ . '/../../cams.json'] as $p) {
-            if (is_file($p)) {
-                $data = json_decode((string)file_get_contents($p), true);
-                $cams = [];
-                foreach ($data['cams'] as $c) {
-                    $cams[$c['slug']] = $c;
-                }
-                return $cams;
-            }
-        }
         $cams = [];
+        foreach (cams_config()['cams'] as $c) {
+            $c['zoo'] = (string)($c['zoo'] ?? '');
+            $c['animals'] = array_values((array)($c['animals'] ?? []));
+            $cams[$c['slug']] = $c;
+        }
     }
     return $cams;
 }
@@ -61,10 +94,13 @@ function ensure_schema(PDO $pdo): void {
         last_mail_at INT NOT NULL DEFAULT 0,
         created_at INT NOT NULL
     )$tail");
-    $pdo->exec("CREATE TABLE IF NOT EXISTS subscriptions (
+    // What each subscriber wants alerts for: rows of (kind, value), where kind is
+    // 'zoo', 'animal' or 'cam'. See rules_match_cam() for how they combine.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS subscription_rules (
         subscriber_id INT NOT NULL,
-        cam VARCHAR(64) NOT NULL,
-        PRIMARY KEY (subscriber_id, cam)
+        kind VARCHAR(16) NOT NULL,
+        value VARCHAR(64) NOT NULL,
+        PRIMARY KEY (subscriber_id, kind, value)
     )$tail");
     $pdo->exec("CREATE TABLE IF NOT EXISTS sightings (
         id $id,
@@ -75,6 +111,48 @@ function ensure_schema(PDO $pdo): void {
         taken_at VARCHAR(40) NOT NULL DEFAULT '',
         created_at INT NOT NULL
     )$tail");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS meta (
+        name VARCHAR(64) NOT NULL PRIMARY KEY,
+        value VARCHAR(255) NOT NULL
+    )$tail");
+    migrate($pdo);
+}
+
+const SCHEMA_VERSION = 2;
+
+/** One-time upgrades of an existing database, tracked in meta.schema_version. */
+function migrate(PDO $pdo): void {
+    $st = $pdo->query("SELECT value FROM meta WHERE name = 'schema_version'");
+    $version = (int)($st->fetchColumn() ?: 1);
+    if ($version >= SCHEMA_VERSION) {
+        return;
+    }
+    if ($version < 2) {
+        // v1 kept one row per (subscriber, cam) in `subscriptions`. Copy those over as
+        // 'cam' rules, then keep the old table as subscriptions_v1 in case of trouble.
+        if (table_exists($pdo, 'subscriptions')) {
+            $pdo->exec("INSERT INTO subscription_rules (subscriber_id, kind, value)
+                SELECT s.subscriber_id, 'cam', s.cam FROM subscriptions s
+                WHERE NOT EXISTS (SELECT 1 FROM subscription_rules r
+                    WHERE r.subscriber_id = s.subscriber_id AND r.kind = 'cam' AND r.value = s.cam)");
+            try {
+                $pdo->exec('ALTER TABLE subscriptions RENAME TO subscriptions_v1');
+            } catch (PDOException $e) {
+                // Another request renamed it first.
+            }
+        }
+    }
+    $pdo->prepare('DELETE FROM meta WHERE name = ?')->execute(['schema_version']);
+    $pdo->prepare('INSERT INTO meta (name, value) VALUES (?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
+}
+
+function table_exists(PDO $pdo, string $table): bool {
+    try {
+        $pdo->query("SELECT 1 FROM $table LIMIT 1");
+        return true;
+    } catch (PDOException $e) {
+        return false;
+    }
 }
 
 function h(?string $s): string {
@@ -98,23 +176,122 @@ function find_subscriber_by_token(string $token): ?array {
     return $st->fetch() ?: null;
 }
 
-function subscriber_cams(int $id): array {
-    $st = db()->prepare('SELECT cam FROM subscriptions WHERE subscriber_id = ?');
-    $st->execute([$id]);
-    return array_column($st->fetchAll(), 'cam');
+/**
+ * Parses "kind:value,kind:value" (as stored in subscribers.pending_cams) into rules.
+ * A bare value is a cam slug, which is how v1 stored pending signups.
+ * Unknown kinds and values are dropped.
+ */
+function parse_rules(string $s): array {
+    $rules = [];
+    foreach (explode(',', $s) as $item) {
+        $item = trim($item);
+        if ($item === '') {
+            continue;
+        }
+        [$kind, $value] = strpos($item, ':') !== false ? explode(':', $item, 2) : ['cam', $item];
+        if (rule_is_valid($kind, $value)) {
+            $rules[] = [$kind, $value];
+        }
+    }
+    return array_values(array_unique($rules, SORT_REGULAR));
 }
 
-function set_subscriber_cams(int $id, array $slugs): void {
+function format_rules(array $rules): string {
+    return implode(',', array_map(fn($r) => $r[0] . ':' . $r[1], $rules));
+}
+
+function rule_is_valid(string $kind, string $value): bool {
+    $known = ['zoo' => zoos(), 'animal' => animals(), 'cam' => cams()];
+    return isset($known[$kind][$value]);
+}
+
+/** A subscriber's rules as [kind, value] pairs. */
+function subscriber_rules(int $id): array {
+    $st = db()->prepare('SELECT kind, value FROM subscription_rules WHERE subscriber_id = ? ORDER BY kind, value');
+    $st->execute([$id]);
+    return array_map(fn($r) => [$r['kind'], $r['value']], $st->fetchAll());
+}
+
+function set_subscriber_rules(int $id, array $rules): void {
     $pdo = db();
     $pdo->beginTransaction();
-    $pdo->prepare('DELETE FROM subscriptions WHERE subscriber_id = ?')->execute([$id]);
-    $ins = $pdo->prepare('INSERT INTO subscriptions (subscriber_id, cam) VALUES (?, ?)');
-    foreach (array_unique($slugs) as $slug) {
-        if (isset(cams()[$slug])) {
-            $ins->execute([$id, $slug]);
+    $pdo->prepare('DELETE FROM subscription_rules WHERE subscriber_id = ?')->execute([$id]);
+    $ins = $pdo->prepare('INSERT INTO subscription_rules (subscriber_id, kind, value) VALUES (?, ?, ?)');
+    foreach (array_unique($rules, SORT_REGULAR) as [$kind, $value]) {
+        if (rule_is_valid($kind, $value)) {
+            $ins->execute([$id, $kind, $value]);
         }
     }
     $pdo->commit();
+}
+
+function delete_subscriber_rule(int $id, string $kind, string $value): void {
+    db()->prepare('DELETE FROM subscription_rules WHERE subscriber_id = ? AND kind = ? AND value = ?')
+        ->execute([$id, $kind, $value]);
+}
+
+/**
+ * Whether a subscriber's rules cover a cam. Rules of the same kind are alternatives
+ * (any one may match); different kinds must all match; a kind with no rules matches
+ * anything. So {animal: red-panda} is every red panda cam at any zoo, and
+ * {zoo: beardsley, animal: river-otter} is otter cams at Beardsley only.
+ * No rules at all matches nothing.
+ */
+function rules_match_cam(array $rules, array $cam): bool {
+    if (!$rules) {
+        return false;
+    }
+    $byKind = [];
+    foreach ($rules as [$kind, $value]) {
+        $byKind[$kind][] = $value;
+    }
+    $camValues = ['zoo' => [$cam['zoo']], 'animal' => $cam['animals'], 'cam' => [$cam['slug']]];
+    foreach ($byKind as $kind => $wanted) {
+        if (!array_intersect($wanted, $camValues[$kind] ?? [])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/** Confirmed subscribers whose rules cover a cam: rows with id, email, token. */
+function subscribers_for_cam(string $slug): array {
+    $cam = cams()[$slug] ?? null;
+    if ($cam === null) {
+        return [];
+    }
+    $rows = db()->query('SELECT s.id, s.email, s.token, r.kind, r.value FROM subscribers s
+        JOIN subscription_rules r ON r.subscriber_id = s.id WHERE s.confirmed = 1 ORDER BY s.id')->fetchAll();
+    $subs = [];
+    $rules = [];
+    foreach ($rows as $r) {
+        $subs[$r['id']] = ['id' => (int)$r['id'], 'email' => $r['email'], 'token' => $r['token']];
+        $rules[$r['id']][] = [$r['kind'], $r['value']];
+    }
+    return array_values(array_filter($subs, fn($s) => rules_match_cam($rules[$s['id']], $cam)));
+}
+
+/** Human-readable lines for a subscriber's rules, e.g. "Red Pandas at Beardsley Zoo". */
+function describe_rules(array $rules): array {
+    $names = ['zoo' => [], 'animal' => [], 'cam' => []];
+    foreach ($rules as [$kind, $value]) {
+        if ($kind === 'zoo') {
+            $names[$kind][] = zoos()[$value]['short_name'] ?? zoos()[$value]['name'] ?? $value;
+        } elseif ($kind === 'animal' || $kind === 'cam') {
+            $names[$kind][] = ($kind === 'animal' ? animals() : cams())[$value]['name'] ?? $value;
+        }
+    }
+    // v1-style subscriptions are cam rules only: list each cam.
+    if ($names['cam'] && !$names['zoo'] && !$names['animal']) {
+        return $names['cam'];
+    }
+    $what = $names['animal'] ? implode(', ', $names['animal']) : 'All animals';
+    $where = $names['zoo'] ? ' at ' . implode(', ', $names['zoo']) : ' at any zoo';
+    $line = $what . $where;
+    if ($names['cam']) {
+        $line .= ' (' . implode(', ', $names['cam']) . ' only)';
+    }
+    return [$line];
 }
 
 function send_mail(string $to, string $subject, string $body, array $extraHeaders = []): bool {

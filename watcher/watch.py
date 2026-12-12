@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Spotted watcher: checks the Beardsley Zoo cams for animal activity.
+"""Spotted watcher: checks the zoo cams in cams.json for animal activity.
 
-Each run takes a short burst of snapshots from every enabled cam (the Ozolio
-snapshot refreshes about once a minute), looks for movement between them, and
+Each run takes a short burst of snapshots from every enabled cam (see
+sources.py for how each kind of cam is fetched), looks for movement between them, and
 when a cam shows movement on enough consecutive runs, posts the annotated
 snapshot to the Spotted web app, which notifies subscribers.
 
@@ -29,29 +29,21 @@ import cv2
 import numpy as np
 import requests
 
+from sources import UA, make_source
+
 ROOT = Path(__file__).resolve().parent.parent
-UA = "spotted-watcher/1.0 (+https://spotted.lentil.red)"
 
 
 def load_config(path: Path) -> dict:
     return json.loads(path.read_text())
 
 
-def within_hours(cfg: dict, now: dt.datetime) -> bool:
-    start = dt.time.fromisoformat(cfg["hours"]["start"])
-    end = dt.time.fromisoformat(cfg["hours"]["end"])
-    return start <= now.time() <= end
-
-
-def fetch_snapshot(url: str) -> bytes | None:
-    try:
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-        if r.status_code == 200 and r.headers.get("content-type", "").startswith("image/"):
-            return r.content
-        print(f"  snapshot {r.status_code} {r.headers.get('content-type')}", file=sys.stderr)
-    except requests.RequestException as e:
-        print(f"  snapshot error: {e}", file=sys.stderr)
-    return None
+def within_hours(zoo: dict, now: dt.datetime) -> bool:
+    """Whether it's camera hours at a zoo, in the zoo's own time zone."""
+    local = now.astimezone(ZoneInfo(zoo["timezone"])).time()
+    start = dt.time.fromisoformat(zoo["hours"]["start"])
+    end = dt.time.fromisoformat(zoo["hours"]["end"])
+    return start <= local <= end
 
 
 def decode(jpeg: bytes) -> np.ndarray | None:
@@ -130,6 +122,30 @@ def motion_between(a: dict, b: dict, mask: np.ndarray, det: dict) -> dict:
             "lighting": lighting, "moving": moving}
 
 
+def with_previous_image(frames: list, st: dict, prev_path: Path, now: dt.datetime, det: dict) -> list:
+    """For slow sources: drop repeated images and put the previous run's image first.
+
+    The previous image is used only if it was seen within streak_gap_min. The newest
+    image is saved for the next run.
+    """
+    distinct = [frames[0]]
+    for f in frames[1:]:
+        if f[0] != distinct[-1][0]:
+            distinct.append(f)
+    prev_at = st.get("prev_image_at")
+    fresh = prev_at and (now - dt.datetime.fromisoformat(prev_at)).total_seconds() <= det["streak_gap_min"] * 60
+    if fresh and prev_path.exists():
+        prev = prev_path.read_bytes()
+        img = decode(prev) if prev != distinct[0][0] else None
+        if img is not None:
+            distinct.insert(0, (prev, img))
+    if distinct[-1][0] != (prev_path.read_bytes() if prev_path.exists() else b""):
+        prev_path.parent.mkdir(parents=True, exist_ok=True)
+        prev_path.write_bytes(distinct[-1][0])
+        st["prev_image_at"] = now.isoformat(timespec="seconds")
+    return distinct
+
+
 def annotate(img: np.ndarray, blobs: list, work_width: int) -> np.ndarray:
     out = img.copy()
     scale = img.shape[1] / work_width
@@ -175,11 +191,8 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_config(Path(args.config))
-    tz = ZoneInfo(cfg["timezone"])
-    now = dt.datetime.now(tz)
-    if not args.force and not within_hours(cfg, now):
-        print(f"Outside camera hours ({now:%H:%M %Z}); nothing to do.")
-        return 0
+    zoos = {z["slug"]: z for z in cfg["zoos"]}
+    now = dt.datetime.now(dt.timezone.utc)
 
     endpoint = os.environ.get("SPOTTED_ENDPOINT", "").strip()
     secret = os.environ.get("SPOTTED_SECRET", "").strip()
@@ -191,22 +204,34 @@ def main() -> int:
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    frames_dir = state_path.parent / "frames"
 
-    cams = [c for c in cfg["cams"] if c.get("enabled") and c.get("oid")]
+    cams = [c for c in cfg["cams"] if c.get("enabled")]
     if args.cam:
         cams = [c for c in cams if c["slug"] in args.cam]
+    if not args.force:
+        closed = sorted({c["zoo"] for c in cams if not within_hours(zoos[c["zoo"]], now)})
+        if closed:
+            print(f"Outside camera hours at: {', '.join(closed)}")
+        cams = [c for c in cams if c["zoo"] not in closed]
+        if not cams:
+            print("No zoo is within camera hours; nothing to do.")
+            return 0
     base_det = cfg["detection"]
     n_frames = args.frames or base_det["burst_frames"]
     interval = base_det["burst_interval_s"] if args.interval is None else args.interval
 
     # Take the burst: every cam at each tick, fetched in parallel.
+    all_sources = {c["slug"]: make_source(c) for c in cams}
+    with cf.ThreadPoolExecutor(max_workers=len(all_sources) or 1) as pool:
+        ready = dict(zip(all_sources, pool.map(lambda s: s.prepare(), all_sources.values())))
+    sources = {slug: s for slug, s in all_sources.items() if ready[slug]}
     bursts: dict[str, list[tuple[bytes, np.ndarray]]] = {c["slug"]: [] for c in cams}
     for i in range(n_frames):
         if i:
             time.sleep(interval)
-        with cf.ThreadPoolExecutor(max_workers=len(cams) or 1) as pool:
-            urls = {c["slug"]: cfg["snapshot_url"].format(oid=c["oid"]) for c in cams}
-            results = dict(zip(urls, pool.map(fetch_snapshot, urls.values())))
+        with cf.ThreadPoolExecutor(max_workers=len(sources) or 1) as pool:
+            results = dict(zip(sources, pool.map(lambda s: s.fetch(), sources.values())))
         for slug, jpeg in results.items():
             img = decode(jpeg) if jpeg else None
             if img is not None:
@@ -218,6 +243,14 @@ def main() -> int:
         det = {**base_det, **cam.get("detection", {})}
         frames = bursts[slug]
         st = state.setdefault(slug, {"streak": 0, "last_alert": 0})
+        slow = all_sources[slug].slow
+        if slow and frames:
+            frames = with_previous_image(frames, st, frames_dir / f"{slug}.jpg", now, det)
+            if len(frames) < 2:
+                # No new image since the last run: keep the streak as it is.
+                print(f"{slug}: no new image yet streak={st['streak']}")
+                summary.append((slug, "no new image", 0.0, st["streak"], ""))
+                continue
         if len(frames) < 2:
             print(f"{slug}: not enough frames ({len(frames)})")
             summary.append((slug, "no frames", 0.0, st["streak"], ""))
@@ -252,8 +285,8 @@ def main() -> int:
             stamp = now.strftime("%Y%m%d-%H%M%S")
             (out_dir / f"{slug}-{stamp}.jpg").write_bytes(enc.tobytes())
             if st["streak"] >= det["confirm_runs"] and cooldown_ok:
-                if dry:
-                    note = "would alert"
+                if dry or cam.get("trial"):
+                    note = "would alert" + (" (trial cam)" if cam.get("trial") else "")
                     st["last_alert"] = time.time()
                 elif send_alert(endpoint, secret, cam, enc.tobytes(), score, now.isoformat(timespec="seconds")):
                     note = "alerted"
