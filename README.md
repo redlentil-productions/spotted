@@ -5,7 +5,7 @@ Alerts when the animals on [Connecticut's Beardsley Zoo cams](https://beardsleyz
 ## How it works
 
 ```
-GitHub Actions (every 5 min, 8:30 a.m.-6 p.m. Eastern)
+GitHub Actions, started every 5 min by a Hostinger cron job (8:30 a.m.-6 p.m. Eastern)
   watcher/watch.py
     fetch 3 snapshots per cam, ~1 min apart (Ozolio "poster" image, 1920x1080)
     look for movement between them (masked, brightness-compensated frame diff)
@@ -40,7 +40,7 @@ In GitHub, set:
 - Variable `DRY_RUN`: leave unset (dry run) while tuning; set to `0` to send alerts
 
 Dry runs upload the detection images as workflow artifacts, kept for 7 days, so you can check what triggered.
-Scheduled workflows only run from the default branch.
+The workflow has no GitHub schedule: the Hostinger cron job starts it (see below), or run it by hand from the Actions tab.
 
 ## Website
 
@@ -58,7 +58,7 @@ Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_h
 
 ### Hostinger cron trigger
 
-GitHub's scheduler runs late or skips runs, so a Hostinger cron job (every 5 minutes) runs
+GitHub's scheduler ran late or not at all, so instead a Hostinger cron job (every 5 minutes) runs
 `private/trigger.php`, which starts the workflow through GitHub's API during camera hours.
 It needs `github_token` in `private/config.php`: a fine-grained token limited to this
 repository with **Actions: Read and write**.
