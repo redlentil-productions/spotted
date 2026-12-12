@@ -45,9 +45,10 @@
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/river-otter-cam/",
       "enabled": true,
       "ignore": [
-        [[0.0, 0.0], [1.0, 0.0], [1.0, 0.80], [0.82, 0.75], [0.66, 0.65], [0.56, 0.60], [0.53, 0.46], [0.40, 0.39], [0.0, 0.35]]
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 0.80], [0.82, 0.75], [0.66, 0.65], [0.56, 0.60], [0.53, 0.46], [0.40, 0.39], [0.0, 0.35]],
+        [[0.31, 0.60], [0.37, 0.56], [0.50, 0.57], [0.555, 0.63], [0.56, 0.74], [0.54, 0.82], [0.43, 0.83], [0.36, 0.74], [0.31, 0.66]]
       ],
-      "ignore_notes": "Outside the enclosure (visitor paths, fence, trees, glass panels). The pond stays watched, so the drifting disc can trigger alerts.",
+      "ignore_notes": "Outside the enclosure (visitor paths, fence, trees, glass panels), and the middle of the pond, where the floating disc drifts (it set off every otter alert on Dec 12). Rocks, logs, banks and the pond's edges stay watched.",
       "detection": { "shadow_filter": true }
     },
     {
@@ -58,7 +59,9 @@
       "source": { "type": "ozolio", "id": "EMB_ELGS00000971" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-red-panda-cam/",
       "enabled": true,
-      "ignore": []
+      "ignore": [],
+      "detection": { "shadow_filter": true },
+      "detection_notes": "Skylights throw moving sun patches on the floor and wall, so it gets the outdoor cams' shadow filter."
     },
     {
       "slug": "red-panda-outdoor",
@@ -69,9 +72,10 @@
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-red-panda-cam/",
       "enabled": true,
       "ignore": [
-        [[0.0, 0.64], [0.09, 0.64], [0.09, 0.86], [0.0, 0.86]]
+        [[0.0, 0.64], [0.09, 0.64], [0.09, 0.86], [0.0, 0.86]],
+        [[0.09, 0.73], [0.17, 0.73], [0.17, 0.84], [0.09, 0.84]]
       ],
-      "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade).",
+      "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade), and the mossy log beside it (shade set off two false alerts on Dec 12).",
       "detection": { "shadow_filter": true, "min_blob_frac": 0.0012, "min_total_frac": 0.0012 }
     },
     {
@@ -83,9 +87,9 @@
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-spider-monkey-cam/",
       "enabled": true,
       "ignore": [
-        [[0.05, 0.02], [0.61, 0.02], [0.60, 0.42], [0.35, 0.45], [0.10, 0.51], [0.05, 0.40]]
+        [[0.065, 0.02], [0.60, 0.02], [0.60, 0.42], [0.35, 0.45], [0.10, 0.49], [0.065, 0.42]]
       ],
-      "ignore_notes": "Back-room window: keepers and reflections behind the glass."
+      "ignore_notes": "Back-room window: keepers and reflections behind the glass. Stops at the glass so monkeys on the ledge at the far left are still seen."
     },
     {
       "slug": "spider-monkey-outdoor",
