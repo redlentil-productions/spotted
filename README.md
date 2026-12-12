@@ -76,7 +76,7 @@ repository with **Actions: Read and write**.
 
 ## License
 
-Copyright (C) 2026 the Spotted contributors.
+Copyright (C) 2026 Red Lentil Productions.
 
 Spotted is free software: you can redistribute it and/or modify it under the terms of the
 [GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, version 3
