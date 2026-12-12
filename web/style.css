@@ -68,6 +68,10 @@ h2.zoo { margin: 2rem 0 0; }
 h2.zoo span { font-weight: 400; color: var(--muted); font-size: 0.95rem; margin-left: 0.35rem; }
 h2.zoo + .cams { margin-top: 0.75rem; }
 .cam h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.badge { display: inline-block; vertical-align: middle; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em;
+  text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); }
+.cam.trial { border-style: dashed; }
+.flash.preview { border-left-style: dashed; }
 .picked { margin: 1rem 0; }
 
 .lightbox { touch-action: none; border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; margin: 0; }

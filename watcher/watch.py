@@ -166,8 +166,11 @@ ALERT_RETRY_WAITS = (10, 30)  # seconds before the 2nd and 3rd tries
 
 def send_alert(endpoint: str, secret: str, cam: dict, jpeg: bytes, score: float, taken: str) -> bool:
     """Post a sighting. Network errors and 5xx answers are tried again a couple of
-    times (brief blips were costing a whole run); a 4xx answer is final."""
+    times (brief blips were costing a whole run); a 4xx answer is final.
+    A trial cam's sighting is flagged so the site stores it for preview mode without alerting anyone."""
     data = {"cam": cam["slug"], "score": f"{score:.4f}", "taken_at": taken}
+    if cam.get("trial"):
+        data["trial"] = "1"
     for attempt in range(len(ALERT_RETRY_WAITS) + 1):
         if attempt:
             time.sleep(ALERT_RETRY_WAITS[attempt - 1])
@@ -295,11 +298,12 @@ def main() -> int:
             stamp = now.strftime("%Y%m%d-%H%M%S")
             (out_dir / f"{slug}-{stamp}.jpg").write_bytes(enc.tobytes())
             if st["streak"] >= det["confirm_runs"] and cooldown_ok:
-                if dry or cam.get("trial"):
+                if dry:
                     note = "would alert" + (" (trial cam)" if cam.get("trial") else "")
                     st["last_alert"] = time.time()
                 elif send_alert(endpoint, secret, cam, enc.tobytes(), score, now.isoformat(timespec="seconds")):
-                    note = "alerted"
+                    # A trial cam's sighting is only saved for preview mode: no emails or pushes.
+                    note = "saved (trial cam)" if cam.get("trial") else "alerted"
                     st["last_alert"] = time.time()
                 else:
                     note = "alert failed"
