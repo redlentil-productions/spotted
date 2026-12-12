@@ -11,9 +11,18 @@ $byZoo = [];
 foreach ($cams as $slug => $cam) {
     $byZoo[$cam['zoo']][$slug] = $cam;
 }
+// Each cam's recent photos, newest first: the first is shown on its card, and the
+// lightbox steps through them all when that card's image is opened.
+$camPhotos = [];
 $latest = [];
-foreach ($cams as $slug => $_) {
-    $latest[$slug] = recent_sightings(1, $slug)[0] ?? null;
+foreach ($cams as $slug => $cam) {
+    $rows = recent_sightings(20, $slug);
+    $latest[$slug] = $rows[0] ?? null;
+    $camPhotos[$slug] = array_map(fn($s) => [
+        'src' => 'uploads/' . $s['image'],
+        'caption' => $cam['name'] . ' · ' . ago((int)$s['created_at']),
+        'alt' => 'Sighting on the ' . $cam['name'] . ' cam',
+    ], $rows);
 }
 $recent = recent_sightings_for(array_keys($cams), 24);
 $what = $filter ? describe_rules($filter)[0] : '';
@@ -70,7 +79,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
   <?php foreach ($zooCams as $slug => $cam): $s = $latest[$slug]; ?>
     <article class="cam<?= $cam['enabled'] ? '' : ' off' ?>">
       <?php if ($s): ?>
-        <a href="uploads/<?= h($s['image']) ?>" data-lightbox data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
+        <a href="uploads/<?= h($s['image']) ?>" data-lightbox="cam" data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>" data-gallery="<?= h(json_encode($camPhotos[$slug], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
       <?php else: ?>
         <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Cam not live yet' ?></div>
       <?php endif; ?>
@@ -119,7 +128,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
   <div class="grid">
   <?php foreach ($recent as $s): $cam = cams()[$s['cam']] ?? ['name' => $s['cam'], 'zoo' => '']; $z = zoos()[$cam['zoo']] ?? null; ?>
     <?php $caption = $cam['name'] . (count($zoos) > 1 && $z ? ' · ' . ($z['short_name'] ?? $z['name']) : '') . ' · ' . ago((int)$s['created_at']); ?>
-    <figure><a href="uploads/<?= h($s['image']) ?>" data-lightbox data-caption="<?= h($caption) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="<?= h($cam['name']) ?>" loading="lazy"></a>
+    <figure><a href="uploads/<?= h($s['image']) ?>" data-lightbox="recent" data-caption="<?= h($caption) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="<?= h($cam['name']) ?>" loading="lazy"></a>
       <figcaption><?= h($caption) ?></figcaption></figure>
   <?php endforeach; ?>
   </div>

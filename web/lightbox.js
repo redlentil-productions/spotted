@@ -1,5 +1,7 @@
 // Opens images linked with data-lightbox in an overlay instead of following the link.
 // Without JavaScript the links still go to the full image.
+// The slideshow steps through the link's data-gallery list (JSON: [{src, caption, alt}]) when it has
+// one, such as a cam's recent photos; otherwise through the links with the same data-lightbox value.
 (function () {
   var links = Array.prototype.slice.call(document.querySelectorAll('a[data-lightbox]'));
   if (!links.length || typeof HTMLDialogElement !== 'function') return;
@@ -18,25 +20,42 @@
   var caption = box.querySelector('figcaption');
   var prev = box.querySelector('.lb-prev');
   var next = box.querySelector('.lb-next');
+  var items = [];   // the open slideshow: [{src, caption, alt}]
   var current = 0;
-  prev.hidden = next.hidden = links.length < 2;
+
+  function itemFromLink(a) {
+    var thumb = a.querySelector('img');
+    return { src: a.getAttribute('href'), caption: a.getAttribute('data-caption') || '', alt: thumb ? thumb.alt : '' };
+  }
+  function slideshowFor(a) {
+    var list = null;
+    try { list = JSON.parse(a.getAttribute('data-gallery') || 'null'); } catch (err) { list = null; }
+    if (Array.isArray(list) && list.length) return list;
+    var group = a.getAttribute('data-lightbox');
+    return links.filter(function (l) { return l.getAttribute('data-lightbox') === group; }).map(itemFromLink);
+  }
 
   function show(i) {
-    current = (i + links.length) % links.length;
-    var a = links[current];
-    var thumb = a.querySelector('img');
+    current = (i + items.length) % items.length;
+    var item = items[current];
     resetZoom();
-    img.src = a.href;
-    img.alt = thumb ? thumb.alt : '';
-    caption.textContent = a.getAttribute('data-caption') || '';
+    img.src = item.src;
+    img.alt = item.alt || '';
+    caption.textContent = item.caption || '';
     caption.hidden = !caption.textContent;
   }
 
-  links.forEach(function (a, i) {
+  links.forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      show(i);
+      items = slideshowFor(a);
+      var start = 0;
+      var href = a.getAttribute('href');
+      items.forEach(function (item, i) { if (item.src === href) start = i; });
+      if (!items.length) items = [itemFromLink(a)];
+      prev.hidden = next.hidden = items.length < 2;
+      show(start);
       if (!box.open) box.showModal();
     });
   });
@@ -56,7 +75,7 @@
     if (e.target === box || e.target === img || e.target.tagName === 'FIGURE') box.close();
   });
   box.addEventListener('keydown', function (e) {
-    if (links.length < 2) return;
+    if (items.length < 2) return;
     if (e.key === 'ArrowLeft') { show(current - 1); e.preventDefault(); }
     if (e.key === 'ArrowRight') { show(current + 1); e.preventDefault(); }
   });
@@ -168,7 +187,7 @@
       figure.style.opacity = '';
     } else if (ended === 'swipe') {
       var dx = end.clientX - g.x, dy = end.clientY - g.y;
-      if (links.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (items.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
         lastGesture = Date.now();
         show(current + (dx < 0 ? 1 : -1));
       }
