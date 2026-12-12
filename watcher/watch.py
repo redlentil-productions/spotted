@@ -161,22 +161,32 @@ def sign(secret: str, ts: str, cam: str, body: bytes) -> str:
     return hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()
 
 
+ALERT_RETRY_WAITS = (10, 30)  # seconds before the 2nd and 3rd tries
+
+
 def send_alert(endpoint: str, secret: str, cam: dict, jpeg: bytes, score: float, taken: str) -> bool:
-    ts = str(int(time.time()))
-    headers = {
-        "User-Agent": UA,
-        "X-Spotted-Timestamp": ts,
-        "X-Spotted-Signature": sign(secret, ts, cam["slug"], jpeg),
-    }
+    """Post a sighting. Network errors and 5xx answers are tried again a couple of
+    times (brief blips were costing a whole run); a 4xx answer is final."""
     data = {"cam": cam["slug"], "score": f"{score:.4f}", "taken_at": taken}
-    files = {"image": (f"{cam['slug']}.jpg", jpeg, "image/jpeg")}
-    try:
-        r = requests.post(endpoint, headers=headers, data=data, files=files, timeout=60)
+    for attempt in range(len(ALERT_RETRY_WAITS) + 1):
+        if attempt:
+            time.sleep(ALERT_RETRY_WAITS[attempt - 1])
+        ts = str(int(time.time()))  # signed fresh each try
+        headers = {
+            "User-Agent": UA,
+            "X-Spotted-Timestamp": ts,
+            "X-Spotted-Signature": sign(secret, ts, cam["slug"], jpeg),
+        }
+        files = {"image": (f"{cam['slug']}.jpg", jpeg, "image/jpeg")}
+        try:
+            r = requests.post(endpoint, headers=headers, data=data, files=files, timeout=60)
+        except requests.RequestException as e:
+            print(f"  alert error (try {attempt + 1}): {e}", file=sys.stderr)
+            continue
         print(f"  alert -> {r.status_code} {r.text[:200]}")
-        return r.ok
-    except requests.RequestException as e:
-        print(f"  alert error: {e}", file=sys.stderr)
-        return False
+        if r.ok or r.status_code < 500:
+            return r.ok
+    return False
 
 
 def main() -> int:
