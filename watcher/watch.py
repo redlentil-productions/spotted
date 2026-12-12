@@ -59,11 +59,18 @@ def decode(jpeg: bytes) -> np.ndarray | None:
     return img
 
 
-def work_frame(img: np.ndarray, width: int) -> np.ndarray:
+def work_frame(img: np.ndarray, width: int) -> dict:
+    """Downscaled versions of a snapshot used for comparison."""
     h, w = img.shape[:2]
     small = cv2.resize(img, (width, round(h * width / w)), interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (5, 5), 0)
     gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
-    return cv2.GaussianBlur(gray, (5, 5), 0)
+    # Normalized color (chromaticity): a shadow changes brightness but barely
+    # changes the mix of red, green and blue; an animal arriving or leaving does.
+    col = small.astype(np.float32)
+    total = col.sum(axis=2, keepdims=True)
+    chroma = col / np.maximum(total, 1.0)
+    return {"gray": gray, "chroma": chroma, "total": total[..., 0]}
 
 
 def build_mask(shape: tuple[int, int], ignore: list) -> np.ndarray:
@@ -76,30 +83,51 @@ def build_mask(shape: tuple[int, int], ignore: list) -> np.ndarray:
     return mask
 
 
-def motion_between(a: np.ndarray, b: np.ndarray, mask: np.ndarray, det: dict) -> dict:
+def color_change(a: dict, b: dict, det: dict) -> np.ndarray:
+    """Pixels whose color changed strongly, not just their brightness."""
+    lit = (a["total"] > det["chroma_min_brightness"]) & (b["total"] > det["chroma_min_brightness"])
+    chroma = np.abs(a["chroma"] - b["chroma"]).sum(axis=2)
+    return lit & (chroma > det["chroma_threshold"])
+
+
+def motion_between(a: dict, b: dict, mask: np.ndarray, det: dict) -> dict:
     """Compare two work frames. Returns changed fraction and motion blobs."""
     m = mask > 0
     area = int(m.sum()) or 1
+    ga, gb = a["gray"], b["gray"]
     # Compensate for global brightness drift (clouds, auto-exposure).
-    ma, mb = float(a[m].mean()), float(b[m].mean())
+    ma, mb = float(ga[m].mean()), float(gb[m].mean())
     gain = (ma / mb) if mb > 1 else 1.0
-    b_adj = np.clip(b.astype(np.float32) * gain, 0, 255).astype(np.uint8)
-    diff = cv2.absdiff(a, b_adj)
+    gb_adj = np.clip(gb.astype(np.float32) * gain, 0, 255).astype(np.uint8)
+    diff = cv2.absdiff(ga, gb_adj)
     _, binary = cv2.threshold(diff, det["pixel_threshold"], 255, cv2.THRESH_BINARY)
     binary = cv2.bitwise_and(binary, mask)
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
     binary = cv2.dilate(binary, kernel, iterations=2)
     changed = float((binary > 0).sum()) / area
-    blobs = []
-    if changed <= det["lighting_frac"]:
+    lighting = changed > det["lighting_frac"]
+    blobs, shadows, kept_px = [], [], 0
+    if not lighting:
+        evidence = color_change(a, b, det) if det.get("shadow_filter") else None
         contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         for c in contours:
-            if cv2.contourArea(c) / area >= det["min_blob_frac"]:
-                blobs.append(cv2.boundingRect(c))
-    lighting = changed > det["lighting_frac"]
-    moving = (not lighting) and bool(blobs) and changed >= det["min_total_frac"]
-    return {"changed": changed, "blobs": blobs, "lighting": lighting, "moving": moving}
+            if cv2.contourArea(c) / area < det["min_blob_frac"]:
+                continue
+            box = cv2.boundingRect(c)
+            blob = np.zeros_like(binary)
+            cv2.drawContours(blob, [c], -1, 255, thickness=cv2.FILLED)
+            inside = (blob > 0) & (binary > 0)
+            px = int(inside.sum())
+            if evidence is not None and px and float(evidence[inside].mean()) < det["min_evidence_frac"]:
+                shadows.append(box)  # only brightness changed: a shadow or light patch
+                continue
+            blobs.append(box)
+            kept_px += px
+    score = kept_px / area
+    moving = (not lighting) and bool(blobs) and score >= det["min_total_frac"]
+    return {"changed": score, "raw_changed": changed, "blobs": blobs, "shadows": shadows,
+            "lighting": lighting, "moving": moving}
 
 
 def annotate(img: np.ndarray, blobs: list, work_width: int) -> np.ndarray:
@@ -196,7 +224,7 @@ def main() -> int:
             continue
 
         work = [work_frame(img, det["work_width"]) for _, img in frames]
-        mask = build_mask(work[0].shape, cam.get("ignore", []))
+        mask = build_mask(work[0]["gray"].shape, cam.get("ignore", []))
         pairs = [motion_between(work[i], work[i + 1], mask, det) for i in range(len(work) - 1)]
         stale = all(frames[i][0] == frames[i + 1][0] for i in range(len(frames) - 1))
         moving_pairs = [p for p in pairs if p["moving"]]
@@ -236,8 +264,10 @@ def main() -> int:
                 note = "cooldown"
             else:
                 note = f"confirming {st['streak']}/{det['confirm_runs']}"
+        n_shadow = sum(len(p["shadows"]) for p in pairs)
         print(f"{slug}: {status} score={score:.4f} streak={st['streak']} "
-              f"pairs={[round(p['changed'], 4) for p in pairs]} {note}")
+              f"pairs={[round(p['changed'], 4) for p in pairs]}"
+              f"{f' shadows_ignored={n_shadow}' if n_shadow else ''} {note}")
         summary.append((slug, status, score, st["streak"], note))
 
     state_path.parent.mkdir(parents=True, exist_ok=True)
