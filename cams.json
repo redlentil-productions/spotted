@@ -9,7 +9,10 @@
       "oid": "EMB_NMXR000006D3",
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/river-otter-cam/",
       "enabled": true,
-      "ignore": []
+      "ignore": [
+        [[0.0, 0.0], [1.0, 0.0], [1.0, 0.80], [0.82, 0.75], [0.66, 0.65], [0.56, 0.60], [0.53, 0.46], [0.40, 0.39], [0.0, 0.35]]
+      ],
+      "ignore_notes": "Outside the enclosure: visitor paths, fence, trees, glass panels."
     },
     {
       "slug": "red-panda-indoor",
