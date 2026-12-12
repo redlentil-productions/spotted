@@ -78,7 +78,7 @@ page_header('About Spotted');
     <a href="<?= h(SPOTTED_SOURCE_URL) ?>" target="_blank" rel="noopener"><?= h(preg_replace('#^https://#', '', SPOTTED_SOURCE_URL)) ?></a>,
     under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General
     Public License, version 3</a> (AGPL-3.0).</p>
-  <p>That means you're welcome to use it, change it and run your own copy, for your favourite zoo or anything else.
+  <p>That means you're welcome to use it, change it and run your own copy, for your favorite zoo or anything else.
     In return, if you share it or run a changed version as a website, you must make your source code available to
     its users under the same license. That keeps Spotted and everything built from it open for everyone.</p>
   <p class="fine">The license covers Spotted's code. The camera images belong to the zoos that publish them.</p>

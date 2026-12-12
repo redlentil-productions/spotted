@@ -2,6 +2,11 @@
 
 See README.md for how the project works. This file covers how changes are merged and deployed.
 
+## Writing
+
+- Use American English spelling in everything: site text, emails, docs, comments and commit messages
+  (favorite, color, behavior, organize, license, gray). The `LICENSE` file is the GNU text and stays verbatim.
+
 ## Merging
 
 - Work on the session's `claude/...` branch. When the user asks to merge, merge that branch into `main`
