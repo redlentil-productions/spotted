@@ -65,6 +65,7 @@
     "min_total_frac": 0.005,
     "lighting_frac": 0.35,
     "confirm_runs": 2,
+    "streak_gap_min": 15,
     "cooldown_min": 45
   }
 }

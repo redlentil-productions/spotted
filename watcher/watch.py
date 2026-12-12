@@ -202,6 +202,10 @@ def main() -> int:
         moving_pairs = [p for p in pairs if p["moving"]]
         active = bool(moving_pairs) and not stale
         score = max((p["changed"] for p in moving_pairs), default=0.0)
+        # A streak only counts consecutive runs; a long gap starts it over.
+        last = st.get("last_run")
+        if last and (now - dt.datetime.fromisoformat(last)).total_seconds() > det["streak_gap_min"] * 60:
+            st["streak"] = 0
         st["streak"] = st["streak"] + 1 if active else 0
         st["last_score"] = round(score, 5)
         st["last_run"] = now.isoformat(timespec="seconds")
