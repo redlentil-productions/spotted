@@ -102,3 +102,11 @@ footer p { margin: 0 0 0.6rem; }
   .lightbox button { background: rgba(0,0,0,0.45); width: 2.5rem; height: 2.5rem; font-size: 1.75rem; }
   .lightbox button:hover, .lightbox button:focus-visible { background: rgba(0,0,0,0.65); }
 }
+/* Phones in landscape: the image uses the full height, with the caption laid over its bottom edge. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lightbox figure { padding: 0; width: auto; height: 100vh; height: 100dvh; position: relative; }
+  .lightbox img { width: auto; max-width: 100vw; max-height: none; height: 100vh; height: 100dvh; object-fit: contain; border-radius: 0; box-shadow: none; }
+  .lightbox figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem 1rem 0.5rem; background: linear-gradient(transparent, rgba(0,0,0,0.6)); pointer-events: none; }
+  .lightbox button { background: rgba(0,0,0,0.45); width: 2.5rem; height: 2.5rem; font-size: 1.75rem; }
+  .lightbox button:hover, .lightbox button:focus-visible { background: rgba(0,0,0,0.65); }
+}
