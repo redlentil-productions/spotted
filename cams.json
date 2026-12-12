@@ -33,7 +33,10 @@
       "oid": "EMB_ETRF00000976",
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-spider-monkey-cam/",
       "enabled": true,
-      "ignore": []
+      "ignore": [
+        [[0.05, 0.02], [0.61, 0.02], [0.60, 0.42], [0.35, 0.45], [0.10, 0.51], [0.05, 0.40]]
+      ],
+      "ignore_notes": "Back-room window: keepers and reflections behind the glass."
     },
     {
       "slug": "spider-monkey-outdoor",
