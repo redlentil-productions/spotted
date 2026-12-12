@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "watcher"))
+from sources import problems as source_problems  # noqa: E402
+
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
@@ -62,8 +65,8 @@ def check(cfg: dict) -> list[str]:
             if a not in animals:
                 errors.append(f"cam {s!r}: animal {a!r} is not in animals")
         used_animals.update(cam_animals)
-        if c.get("enabled") and not c.get("oid"):
-            errors.append(f"cam {s!r}: enabled but has no oid")
+        if c.get("enabled"):
+            errors.extend(f"cam {s!r}: {p}" for p in source_problems(c.get("source")))
 
     for a in sorted(animals - used_animals):
         errors.append(f"animal {a!r}: no cam shows it")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Spotted watcher: checks the zoo cams in cams.json for animal activity.
 
-Each run takes a short burst of snapshots from every enabled cam (the Ozolio
-snapshot refreshes about once a minute), looks for movement between them, and
+Each run takes a short burst of snapshots from every enabled cam (see
+sources.py for how each kind of cam is fetched), looks for movement between them, and
 when a cam shows movement on enough consecutive runs, posts the annotated
 snapshot to the Spotted web app, which notifies subscribers.
 
@@ -29,8 +29,9 @@ import cv2
 import numpy as np
 import requests
 
+from sources import UA, make_source
+
 ROOT = Path(__file__).resolve().parent.parent
-UA = "spotted-watcher/1.0 (+https://spotted.lentil.red)"
 
 
 def load_config(path: Path) -> dict:
@@ -43,17 +44,6 @@ def within_hours(zoo: dict, now: dt.datetime) -> bool:
     start = dt.time.fromisoformat(zoo["hours"]["start"])
     end = dt.time.fromisoformat(zoo["hours"]["end"])
     return start <= local <= end
-
-
-def fetch_snapshot(url: str) -> bytes | None:
-    try:
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-        if r.status_code == 200 and r.headers.get("content-type", "").startswith("image/"):
-            return r.content
-        print(f"  snapshot {r.status_code} {r.headers.get('content-type')}", file=sys.stderr)
-    except requests.RequestException as e:
-        print(f"  snapshot error: {e}", file=sys.stderr)
-    return None
 
 
 def decode(jpeg: bytes) -> np.ndarray | None:
@@ -163,7 +153,7 @@ def main() -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    cams = [c for c in cfg["cams"] if c.get("enabled") and c.get("oid")]
+    cams = [c for c in cfg["cams"] if c.get("enabled")]
     if args.cam:
         cams = [c for c in cams if c["slug"] in args.cam]
     if not args.force:
@@ -179,13 +169,16 @@ def main() -> int:
     interval = base_det["burst_interval_s"] if args.interval is None else args.interval
 
     # Take the burst: every cam at each tick, fetched in parallel.
+    sources = {c["slug"]: make_source(c) for c in cams}
+    with cf.ThreadPoolExecutor(max_workers=len(sources) or 1) as pool:
+        ready = dict(zip(sources, pool.map(lambda s: s.prepare(), sources.values())))
+    sources = {slug: s for slug, s in sources.items() if ready[slug]}
     bursts: dict[str, list[tuple[bytes, np.ndarray]]] = {c["slug"]: [] for c in cams}
     for i in range(n_frames):
         if i:
             time.sleep(interval)
-        with cf.ThreadPoolExecutor(max_workers=len(cams) or 1) as pool:
-            urls = {c["slug"]: cfg["snapshot_url"].format(oid=c["oid"]) for c in cams}
-            results = dict(zip(urls, pool.map(fetch_snapshot, urls.values())))
+        with cf.ThreadPoolExecutor(max_workers=len(sources) or 1) as pool:
+            results = dict(zip(sources, pool.map(lambda s: s.fetch(), sources.values())))
         for slug, jpeg in results.items():
             img = decode(jpeg) if jpeg else None
             if img is not None:

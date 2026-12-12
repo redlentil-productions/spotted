@@ -16,14 +16,13 @@
     { "slug": "river-otter", "name": "River Otters" },
     { "slug": "spider-monkey", "name": "Spider Monkeys" }
   ],
-  "snapshot_url": "https://relay.ozolio.com/pub.api?cmd=poster&oid={oid}",
   "cams": [
     {
       "slug": "river-otter",
       "name": "River Otters",
       "zoo": "beardsley",
       "animals": ["river-otter"],
-      "oid": "EMB_NMXR000006D3",
+      "source": { "type": "ozolio", "id": "EMB_NMXR000006D3" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/river-otter-cam/",
       "enabled": true,
       "ignore": [
@@ -36,7 +35,7 @@
       "name": "Red Pandas (indoor)",
       "zoo": "beardsley",
       "animals": ["red-panda"],
-      "oid": "EMB_ELGS00000971",
+      "source": { "type": "ozolio", "id": "EMB_ELGS00000971" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-red-panda-cam/",
       "enabled": true,
       "ignore": []
@@ -46,7 +45,7 @@
       "name": "Red Pandas (outdoor)",
       "zoo": "beardsley",
       "animals": ["red-panda"],
-      "oid": "CID_XYOB0000092B",
+      "source": { "type": "ozolio", "id": "CID_XYOB0000092B" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-red-panda-cam/",
       "enabled": true,
       "ignore": []
@@ -56,7 +55,7 @@
       "name": "Spider Monkeys (indoor)",
       "zoo": "beardsley",
       "animals": ["spider-monkey"],
-      "oid": "EMB_ETRF00000976",
+      "source": { "type": "ozolio", "id": "EMB_ETRF00000976" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-spider-monkey-cam/",
       "enabled": true,
       "ignore": [
@@ -69,7 +68,7 @@
       "name": "Spider Monkeys (outdoor)",
       "zoo": "beardsley",
       "animals": ["spider-monkey"],
-      "oid": "EMB_SGPR0000096C",
+      "source": { "type": "ozolio", "id": "EMB_SGPR0000096C" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-spider-monkey-cam/",
       "enabled": true,
       "ignore": []
@@ -79,7 +78,7 @@
       "name": "Baby Red Panda (Pabu)",
       "zoo": "beardsley",
       "animals": ["red-panda"],
-      "oid": "",
+      "source": { "type": "ozolio", "id": "" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/baby-red-panda-cam/",
       "enabled": false,
       "ignore": [],
