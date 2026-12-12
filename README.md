@@ -1,0 +1,57 @@
+# Spotted
+
+Alerts when the animals on [Connecticut's Beardsley Zoo cams](https://beardsleyzoo.org/plan-your-visit/zoo-cams/) are active. An unofficial fan project, not affiliated with the zoo.
+
+## How it works
+
+```
+GitHub Actions (every 5 min, 8:30 a.m.-6 p.m. Eastern)
+  watcher/watch.py
+    fetch 3 snapshots per cam, ~1 min apart (Ozolio "poster" image, 1920x1080)
+    look for movement between them (masked, brightness-compensated frame diff)
+    movement on 2 runs in a row -> signed POST with the annotated snapshot
+            |
+            v
+spotted.lentil.red (Hostinger, PHP + MySQL)
+  api/sighting.php  verifies the signature, saves the image, emails confirmed
+                    subscribers of that cam, optionally pushes to ntfy
+  index.php         cams, latest sightings, email signup (double opt-in)
+```
+
+- `cams.json` lists the cams (Ozolio IDs), camera hours and detection settings. It's shared by the watcher and the website.
+- Each cam can have its own `"detection"` overrides and `"ignore"` polygons (0-1 coordinates) for areas to skip, such as trees, water or a timestamp.
+- The watcher's state (streaks, cooldowns) is kept between runs in the Actions cache.
+
+## Watcher
+
+Run locally:
+
+```bash
+pip install -r watcher/requirements.txt
+python watcher/watch.py --force          # --force runs outside camera hours
+```
+
+Without `SPOTTED_ENDPOINT` and `SPOTTED_SECRET` it's a dry run: detections are printed and saved to `out/`.
+
+In GitHub, set:
+
+- Secret `SPOTTED_ENDPOINT`: `https://spotted.lentil.red/api/sighting.php`
+- Secret `SPOTTED_SECRET`: the same value as `secret` in the site's `config.php`
+- Variable `DRY_RUN`: leave unset (dry run) while tuning; set to `0` to send alerts
+
+Dry runs upload the detection images as workflow artifacts, kept for 7 days, so you can check what triggered.
+Scheduled workflows only run from the default branch.
+
+## Website
+
+```bash
+scripts/build-web.sh     # -> dist/spotted/
+```
+
+Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_html/apps/spotted`). Don't deploy to the whole lentil.red site. Then, on the server:
+
+1. Create a MySQL database and user in hPanel.
+2. Copy `private/config.sample.php` to `private/config.php` and fill it in. Tables are created on first use.
+3. Make sure the `mail_from` mailbox exists on lentil.red.
+
+`private/` is blocked from the web by `.htaccess`, and `uploads/` can't run scripts.

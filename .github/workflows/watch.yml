@@ -1,0 +1,81 @@
+name: Watch zoo cams
+
+on:
+  schedule:
+    # Every 5 minutes, 12:00-23:55 UTC. This covers the cams' 8:30 a.m.-6 p.m.
+    # Eastern hours in both EST and EDT; the script skips runs outside them.
+    - cron: "*/5 12-23 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even outside camera hours"
+        type: boolean
+        default: false
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check camera hours
+        id: hours
+        run: |
+          now=$(TZ=America/New_York date +%H%M)
+          if [ "${{ inputs.force }}" = "true" ] || { [ "$now" -ge 0830 ] && [ "$now" -le 1800 ]; }; then
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Outside camera hours ($now Eastern); skipping."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.hours.outputs.open == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.hours.outputs.open == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: watcher/requirements.txt
+
+      - if: steps.hours.outputs.open == 'true'
+        run: pip install -r watcher/requirements.txt
+
+      - name: Restore detection state
+        if: steps.hours.outputs.open == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: spotted-state-${{ github.run_id }}
+          restore-keys: spotted-state-
+
+      - name: Check cams
+        if: steps.hours.outputs.open == 'true'
+        env:
+          SPOTTED_ENDPOINT: ${{ secrets.SPOTTED_ENDPOINT }}
+          SPOTTED_SECRET: ${{ secrets.SPOTTED_SECRET }}
+          # Stays a dry run until the repository variable DRY_RUN is set to 0.
+          DRY_RUN: ${{ vars.DRY_RUN || '1' }}
+        run: python watcher/watch.py ${{ inputs.force && '--force' || '' }}
+
+      - name: Save detection state
+        if: always() && hashFiles('state/state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: spotted-state-${{ github.run_id }}
+
+      - name: Upload detection images
+        if: always() && steps.hours.outputs.open == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: detections-${{ github.run_id }}
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 7

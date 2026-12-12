@@ -1,0 +1,67 @@
+{
+  "timezone": "America/New_York",
+  "hours": { "start": "08:30", "end": "18:00" },
+  "snapshot_url": "https://relay.ozolio.com/pub.api?cmd=poster&oid={oid}",
+  "cams": [
+    {
+      "slug": "river-otter",
+      "name": "River Otters",
+      "oid": "EMB_NMXR000006D3",
+      "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/river-otter-cam/",
+      "enabled": true,
+      "ignore": []
+    },
+    {
+      "slug": "red-panda-indoor",
+      "name": "Red Pandas (indoor)",
+      "oid": "EMB_ELGS00000971",
+      "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-red-panda-cam/",
+      "enabled": true,
+      "ignore": []
+    },
+    {
+      "slug": "red-panda-outdoor",
+      "name": "Red Pandas (outdoor)",
+      "oid": "CID_XYOB0000092B",
+      "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-red-panda-cam/",
+      "enabled": true,
+      "ignore": []
+    },
+    {
+      "slug": "spider-monkey-indoor",
+      "name": "Spider Monkeys (indoor)",
+      "oid": "EMB_ETRF00000976",
+      "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-spider-monkey-cam/",
+      "enabled": true,
+      "ignore": []
+    },
+    {
+      "slug": "spider-monkey-outdoor",
+      "name": "Spider Monkeys (outdoor)",
+      "oid": "EMB_SGPR0000096C",
+      "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-spider-monkey-cam/",
+      "enabled": true,
+      "ignore": []
+    },
+    {
+      "slug": "baby-red-panda",
+      "name": "Baby Red Panda (Pabu)",
+      "oid": "",
+      "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/baby-red-panda-cam/",
+      "enabled": false,
+      "ignore": [],
+      "note": "No feed until Pabu debuts in the Natt Family Habitat."
+    }
+  ],
+  "detection": {
+    "burst_frames": 3,
+    "burst_interval_s": 62,
+    "work_width": 480,
+    "pixel_threshold": 28,
+    "min_blob_frac": 0.004,
+    "min_total_frac": 0.005,
+    "lighting_frac": 0.35,
+    "confirm_runs": 2,
+    "cooldown_min": 45
+  }
+}

@@ -1,0 +1,7 @@
+state/
+out/
+dist/
+web/private/config.php
+web/uploads/*
+!web/uploads/.htaccess
+__pycache__/
