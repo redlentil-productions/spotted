@@ -7,20 +7,33 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// The filter from the home page (zoo[] and animal[]). cams[] is still accepted
+// from the old cam checklist, in case someone has that page open.
+$rules = filter_from_query($_POST);
+foreach ((array)($_POST['cams'] ?? []) as $s) {
+    if (is_string($s) && isset(listed_cams()[$s]) && cams()[$s]['enabled']) {
+        $rules[] = ['cam', $s];
+    }
+}
+
+/** Back to the home page with the same filter and a message. */
+$back = function (string $m) use ($rules): void {
+    $q = filter_query($rules);
+    header('Location: ./?' . ($q === '' ? '' : $q . '&') . 'm=' . $m . '#signup');
+    exit;
+};
+
 // Bots fill in the hidden field; pretend it worked.
 if (($_POST['website'] ?? '') !== '') {
-    header('Location: ./?m=check');
-    exit;
+    $back('check');
 }
 
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
-$picked = array_values(array_filter(
-    (array)($_POST['cams'] ?? []),
-    fn($s) => is_string($s) && isset(listed_cams()[$s]) && cams()[$s]['enabled']
-));
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || !$picked) {
-    header('Location: ./?m=bad#signup');
-    exit;
+if (!$rules) {
+    $back('nofilter');
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+    $back('bad');
 }
 
 $pdo = db();
@@ -31,12 +44,11 @@ $now = time();
 
 // Don't let the form be used to flood someone's inbox.
 if ($sub && $now - (int)$sub['last_mail_at'] < 600) {
-    header('Location: ./?m=wait#signup');
-    exit;
+    $back('wait');
 }
 
 // Changes only take effect once the address owner clicks the emailed link.
-$pending = format_rules(array_map(fn($s) => ['cam', $s], $picked));
+$pending = format_rules($rules);
 if ($sub) {
     $pdo->prepare('UPDATE subscribers SET pending_cams = ?, last_mail_at = ? WHERE id = ?')
         ->execute([$pending, $now, $sub['id']]);
@@ -47,13 +59,13 @@ if ($sub) {
         ->execute([$email, $token, $pending, $now, $now]);
 }
 
-$names = array_map(fn($s) => cams()[$s]['name'], $picked);
 $link = base_url() . '/confirm.php?t=' . $token;
-$body = "Hi!\n\nSomeone (hopefully you) asked Spotted to email this address when these zoo cams show activity:\n\n"
-    . '  - ' . implode("\n  - ", $names) . "\n\n"
+$body = "Hi!\n\nSomeone (hopefully you) asked Spotted to email this address when zoo cams show activity for:\n\n"
+    . '  - ' . implode("\n  - ", describe_rules($rules)) . "\n\n"
+    . ($sub && (int)$sub['confirmed'] === 1 ? "This replaces the alerts you have now.\n\n" : '')
     . "Click to confirm:\n$link\n\n"
     . "If this wasn't you, ignore this email and nothing will happen.\n\n"
-    . "- Spotted (an unofficial Beardsley Zoo cam fan project)\n";
+    . "- Spotted (an unofficial zoo cam fan project)\n";
 send_mail($email, 'Confirm your Spotted zoo cam alerts', $body);
 
-header('Location: ./?m=check');
+$back('check');

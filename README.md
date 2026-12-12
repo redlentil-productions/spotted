@@ -59,6 +59,8 @@ Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_h
 
 `private/` is blocked from the web by `.htaccess`, and `uploads/` can't run scripts.
 
+Visitors filter the cams by zoo and animal (`?zoo=beardsley&animal=red-panda`, so a filtered view can be shared), and signing up subscribes them to that filter. It includes new cams that match it as they're added.
+
 Alert subscriptions are stored as rules in `subscription_rules`: each row is a zoo, an animal or a single cam.
 Rules of the same kind are alternatives, and different kinds must all match: `animal: red-panda` means every
 red panda cam at any zoo, and adding `zoo: beardsley` limits that to Beardsley. Databases from before this change

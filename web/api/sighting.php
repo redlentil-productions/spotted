@@ -76,13 +76,22 @@ if ($notify) {
     ntfy_publish($slug, $title, $intro, $imageUrl, $cam['page']);
 
     foreach (subscribers_for_cam($slug) as $row) {
-        $unsubCam = base_url() . '/unsubscribe.php?t=' . $row['token'] . '&cam=' . urlencode($slug);
+        $unsubAll = base_url() . '/unsubscribe.php?t=' . $row['token'];
         $body = "$intro\n\nWatch live: {$cam['page']}\nSnapshot: $imageUrl\n\n"
-            . "Animals move around a lot, so they may have wandered off by the time you look.\n\n"
-            . "Stop alerts for this cam: $unsubCam\n"
-            . 'Stop all alerts: ' . base_url() . '/unsubscribe.php?t=' . $row['token'] . "\n";
+            . "Animals move around a lot, so they may have wandered off by the time you look.\n\n";
+        if (rules_are_cams_only($row['rules'])) {
+            // Subscribed cam by cam: offer to drop just this one.
+            $unsub = $unsubAll . '&cam=' . urlencode($slug);
+            $body .= "Stop alerts for this cam: $unsub\n";
+        } else {
+            // Subscribed to a filter: send them back to it to change it.
+            $unsub = $unsubAll;
+            $body .= 'You get these for: ' . implode('; ', describe_rules($row['rules'])) . "\n"
+                . 'Change your alerts: ' . base_url() . '/?' . filter_query($row['rules']) . "#signup\n";
+        }
+        $body .= "Stop all alerts: $unsubAll\n";
         if (send_mail($row['email'], $title, $body, [
-            'List-Unsubscribe' => "<$unsubCam>",
+            'List-Unsubscribe' => "<$unsub>",
             'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
         ])) {
             $sent++;

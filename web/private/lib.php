@@ -36,6 +36,59 @@ function listed_cams(): array {
     return array_filter(cams(), fn($c) => empty($c['trial']));
 }
 
+/** Zoos with at least one listed cam, keyed by slug, in cams.json order. */
+function site_zoos(): array {
+    $used = array_column(listed_cams(), 'zoo');
+    return array_filter(zoos(), fn($z) => in_array($z['slug'], $used, true));
+}
+
+/** Animals on at least one listed cam, keyed by slug, in cams.json order. */
+function site_animals(): array {
+    $used = array_merge([], ...array_column(listed_cams(), 'animals'));
+    return array_filter(animals(), fn($a) => in_array($a['slug'], $used, true));
+}
+
+/**
+ * The visitor's filter from the query string, as rules: ?zoo=a,b&animal=c.
+ * Also accepts zoo[]=a&zoo[]=b, which is what the filter form sends without JavaScript.
+ * Only zoos and animals shown on the site are kept.
+ */
+function filter_from_query(array $q): array {
+    $rules = [];
+    foreach (['zoo' => site_zoos(), 'animal' => site_animals()] as $kind => $known) {
+        $raw = $q[$kind] ?? [];
+        $values = is_array($raw) ? $raw : explode(',', (string)$raw);
+        foreach ($values as $v) {
+            if (is_string($v) && isset($known[trim($v)])) {
+                $rules[] = [$kind, trim($v)];
+            }
+        }
+    }
+    return array_values(array_unique($rules, SORT_REGULAR));
+}
+
+/** The query string for a filter, e.g. "zoo=beardsley&animal=red-panda,river-otter". */
+function filter_query(array $rules): string {
+    $parts = [];
+    foreach (['zoo', 'animal', 'cam'] as $kind) {
+        $values = array_column(array_filter($rules, fn($r) => $r[0] === $kind), 1);
+        if ($values) {
+            $parts[] = $kind . '=' . implode(',', array_map('rawurlencode', $values));
+        }
+    }
+    return implode('&', $parts);
+}
+
+/** The cams a filter covers; an empty filter covers them all. */
+function cams_matching(array $rules, array $cams): array {
+    return $rules ? array_filter($cams, fn($c) => rules_match_cam($rules, $c)) : $cams;
+}
+
+/** True when every rule is a single cam: how subscriptions were made before filters. */
+function rules_are_cams_only(array $rules): bool {
+    return $rules && !array_filter($rules, fn($r) => $r[0] !== 'cam');
+}
+
 /** Zoos keyed by slug. */
 function zoos(): array {
     static $zoos = null;
@@ -256,6 +309,7 @@ function rules_match_cam(array $rules, array $cam): bool {
 
 /** Confirmed subscribers whose rules cover a cam: rows with id, email, token. */
 function subscribers_for_cam(string $slug): array {
+    // Each row also carries the subscriber's 'rules'.
     $cam = cams()[$slug] ?? null;
     if ($cam === null) {
         return [];
@@ -268,7 +322,13 @@ function subscribers_for_cam(string $slug): array {
         $subs[$r['id']] = ['id' => (int)$r['id'], 'email' => $r['email'], 'token' => $r['token']];
         $rules[$r['id']][] = [$r['kind'], $r['value']];
     }
-    return array_values(array_filter($subs, fn($s) => rules_match_cam($rules[$s['id']], $cam)));
+    $out = [];
+    foreach ($subs as $id => $s) {
+        if (rules_match_cam($rules[$id], $cam)) {
+            $out[] = $s + ['rules' => $rules[$id]];
+        }
+    }
+    return $out;
 }
 
 /** Human-readable lines for a subscriber's rules, e.g. "Red Pandas at Beardsley Zoo". */
@@ -342,6 +402,19 @@ function ntfy_publish(string $slug, string $title, string $message, string $imag
     curl_close($ch);
 }
 
+/** Recent sightings from any of the given cams. */
+function recent_sightings_for(array $slugs, int $limit): array {
+    $slugs = array_values($slugs);
+    if (!$slugs) {
+        return [];
+    }
+    $limit = max(1, min(200, $limit));
+    $in = implode(',', array_fill(0, count($slugs), '?'));
+    $st = db()->prepare("SELECT * FROM sightings WHERE cam IN ($in) ORDER BY created_at DESC LIMIT $limit");
+    $st->execute($slugs);
+    return $st->fetchAll();
+}
+
 function recent_sightings(int $limit, ?string $cam = null): array {
     $limit = max(1, min(200, $limit));
     if ($cam !== null) {
@@ -361,6 +434,22 @@ function ago(int $ts): string {
     return date('M j', $ts);
 }
 
+/** "a", "a and b", "a, b and c". */
+function list_words(array $items): string {
+    $items = array_values($items);
+    if (count($items) < 2) {
+        return (string)($items[0] ?? '');
+    }
+    return implode(', ', array_slice($items, 0, -1)) . ' and ' . end($items);
+}
+
+function site_tagline(): string {
+    $zs = site_zoos();
+    return count($zs) === 1
+        ? 'Alerts when the animals on the ' . reset($zs)['short_name'] . ' cams are up and about.'
+        : 'Alerts when the animals on zoo cams are up and about.';
+}
+
 function page_header(string $title): void {
     ?><!DOCTYPE html>
 <html lang="en">
@@ -372,7 +461,7 @@ function page_header(string $title): void {
 </head>
 <body>
 <header class="top"><a href="./" class="brand">Spotted<span>.</span></a>
-<p class="tag">Alerts when the animals on the Beardsley Zoo cams are up and about.</p></header>
+<p class="tag"><?= h(site_tagline()) ?></p></header>
 <main>
 <?php
 }
@@ -380,9 +469,12 @@ function page_header(string $title): void {
 function page_footer(): void {
     ?></main>
 <footer>
-<p>Spotted is an unofficial fan project and is not affiliated with Connecticut's Beardsley Zoo.
-Camera images come from the zoo's public <a href="https://beardsleyzoo.org/plan-your-visit/zoo-cams/">Zoo Cams</a>.
-Love the animals? <a href="https://beardsleyzoo.org/">Visit or support the zoo</a>.</p>
+<?php $zs = site_zoos() ?: zoos(); ?>
+<p>Spotted is an unofficial fan project and is not affiliated with <?= h(list_words(array_column($zs, 'name'))) ?>.
+Camera images come from <?= count($zs) === 1 ? 'the zoo\'s' : 'the zoos\'' ?> public cams:
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.
+Love the animals? Visit or support <?= count($zs) === 1 ? 'the zoo' : 'the zoos' ?>:
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
 </footer>
 </body>
 </html>
