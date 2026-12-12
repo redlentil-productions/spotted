@@ -479,7 +479,7 @@ Camera images come from <?= count($zs) === 1 ? 'the zoo\'s' : 'the zoos\'' ?> pu
 <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.
 Love the animals? Visit or support <?= count($zs) === 1 ? 'the zoo' : 'the zoos' ?>:
 <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
-<p><a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> ·
+<p>&copy; 2026 Red Lentil Productions · <a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> ·
 Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>:
 <a href="<?= h(SPOTTED_SOURCE_URL) ?>" target="_blank" rel="noopener">source code</a></p>
 </footer>
