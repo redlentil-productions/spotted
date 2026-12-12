@@ -73,3 +73,15 @@ GitHub's scheduler ran late or not at all, so instead a Hostinger cron job (ever
 `private/trigger.php`, which starts the workflow through GitHub's API during camera hours.
 It needs `github_token` in `private/config.php`: a fine-grained token limited to this
 repository with **Actions: Read and write**.
+
+## License
+
+Copyright (C) 2026 Red Lentil Productions.
+
+Spotted is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, version 3
+(AGPL-3.0). If you run a modified version as a website, you must offer its users the source code of
+your version under the same license. The website links to this repository from every page for that reason
+(`SPOTTED_SOURCE_URL` in `web/private/lib.php`): point it at your own copy if you run one.
+
+The license covers Spotted's code. Camera images belong to the zoos that publish them.

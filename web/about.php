@@ -1,0 +1,91 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/private/lib.php';
+
+$zs = site_zoos() ?: zoos();
+$detection = cams_config()['detection'] ?? [];
+$cooldown = (int)($detection['cooldown_min'] ?? 45);
+$frames = (int)($detection['burst_frames'] ?? 3);
+$zooLinks = implode(', ', array_map(
+    fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>',
+    $zs
+));
+
+page_header('About Spotted');
+?>
+<article class="about">
+  <h1>About Spotted</h1>
+  <p class="lede">Zoo cams are wonderful, but the animals spend a lot of the day asleep or out of view. Spotted watches the cams
+    for you and sends an email when something is moving, so you can tune in while they're up and about.</p>
+  <p>It's an unofficial fan project, built for fun and not for profit. It isn't affiliated with or endorsed by any zoo.
+    Right now it watches the public cams of <?= $zooLinks ?>.</p>
+
+  <h2 id="how">How it works</h2>
+  <ol>
+    <li><strong>Looking.</strong> Every five minutes, during each zoo's camera hours only, a small program takes
+      <?= $frames ?> still snapshots from each cam, about a minute apart. It uses the same public images anyone sees on
+      the zoo's own cam page.</li>
+    <li><strong>Spotting.</strong> It compares the snapshots to find what changed between them. It ignores parts of the
+      picture that always move, such as trees, water or an on-screen clock, and allows for clouds and changing light.
+      No AI is involved: it's simple picture comparison, so it's sometimes fooled by a keeper, a bird or a shadow.</li>
+    <li><strong>Double-checking.</strong> Movement has to show up on two checks in a row before it counts, which
+      filters out most one-off flickers.</li>
+    <li><strong>Telling you.</strong> When it counts, the snapshot is posted on the
+      <a href="./">home page</a> and subscribers to that cam get an email with a link to watch live.
+      Each cam sends at most one alert every <?= $cooldown ?> minutes or so, so you won't be flooded.</li>
+  </ol>
+  <p>By the time you open the cam, the animals may have wandered off again. That's animals for you.</p>
+
+  <h2 id="safe">Why it's safe</h2>
+
+  <h3>For you</h3>
+  <ul>
+    <li><strong>Your email is only used for alerts.</strong> It isn't shared, sold or used for anything else, and
+      there are no newsletters or ads.</li>
+    <li><strong>Nobody can sign you up but you.</strong> Signing up sends a confirmation link, and nothing is sent
+      after that until you click it. Signups for the same address are limited to one every ten minutes, so the form
+      can't be used to flood someone's inbox.</li>
+    <li><strong>Leaving takes one click.</strong> Every alert has an unsubscribe link. Stopping all alerts deletes
+      your address rather than just hiding it.</li>
+    <li><strong>No tracking.</strong> The site sets no cookies, has no analytics, ads or social media trackers, and
+      loads nothing from other sites. The only thing stored about you is your email address and what you asked to be
+      alerted about.</li>
+  </ul>
+
+  <h3>For the zoos and their animals</h3>
+  <ul>
+    <li><strong>Only public images.</strong> Spotted uses cams that zoos already share openly with the public, and
+      leaves out any cam whose owner has limited where it can be shown.</li>
+    <li><strong>A light touch.</strong> A handful of still images every five minutes, only while the cams are
+      meant to be on, is far less than one person watching the stream. Spotted never records video.</li>
+    <li><strong>Visitors go back to the zoo.</strong> Every alert and every cam links to the zoo's own live cam, and
+      only the most recent few hundred snapshots are kept here.</li>
+    <li><strong>Nothing changes for the animals.</strong> Spotted only looks at pictures that are already online. It
+      has no connection to the zoos' cameras or systems.</li>
+  </ul>
+
+  <h3>Under the hood</h3>
+  <ul>
+    <li>Only Spotted's own watcher can post a sighting: each one is signed with a secret key and checked before it's
+      accepted, so nobody else can post pictures to the site.</li>
+    <li>Sighting images are checked to be real JPEG pictures, and the folder they're kept in can't run code.</li>
+    <li>The site's settings, passwords and subscriber list are kept on the server, out of reach of the web.</li>
+    <li>All of the code is public, so anyone can check that it does what this page says.</li>
+  </ul>
+
+  <h2 id="source">Open source</h2>
+  <p>Spotted is free software. The code is on GitHub at
+    <a href="<?= h(SPOTTED_SOURCE_URL) ?>" target="_blank" rel="noopener"><?= h(preg_replace('#^https://#', '', SPOTTED_SOURCE_URL)) ?></a>,
+    under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General
+    Public License, version 3</a> (AGPL-3.0).</p>
+  <p>That means you're welcome to use it, change it and run your own copy, for your favorite zoo or anything else.
+    In return, if you share it or run a changed version as a website, you must make your source code available to
+    its users under the same license. That keeps Spotted and everything built from it open for everyone.</p>
+  <p class="fine">The license covers Spotted's code. The camera images belong to the zoos that publish them.</p>
+
+  <h2 id="support">Love the animals?</h2>
+  <p>The real work is done by the zoos and their keepers. If you enjoy the cams, please visit or support them:
+    <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>', $zs)) ?>.</p>
+  <p><a href="./">&larr; Back to the cams</a></p>
+</article>
+<?php page_footer();

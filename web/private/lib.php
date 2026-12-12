@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.0';
+const SPOTTED_VERSION = '1.2';
+
+/** Where the source code is published, as the AGPL asks: linked from every page. */
+const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
 
 function config(): array {
     static $cfg = null;
@@ -461,6 +464,7 @@ function page_header(string $title): void {
 </head>
 <body>
 <header class="top"><a href="./" class="brand">Spotted<span>.</span></a>
+<nav class="nav"><a href="./">Cams</a> <a href="about.php">About</a></nav>
 <p class="tag"><?= h(site_tagline()) ?></p></header>
 <main>
 <?php
@@ -472,10 +476,14 @@ function page_footer(): void {
 <?php $zs = site_zoos() ?: zoos(); ?>
 <p>Spotted is an unofficial fan project and is not affiliated with <?= h(list_words(array_column($zs, 'name'))) ?>.
 Camera images come from <?= count($zs) === 1 ? 'the zoo\'s' : 'the zoos\'' ?> public cams:
-<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.
 Love the animals? Visit or support <?= count($zs) === 1 ? 'the zoo' : 'the zoos' ?>:
-<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
+<p>&copy; 2026 <a href="https://lentil.red/" target="_blank" rel="noopener">Red Lentil Productions</a> · <a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> ·
+Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>:
+<a href="<?= h(SPOTTED_SOURCE_URL) ?>" target="_blank" rel="noopener">source code</a></p>
 </footer>
+<script src="lightbox.js?v=<?= SPOTTED_VERSION ?>" defer></script>
 </body>
 </html>
 <?php

@@ -1,87 +1,135 @@
-# Spotted: notes for Claude sessions
+# Spotted: notes for Claude
 
-Alerts when animals on public zoo cams are active. The README covers setup and the overall design; this file covers
-what isn't obvious from the code. This repository is public: keep account names, credentials and similar
-details out of it.
+See README.md for how the project works. This file covers how changes are merged and deployed.
 
-## What's live, and what merging does
+## Writing
 
-- **The watcher runs from `main`.** A Hostinger cron job runs `web/private/trigger.php` every 5 minutes, which
-  starts `.github/workflows/watch.yml` on `main`. Merging to `main` changes the live watcher at the next run.
-- **Alerts are real.** The `DRY_RUN` repository variable is off, so non-trial cams email real subscribers.
-- **The website is not deployed by merging.** It changes only when someone uploads the build (see Deploying).
-  The server keeps its own copy of `cams.json` in `private/`, which `trigger.php` reads for camera hours, so a
-  zoo with new hours only extends the cron window once the site is redeployed.
+- Use American English spelling in everything: site text, emails, docs, comments and commit messages
+  (favorite, color, behavior, organize, license, gray). The `LICENSE` file is the GNU text and stays verbatim.
 
-## Deploying the website (spotted.lentil.red)
+## Merging
 
-1. `scripts/build-web.sh` builds `dist/spotted/`. It runs `scripts/check-cams.py` first.
-2. Upload **each file separately** with the Hostinger connector: `hosting_files_generate-upload-url` for the
-   `spotted.lentil.red` website (find its account with `hosting_websites_list`), then a TUS `POST` + `PATCH` per
-   file with `?override=true`. Paths are relative to the subdomain's own folder (`public_html/apps/spotted`).
-3. **Never** use an archive deploy (`hosting_websites_deploy-static-site-archive`) or `hostinger up`: they
-   replace the folder's contents and would delete `private/config.php` (database credentials, not in git) and
-   `uploads/` (sighting images).
-4. Don't touch the rest of lentil.red. Its main site is a separate website at `public_html`.
-5. Check afterwards: the home page renders, and `private/config.php` returns 403.
+- Work on the session's `claude/...` branch. When the user asks to merge, merge that branch into `main`
+  (fetch `main` first; it is usually a fast-forward) and push `main`.
+- More than one session may be working on `main` at a time: fetch it before starting, and expect to merge.
+- **Merging changes the live watcher** at its next run: the cron job always runs the workflow on `main`. As of
+  Dec 2026 `DRY_RUN` is off (run logs show `alert -> 200`), so non-trial cams email real subscribers.
+- **Merging doesn't change the website.** It only changes when files are uploaded (below). The server's own
+  `private/cams.json` is what `trigger.php` reads for camera hours, so a new zoo's hours only widen the cron
+  window once that file is deployed.
 
-The Hostinger connector cannot run SQL. To look at data, get a phpMyAdmin sign-in link with
-`hosting_databases_phpmyadmin-link` and give it to the user.
+## Deploying the website ("put it live")
 
-PHP compatibility: the code avoids PHP 8-only features (`match`, `str_contains`), because the server's PHP
-version has not been checked.
+The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subdomain's folder,
+`public_html/apps/spotted` under lentil.red. Never deploy to the whole lentil.red site.
 
-## Cams
+1. Run `scripts/build-web.sh`, which writes `dist/spotted/`. It also runs `scripts/check-cams.py`.
+2. Work out which files changed since the last deploy: `git diff --stat <last deployed commit> -- web cams.json`.
+   `cams.json` is deployed as `private/cams.json`.
+3. Before overwriting anything, check that the live copies still match the last deployed version. Read them with the
+   Hostinger connector's `hosting_files_website-content` (account username: from `hosting_websites_list`
+   with domain `spotted.lentil.red`). If they differ, stop and ask the user.
+4. Upload **only the changed files**:
+   - Call `hosting_files_generate-upload-url` (username plus domain `spotted.lentil.red`).
+   - Upload each file from `dist/spotted/` with curl's TUS steps: a POST, then a PATCH to
+     `{url}/{path}?override=true`. Paths are relative to the subdomain's root, for example `index.php` or
+     `private/lib.php`. The file server (`srv644-files.hstgr.io`) is on this environment's network allowlist.
+   - Keep the auth keys in a scratchpad script only. Never commit them.
+   - Upload a new file first, then fetch it from the site to confirm where the paths land. Upload
+     `private/lib.php` and `style.css` before `index.php`.
+   - A file removed from the repo is not removed from the server: ask the user before deleting it.
+5. **Never** use `hostinger up`, an archive import or any full replace. They would delete the server-only files:
+   `private/config.php` (secrets), `uploads/` (every sighting image) and `private/mail.log`.
+6. Bump `SPOTTED_VERSION` in `web/private/lib.php` whenever CSS or JS changes. It cache-busts `style.css`
+   and `lightbox.js`.
+7. Verify: fetch https://spotted.lentil.red/ and check for a 200 and the new markup. Then load it in Playwright, check
+   for script errors and screenshot it.
 
-- `cams.json` is shared by the watcher and the site. Run `python3 scripts/check-cams.py` after editing it.
-- New cams start with `"trial": true`: watched and detections saved (as workflow artifacts), but no alerts and
-  hidden on the site. Before removing `trial`, review a few days of detection images and draw `ignore`
-  polygons (0-1 coordinates) over visitor areas, overlays, water and wind-blown trees. Drawing them from a
-  daytime snapshot with a 10% grid laid over it works well.
-- Outdoor cams use `"detection": { "shadow_filter": true }`. Leave it off for indoor cams and infrared or
-  night-mode feeds, which have no color to compare.
+- The Hostinger connector can't run SQL. To look at data, get a sign-in link with
+  `hosting_databases_phpmyadmin-link` (database list: `hosting_databases_list`) and give it to the user.
+- The PHP avoids PHP 8-only features (`match`, `str_contains`): the server's PHP version hasn't been checked.
 
-### Sources (`watcher/sources.py`)
+## What a session can and can't reach
 
-- **ozolio**: easiest, no new code needed. Ozolio's public directory at `ozolio.com/explore/<ID>` lists cams;
-  the poster API needs the ID with a `CID_` prefix (Beardsley's own embeds use `EMB_…` IDs). A black ~33 KB image
-  means the cam is offline. Posters are cached for up to 15 minutes, and some cams stop refreshing outside zoo
-  hours (the watcher reports these as `stale`, which never alerts). The directory also lists Beardsley's cams
-  under other IDs, so compare snapshots before adding anything that looks new.
-- **hls**: public `.m3u8` streams. Downloads one segment per frame (Chattanooga: about 7.8 MB).
-- **twitch**: the channel's public preview image, which changes about every 5 minutes (a "slow" source). The
-  Edmonton stream switches between two cameras, which limits what it can detect.
-- **Not used:** cams whose owner restricts where they can play. For example, Buttonwood Park Zoo's IPCamLive
-  feeds are locked to the zoo's own domain; we plan to ask zoos like that for permission later rather than
-  work around the lock. YouTube is unsupported: the watch page blocks automated requests, and the one feed
-  tried had been removed.
+- **GitHub:** sessions can't read or change the repo's Actions secrets or variables (`SPOTTED_SECRET`,
+  `SPOTTED_ENDPOINT`, `DRY_RUN`) or its settings (such as the default branch). Ask the user to change them.
+- The session's proxy adds its own GitHub credentials to requests to `api.github.com`. So running
+  `private/trigger.php` locally dispatches a **real** workflow run, even with a fake token.
+- Run logs are readable with `gh api repos/redlentil-productions/spotted/actions/jobs/<job id>/logs`. Artifact
+  downloads are not (their storage host is blocked), so to look at what triggered an alert, fetch the image from
+  `https://spotted.lentil.red/uploads/<path>` (the path is in the log's `alert -> 200 {...}` line).
+- Snapshots can be fetched directly from the providers on the allowlist, for example Ozolio:
+  `https://relay.ozolio.com/pub.api?cmd=poster&oid=<id>`.
+
+## Secrets
+
+- Never read, print or commit `private/config.php`, the shared alert secret or the GitHub token. When one needs
+  setting, tell the user where to put it (hPanel File Manager or GitHub's Actions settings) and let them do it.
+- The GitHub token in `config.php` is fine-grained and expires. When the watcher stops running, check the cron job's
+  output first (Hostinger connector: `hosting_cron-jobs_list`, then `hosting_cron-jobs_output`).
+
+## How the watcher is run
+
+- Only the Hostinger cron job (every 5 minutes, `private/trigger.php`) starts it. The workflow deliberately has no
+  GitHub `schedule:`, because GitHub's scheduler ran late or not at all. Don't add one back: runs would double up
+  and a cam would reach its 2 runs in a row in 5 minutes instead of 10.
+- `DRY_RUN` unset or `1`: nothing is sent to the site. Note that a dry run's "would alert" still starts that cam's
+  45-minute cooldown.
+
+## Tuning detection
+
+- Tune from real images, not guesses. Draw a proposed `ignore` polygon over several alert images and look at it
+  before committing. Most Beardsley cams move between a few camera positions during the day, so a mask in 0–1
+  coordinates lands in slightly different places: check it on images from each position.
+- Things already tried and rejected, so don't re-propose them without new evidence:
+  - A thin-shape filter for swaying ropes (spider monkey cam): ropes that move enough to trigger are as wide as
+    real animals, which are often half-hidden.
+  - A texture (gradient) based shadow filter: sunlit leaf litter changes texture in shade. The color-change
+    filter (`shadow_filter`) is what works.
+- Decisions the user made: watch the otter pond except its middle, where the floating disc drifts; leave rope-sway
+  alerts on the indoor spider monkey cam (they usually mean a monkey or keeper is nearby).
+- Ask before changing detection settings or masks that weren't requested.
+
+## Cams and sources
+
+- New cams start with `"trial": true`: watched and detection images saved, but no alerts and hidden on the
+  site. Before removing `trial`, review a few days of detections and draw `ignore` polygons (visitor areas,
+  stream overlays, water, wind-blown trees) on daytime snapshots, with a 10% grid laid over them.
+- `shadow_filter` is for outdoor cams. Leave it off for indoor cams and night-mode feeds, which have no color to
+  compare.
+- Sources live in `watcher/sources.py`:
+  - **ozolio:** no new code needed. Ozolio's public directory, `ozolio.com/explore/<ID>`, lists many zoo cams;
+    the poster API needs the ID with a `CID_` prefix (Beardsley's embeds use `EMB_…` IDs). A black ~33 KB image
+    means the cam is offline. Posters are cached for up to 15 minutes, and some stop refreshing outside zoo
+    hours (reported as `stale`, which never alerts). The directory also lists Beardsley's cams under other IDs,
+    so compare snapshots before adding one that looks new.
+  - **hls:** public `.m3u8` streams. One segment is downloaded per frame (Chattanooga: about 7.8 MB).
+  - **twitch:** the channel's public preview image, which changes about every 5 minutes. The watcher compares it
+    with the previous run's image. Edmonton's stream switches between two cameras, which limits detection.
+- Don't use cams whose owner restricts where they play. Buttonwood Park Zoo's IPCamLive feeds are locked to the
+  zoo's own domain; the plan is to ask zoos like that to take part once Spotted is further along. YouTube isn't
+  supported: its watch pages block automated requests, and the one YouTube feed tried had been removed.
+- A new provider or zoo site usually needs its host added to this environment's network allowlist first.
+  GitHub Actions has no such limit.
 
 ## Testing locally
 
-- PHP: copy `web/` somewhere outside the repository, add `private/config.php` with
-  `'db_dsn' => 'sqlite:/path/test.sqlite'` and `'mail_mode' => 'log'` (emails go to `private/mail.log`), copy
-  `cams.json` into `private/`, and run `php -S`. To test the multi-zoo layout, remove the `trial` flags in that
-  copy of `cams.json`.
-- Sightings: `POST api/sighting.php` signed with HMAC-SHA256 of `"{ts}.{cam}.{sha256(image)}"` (see
-  `sign()` in `watcher/watch.py`). The image must be a real JPEG.
-- Watcher: `python3 watcher/watch.py --state /tmp/s.json --out /tmp/out --frames 2 --interval 5 --cam <slug>`.
-  Add `--force` outside camera hours. Without `SPOTTED_ENDPOINT` it's a dry run.
+- PHP: copy `web/` outside the repository, add `private/config.php` with `'db_dsn' => 'sqlite:/path/x.sqlite'`
+  and `'mail_mode' => 'log'` (emails go to `private/mail.log`), copy `cams.json` into `private/`, and run
+  `php -S`. Remove the `trial` flags in that copy to see the multi-zoo layout.
+- Sightings: `POST api/sighting.php`, signed with HMAC-SHA256 of `"{ts}.{cam}.{sha256(image)}"` (see `sign()`
+  in `watcher/watch.py`). The image must be a real JPEG.
+- Watcher: `python3 watcher/watch.py --state /tmp/s.json --out /tmp/out --frames 2 --interval 5 --cam <slug>`,
+  with `--force` outside camera hours. Without `SPOTTED_ENDPOINT` set, it's a dry run.
 
-## Cloud sandbox network
+## Status (Dec 2026)
 
-Claude's cloud sandbox only reaches allowlisted hosts (GitHub Actions has no such limit). Hosts added so far
-include the zoo sites, the Ozolio relay, the Chattanooga stream server, Twitch's preview image server and
-Hostinger's file server. A new cam provider or zoo site usually needs its host added first.
-
-## Status and next steps
-
-- Done: multiple zoos (zoos, animals, subscription rules), source adapters, the filter panel and
-  filter-based signup.
-- Database: subscriptions were moved into `subscription_rules`; the old table is kept as `subscriptions_v1`
-  and can be dropped.
+- Done: several zoos (zoos, animals and subscription rules in `cams.json` and the database), source adapters,
+  the zoo and animal filter, and filter-based signup.
+- The old subscriptions table is kept as `subscriptions_v1`; it can be dropped.
 - Trial cams: Chattanooga (red pandas), Edmonton (red pandas), Stone Zoo (river otters), Franklin Park
   (gorillas), The Living Desert (African wild dogs), Pittsburgh (cheetahs), Oakland (giraffes). The otter and
-  gorilla cams still need ignore areas, and the camera hours of all but Stone Zoo are estimates to check
-  against each zoo's site.
-- Step 4, before many cams leave trial: a per-subscriber email limit (or digest), ntfy topics per zoo and
+  gorilla cams still need ignore areas. Camera hours other than Stone Zoo's are estimates to check against each
+  zoo's site.
+- Next (step 4), before many cams leave trial: a per-subscriber email limit or digest, ntfy topics per zoo and
   animal, and alert subjects that name the zoo.

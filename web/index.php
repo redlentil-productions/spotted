@@ -70,7 +70,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
   <?php foreach ($zooCams as $slug => $cam): $s = $latest[$slug]; ?>
     <article class="cam<?= $cam['enabled'] ? '' : ' off' ?>">
       <?php if ($s): ?>
-        <a href="uploads/<?= h($s['image']) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
+        <a href="uploads/<?= h($s['image']) ?>" data-lightbox data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
       <?php else: ?>
         <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Cam not live yet' ?></div>
       <?php endif; ?>
@@ -81,9 +81,9 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
           <?php elseif ($s): ?>Last spotted <?= h(ago((int)$s['created_at'])) ?>
           <?php else: ?>Watching&hellip;<?php endif; ?>
         </p>
-        <p class="links"><a href="<?= h($cam['page']) ?>">Watch live</a>
+        <p class="links"><a href="<?= h($cam['page']) ?>" target="_blank" rel="noopener">Watch live</a>
         <?php if ($cam['enabled'] && ($t = ntfy_topic($slug))): ?>
-          · <a href="<?= h(ntfy_server() . '/' . $t) ?>">Push alerts (ntfy)</a>
+          · <a href="<?= h(ntfy_server() . '/' . $t) ?>" target="_blank" rel="noopener">Push alerts (ntfy)</a>
         <?php endif; ?></p>
       </div>
     </article>
@@ -110,7 +110,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
   </form>
   <?php endif; ?>
   <p class="fine">We only use your email for these alerts. Every email has a one-click unsubscribe link. Signing up again with the same address replaces your earlier choice.
-  <?php if (ntfy_topic('x') !== null): ?>Prefer phone notifications? Install the free <a href="https://ntfy.sh/">ntfy</a> app and subscribe to a cam's push link above.<?php endif; ?></p>
+  <?php if (ntfy_topic('x') !== null): ?>Prefer phone notifications? Install the free <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a> app and subscribe to a cam's push link above.<?php endif; ?></p>
 </section>
 
 <?php if ($recent): ?>
@@ -118,8 +118,9 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
   <h2>Recent sightings</h2>
   <div class="grid">
   <?php foreach ($recent as $s): $cam = cams()[$s['cam']] ?? ['name' => $s['cam'], 'zoo' => '']; $z = zoos()[$cam['zoo']] ?? null; ?>
-    <figure><a href="uploads/<?= h($s['image']) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="<?= h($cam['name']) ?>" loading="lazy"></a>
-      <figcaption><?= h($cam['name']) ?><?= count($zoos) > 1 && $z ? ' · ' . h($z['short_name'] ?? $z['name']) : '' ?> · <?= h(ago((int)$s['created_at'])) ?></figcaption></figure>
+    <?php $caption = $cam['name'] . (count($zoos) > 1 && $z ? ' · ' . ($z['short_name'] ?? $z['name']) : '') . ' · ' . ago((int)$s['created_at']); ?>
+    <figure><a href="uploads/<?= h($s['image']) ?>" data-lightbox data-caption="<?= h($caption) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="<?= h($cam['name']) ?>" loading="lazy"></a>
+      <figcaption><?= h($caption) ?></figcaption></figure>
   <?php endforeach; ?>
   </div>
 </section>
