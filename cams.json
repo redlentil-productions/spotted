@@ -47,7 +47,8 @@
       "ignore": [
         [[0.0, 0.0], [1.0, 0.0], [1.0, 0.80], [0.82, 0.75], [0.66, 0.65], [0.56, 0.60], [0.53, 0.46], [0.40, 0.39], [0.0, 0.35]]
       ],
-      "ignore_notes": "Outside the enclosure: visitor paths, fence, trees, glass panels."
+      "ignore_notes": "Outside the enclosure (visitor paths, fence, trees, glass panels). The pond stays watched, so the drifting disc can trigger alerts.",
+      "detection": { "shadow_filter": true }
     },
     {
       "slug": "red-panda-indoor",
@@ -67,7 +68,11 @@
       "source": { "type": "ozolio", "id": "CID_XYOB0000092B" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-red-panda-cam/",
       "enabled": true,
-      "ignore": []
+      "ignore": [
+        [[0.0, 0.64], [0.09, 0.64], [0.09, 0.86], [0.0, 0.86]]
+      ],
+      "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade).",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0012, "min_total_frac": 0.0012 }
     },
     {
       "slug": "spider-monkey-indoor",
@@ -90,7 +95,8 @@
       "source": { "type": "ozolio", "id": "EMB_SGPR0000096C" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-spider-monkey-cam/",
       "enabled": true,
-      "ignore": []
+      "ignore": [],
+      "detection": { "shadow_filter": true }
     },
     {
       "slug": "baby-red-panda",
@@ -145,6 +151,10 @@
     "min_blob_frac": 0.004,
     "min_total_frac": 0.005,
     "lighting_frac": 0.35,
+    "shadow_filter": false,
+    "chroma_threshold": 0.12,
+    "chroma_min_brightness": 90,
+    "min_evidence_frac": 0.2,
     "confirm_runs": 2,
     "streak_gap_min": 15,
     "cooldown_min": 45
