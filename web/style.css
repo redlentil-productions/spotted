@@ -42,6 +42,7 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
    Narrow screens stack them: paragraph, example, tags. */
 .intro-main { display: grid; grid-template-areas: "lead" "example" "cols"; gap: 1rem; }
 .intro-lead { grid-area: lead; }
+.intro-lead p + p { margin-top: 0.6rem; }
 .intro-example { grid-area: example; margin: 0; max-width: 24rem; }
 .intro-example img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .intro-cols { grid-area: cols; padding-top: 0.85rem; border-top: 1px solid var(--line); }

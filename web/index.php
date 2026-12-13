@@ -151,10 +151,16 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   <summary><h2>How it works</h2><svg class="chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
   <script>try { if (localStorage.getItem('spotted-intro-collapsed') || localStorage.getItem('spotted-intro-closed')) document.currentScript.parentNode.removeAttribute('open'); } catch (e) {}</script>
   <div class="intro-main">
-    <p class="intro-lead">Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
-    in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
-    It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
-    <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+    <div class="intro-lead">
+      <p>Every five minutes, this site compares a few snapshots from each cam. When movement is detected, a picture is
+      posted here with a box around each spot that changed. Since it looks for movement, not animals, a box sometimes
+      lands on a keeper, a shadow or a swaying branch. We try to “tune” the process to reduce the number of erroneous
+      detections, but some mistakes should be expected.</p>
+      <p>Use the search box and filter tabs below to find the cams you want to watch. You can also
+      <a href="#signup">sign up to receive alerts</a> by entering your email. We only use it for alerts and never share
+      it, and every email has a one-click unsubscribe link.</p>
+      <p><a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+    </div>
     <figure class="intro-example">
       <img src="example-sighting.jpg" width="640" height="360" alt="A sighting: a yellow box drawn around a red panda on top of its climbing tower">
       <figcaption>A sighting on Beardsley Zoo’s indoor red panda cam</figcaption>
@@ -163,7 +169,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     <div class="intro-cols">
       <?php if ($hasFeeds): ?>
       <p>Cams marked <span class="pill-tag">No alerts</span> never send alert emails. They’re on YouTube or other sites
-      Spotted can’t check. You can still watch them.</p>
+      we can’t check. You can still watch them.</p>
       <?php endif; ?>
       <?php if ($hasCalibrating): ?>
       <p>Cams marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alert emails
