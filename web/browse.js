@@ -165,7 +165,6 @@
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       showTab(t.getAttribute('data-tab'));
-      t.focus();
     });
     // Arrow keys move between tabs, as in other tab lists.
     t.addEventListener('keydown', function (e) {
