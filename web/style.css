@@ -37,7 +37,7 @@ h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .meta { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .links { margin: 0.5rem 0 0; font-size: 0.92rem; }
 
-.signup { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; max-width: 680px; }
+.signup { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; }
 fieldset { border: 0; padding: 0; margin: 1rem 0; display: grid; gap: 0.35rem; }
 legend { font-weight: 600; margin-bottom: 0.35rem; }
 label.email { display: grid; gap: 0.25rem; font-weight: 600; margin-bottom: 1rem; }
