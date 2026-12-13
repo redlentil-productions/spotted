@@ -153,8 +153,9 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   ignore areas yet except Chattanooga, Edmonton and The Living Desert's wild dogs. Camera hours other than
   Stone Zoo's are estimates to check against each zoo's site. Houston's stream URLs are untested (port 5443
   isn't reachable from the dev environment): check the first runs' logs.
-- International: one cam so far, Marwell Zoo's flamingos (HLS on port 8443, also untested from the dev
-  environment). Its Europe/London hours (10:00–16:00) start the cron window at 05:00 Eastern; zoos in Australia
+- International: one cam so far, Marwell Zoo's flamingos (HLS on port 8443: GitHub Actions reaches it, the dev
+  environment's proxy can't, as it only allows port 443). The birds are distant, so it uses the smaller blob
+  thresholds (0.0012) since Dec 13; check its trial detections before drawing `ignore` areas. Its Europe/London hours (10:00–16:00) start the cron window at 05:00 Eastern; zoos in Australia
   or New Zealand would run it through the US night. Everything else outside North America was YouTube, Streamdays
   (bot challenge) or sign-in only (see `docs/cam-survey-international.md`).
 - Next (step 4), before many cams leave trial: a per-subscriber email limit or digest, ntfy topics per zoo and

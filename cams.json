@@ -1513,7 +1513,7 @@
       "enabled": true,
       "trial": true,
       "ignore": [],
-      "detection": { "shadow_filter": true }
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0012, "min_total_frac": 0.0012 }
     },
     {
       "slug": "monterey-sea-otters",
