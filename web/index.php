@@ -176,7 +176,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
       <?php endif; ?>
     </div>
     <?php endif; ?>
-    <p class="intro-links"><a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a></p>
+    <p class="intro-links"><a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> · <a href="about.php#source">Open source</a></p>
   </div>
 </details>
 <?php if (isset($messages[$flash])): ?>
