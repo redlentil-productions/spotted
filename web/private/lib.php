@@ -456,7 +456,7 @@ function describe_rules(array $rules): array {
     }
     $matching = $names['search'] ? 'matching ' . implode(' or ', $names['search']) : '';
     if ($matching !== '' && !$names['site'] && !$names['animal']) {
-        $line = 'Cams ' . $matching;
+        $line = 'Camera feeds ' . $matching;
     } else {
         $what = $names['animal'] ? implode(', ', $names['animal']) : 'All animals';
         $where = $names['site'] ? ' at ' . implode(', ', $names['site']) : ' anywhere';
@@ -560,8 +560,8 @@ function list_words(array $items): string {
 function site_tagline(): string {
     $zs = listed_sites();
     return count($zs) === 1
-        ? 'Alerts when the animals on the ' . reset($zs)['short_name'] . ' cams are up and about.'
-        : 'Alerts when the animals on zoo cams are up and about.';
+        ? 'Alerts when the animals on the ' . reset($zs)['short_name'] . ' camera feeds are up and about.'
+        : 'Alerts when the animals on zoo camera feeds are up and about.';
 }
 
 function page_header(string $title): void {

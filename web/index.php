@@ -82,10 +82,10 @@ $hint = function (string $kind) use ($filter, $hasFeeds, $hide): string {
     $others = array_filter($filter, fn($r) => $r[0] !== $kind);
     $noun = $kind === 'site' ? 'Sites' : 'Animals';
     $text = $others
-        ? "Numbers count cams that match your other picks. $noun without any are faded at the end."
-        : 'Numbers count each ' . $kind . '’s cams.';
+        ? "Numbers count camera feeds that match your other picks. $noun without any are faded at the end."
+        : 'Numbers count each ' . $kind . '’s camera feeds.';
     if ($hasFeeds) {
-        $text .= $hide ? " $noun with only cams Spotted can’t check are hidden." : ' “No alerts” marks ones whose cams Spotted can’t check.';
+        $text .= $hide ? " $noun with only camera feeds Spotted can’t check are hidden." : ' “No alerts” marks ones whose camera feeds Spotted can’t check.';
     }
     return $text;
 };
@@ -93,13 +93,13 @@ $hint = function (string $kind) use ($filter, $hasFeeds, $hide): string {
 $camNote = function () use ($hide, $feedMatches): string {
     $n = count($feedMatches);
     if ($hide && $n) {
-        return ($n === 1 ? '1 more cam matches but can’t send alerts.' : "$n more cams match but can’t send alerts.")
+        return ($n === 1 ? '1 more camera feed matches but can’t send alerts.' : "$n more camera feeds match but can’t send alerts.")
             . ' Untick “Hide cams without alerts” to see ' . ($n === 1 ? 'it' : 'them') . '.';
     }
     if (!$hide && $n) {
-        return 'Searches cam, site and animal names. Cams marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.';
+        return 'Searches camera feed, site and animal names. Camera feeds marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.';
     }
-    return 'Searches cam, site and animal names. A search is kept with your picks, so your alerts can follow it too.';
+    return 'Searches camera feed, site and animal names. A search is kept with your picks, so your alerts can follow it too.';
 };
 
 // Each cam's recent photos, newest first: the first is shown on its card, and the
@@ -112,7 +112,7 @@ foreach ($allCams as $slug => $cam) {
     $camPhotos[$slug] = array_map(fn($s) => [
         'src' => 'uploads/' . $s['image'],
         'caption' => $cam['name'] . ' · ' . ago((int)$s['created_at']),
-        'alt' => 'Sighting on the ' . $cam['name'] . ' cam',
+        'alt' => 'Sighting on the ' . $cam['name'] . ' camera feed',
     ], $rows);
 }
 $recent = recent_sightings_for(array_keys($cams), 24);
@@ -123,8 +123,8 @@ $messages = [
     'check' => 'Almost done: check your email for a link to confirm your alerts.',
     'wait'  => 'We just sent you an email. Please check your inbox (and spam folder) before trying again.',
     'bad'   => 'Please enter a valid email address.',
-    'nofilter' => 'Pick at least one site or animal, or search the cams, then sign up for alerts.',
-    'noalerts' => 'None of the cams that match can send alerts yet. Pick a site or animal Spotted checks, then sign up.',
+    'nofilter' => 'Pick at least one site or animal, or search the camera feeds, then sign up for alerts.',
+    'noalerts' => 'None of the camera feeds that match can send alerts yet. Pick a site or animal Spotted checks, then sign up.',
 ];
 // What the browser needs to filter the cams itself: each cam's site, animals and search text.
 $camData = [];
@@ -152,27 +152,27 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   <script>try { if (localStorage.getItem('spotted-intro-collapsed') || localStorage.getItem('spotted-intro-closed')) document.currentScript.parentNode.removeAttribute('open'); } catch (e) {}</script>
   <div class="intro-main">
     <div class="intro-lead">
-      <p>Every five minutes, this site compares a few snapshots from each cam. When movement is detected, a picture is
+      <p>Every five minutes, this site compares a few snapshots from each camera feed. When movement is detected, a picture is
       posted here with a box around each spot that changed. Since it looks for movement, not animals, a box sometimes
       lands on a keeper, a shadow or a swaying branch. We try to “tune” the process to reduce the number of erroneous
       detections, but some mistakes should be expected.</p>
-      <p>Use the search box and filter tabs below to find the cams you want to watch. You can also
+      <p>Use the search box and filter tabs below to find the camera feeds you want to watch. You can also
       <a href="#signup">sign up to receive alerts</a> by entering your email. We only use it for alerts and never share
       it, and every email has a one-click unsubscribe link.</p>
       <p><a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
     </div>
     <figure class="intro-example">
       <img src="example-sighting.jpg" width="640" height="360" alt="A sighting: a yellow box drawn around a red panda on top of its climbing tower">
-      <figcaption>A sighting on Beardsley Zoo’s indoor red panda cam</figcaption>
+      <figcaption>A sighting on Beardsley Zoo’s indoor red panda camera feed</figcaption>
     </figure>
     <?php if ($hasCalibrating || $hasFeeds): ?>
     <div class="intro-cols">
       <?php if ($hasFeeds): ?>
-      <p>Cams marked <span class="pill-tag">No alerts</span> never send alert emails. They’re on YouTube or other sites
+      <p>Camera feeds marked <span class="pill-tag">No alerts</span> never send alert emails. They’re on YouTube or other sites
       we can’t check. You can still watch them.</p>
       <?php endif; ?>
       <?php if ($hasCalibrating): ?>
-      <p>Cams marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alert emails
+      <p>Camera feeds marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alert emails
       go out until they’re tuned. You can subscribe to them now.</p>
       <?php endif; ?>
     </div>
@@ -241,9 +241,9 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
           <?php continue; endif; ?>
           <article class="cam<?= $cam['enabled'] ? '' : ' off' ?><?= cam_calibrating($cam) ? ' calibrating' : '' ?>" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
             <?php if ($s): ?>
-              <a href="uploads/<?= h($s['image']) ?>" data-lightbox="cam" data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>" data-gallery="<?= h(json_encode($camPhotos[$slug], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
+              <a href="uploads/<?= h($s['image']) ?>" data-lightbox="cam" data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>" data-gallery="<?= h(json_encode($camPhotos[$slug], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> camera feed" loading="lazy"></a>
             <?php else: ?>
-              <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Cam not live yet' ?></div>
+              <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Camera feed not live yet' ?></div>
             <?php endif; ?>
             <div class="body">
               <h3><?= h($cam['name']) ?><?php if (cam_calibrating($cam)): ?> <span class="badge" title="New cam: sightings are shown, but no alerts are sent until it’s tuned">Calibrating</span><?php endif; ?></h3>
@@ -288,24 +288,24 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
 
 <section class="signup" id="signup">
   <h2>Get an email when they're active</h2>
-  <p>Spotted checks the cams every few minutes during each site's camera hours and emails you when it sees movement. One email per cam at most every 45 minutes or so.</p>
+  <p>Spotted checks the camera feeds every few minutes during each site's camera hours and emails you when it sees movement. One email per camera feed at most every 45 minutes or so.</p>
   <?php if ($filter && !$alertMatches): ?>
-    <p class="nothing">None of the cams that match can send alerts yet, so there’s nothing to subscribe to. Pick a site or animal Spotted checks, or watch these live above.</p>
+    <p class="nothing">None of the camera feeds that match can send alerts yet, so there’s nothing to subscribe to. Pick a site or animal Spotted checks, or watch these live above.</p>
   <?php elseif (!$filter): ?>
-    <p><strong>First, pick the sites or animals you want alerts for above, or search the cams.</strong> Your alerts follow that choice, so they'll include new cams that match it as Spotted adds them.</p>
+    <p><strong>First, pick the sites or animals you want alerts for above, or search the camera feeds.</strong> Your alerts follow that choice, so they'll include new camera feeds that match it as Spotted adds them.</p>
   <?php else: ?>
   <form method="post" action="subscribe.php">
     <p class="picked">Alerts for: <strong><?= h($what) ?></strong>
-      <span class="fine">(<?= count($alertMatches) ?> cam<?= count($alertMatches) === 1 ? '' : 's' ?> now, plus any new ones that match. Change it above.)</span></p>
+      <span class="fine">(<?= count($alertMatches) ?> camera feed<?= count($alertMatches) === 1 ? '' : 's' ?> now, plus any new ones that match. Change it above.)</span></p>
     <?php if ($calibratingMatches): ?>
     <p class="fine not-included"><?= count($calibratingMatches) === count($alertMatches)
-        ? (count($alertMatches) === 1 ? 'That cam is' : 'Those cams are') . ' still calibrating, so your alerts will start once ' . (count($alertMatches) === 1 ? 'it’s' : 'they’re') . ' tuned.'
+        ? (count($alertMatches) === 1 ? 'That camera feed is' : 'Those camera feeds are') . ' still calibrating, so your alerts will start once ' . (count($alertMatches) === 1 ? 'it’s' : 'they’re') . ' tuned.'
         : count($calibratingMatches) . ' of them ' . (count($calibratingMatches) === 1 ? 'is' : 'are') . ' still calibrating: alerts for ' . (count($calibratingMatches) === 1 ? 'it' : 'those') . ' start once ' . (count($calibratingMatches) === 1 ? 'it’s' : 'they’re') . ' tuned.' ?></p>
     <?php endif; ?>
     <?php if ($feedMatches): $f = reset($feedMatches); ?>
     <p class="fine not-included"><?= count($feedMatches) === 1
         ? 'Not included: ' . h($f['name']) . ' at ' . h(sites()[$f['site']]['short_name'] ?? sites()[$f['site']]['name'] ?? $f['site']) . ', which can’t send alerts.'
-        : 'Not included: ' . count($feedMatches) . ' cams that match but can’t send alerts.' ?></p>
+        : 'Not included: ' . count($feedMatches) . ' camera feeds that match but can’t send alerts.' ?></p>
     <?php endif; ?>
     <?php foreach ($filter as [$kind, $value]): ?>
       <input type="hidden" name="<?= $kind === 'search' ? 'q' : h($kind) . '[]' ?>" value="<?= h($value) ?>">
@@ -316,11 +316,11 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   </form>
   <?php endif; ?>
   <p class="fine">We only use your email for these alerts. Every email has a one-click unsubscribe link. Signing up again with the same address replaces your earlier choice.
-  <?php if (ntfy_topic('x') !== null): ?>Prefer phone notifications? Install the free <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a> app and subscribe to a cam's push link above.<?php endif; ?></p>
+  <?php if (ntfy_topic('x') !== null): ?>Prefer phone notifications? Install the free <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a> app and subscribe to a camera feed’s push link above.<?php endif; ?></p>
 </section>
 
 <section class="recent" id="recent">
-  <h2>Recent sightings <span><?= $filter ? 'on the cams you picked' : 'on all cams' ?></span></h2>
+  <h2>Recent sightings <span><?= $filter ? 'on the camera feeds you picked' : 'on all camera feeds' ?></span></h2>
   <?php if ($recent): ?>
   <div class="grid">
   <?php foreach ($recent as $s): $cam = cams()[$s['cam']] ?? ['name' => $s['cam'], 'site' => '']; $z = sites()[$cam['site']] ?? null; ?>
@@ -330,7 +330,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   <?php endforeach; ?>
   </div>
   <?php else: ?>
-  <p class="fine">No sightings yet on the cams that match.</p>
+  <p class="fine">No sightings yet on the camera feeds that match.</p>
   <?php endif; ?>
 </section>
 

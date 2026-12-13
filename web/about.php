@@ -15,16 +15,16 @@ page_header('About Spotted');
 ?>
 <article class="about">
   <h1>About Spotted</h1>
-  <p class="lede">Zoo cams are wonderful, but the animals spend a lot of the day asleep or out of view. Spotted watches the cams
+  <p class="lede">Zoo camera feeds are wonderful, but the animals spend a lot of the day asleep or out of view. Spotted watches the camera feeds
     for you and sends an email when something is moving, so you can tune in while they're up and about.</p>
   <p>It's an unofficial fan project, built for fun and not for profit. It isn't affiliated with or endorsed by any zoo.
-    Right now it watches the public cams of <?= $siteLinks ?>.</p>
+    Right now it watches the public camera feeds of <?= $siteLinks ?>.</p>
 
   <h2 id="how">How it works</h2>
   <ol>
     <li><strong>Looking.</strong> Every five minutes, during each site's camera hours only, a small program takes
-      <?= $frames ?> still snapshots from each cam, about a minute apart. It uses the same public images anyone sees on
-      the cam's own page.</li>
+      <?= $frames ?> still snapshots from each camera feed, about a minute apart. It uses the same public images anyone sees on
+      the camera feed’s own page.</li>
     <li><strong>Spotting.</strong> It compares the snapshots to find what changed between them. It ignores parts of the
       picture that always move, such as trees, water or an on-screen clock, and allows for clouds and changing light.
       No AI is involved: it's simple picture comparison, so it's sometimes fooled by a keeper, a bird or a shadow.
@@ -32,13 +32,13 @@ page_header('About Spotted');
     <li><strong>Double-checking.</strong> Movement has to show up on two checks in a row before it counts, which
       filters out most one-off flickers.</li>
     <li><strong>Telling you.</strong> When it counts, the snapshot is posted on the
-      <a href="./">home page</a> and subscribers to that cam get an email with a link to watch live.
-      Each cam sends at most one alert every <?= $cooldown ?> minutes or so, so you won't be flooded.</li>
+      <a href="./">home page</a> and subscribers to that camera feed get an email with a link to watch live.
+      Each camera feed sends at most one alert every <?= $cooldown ?> minutes or so, so you won't be flooded.</li>
   </ol>
-  <p>New cams start out <strong>calibrating</strong>. Their sightings are posted on the home page, but no emails go out
+  <p>New camera feeds start out <strong>calibrating</strong>. Their sightings are posted on the home page, but no emails go out
     until we've looked through them and marked the parts of the picture to ignore. You can sign up for a calibrating
-    cam now: your alerts start once it's tuned.</p>
-  <p>By the time you open the cam, the animals may have wandered off again. That's animals for you.</p>
+    camera feed now: your alerts start once it's tuned.</p>
+  <p>By the time you open the camera feed, the animals may have wandered off again. That's animals for you.</p>
 
   <h2 id="safe">Why it's safe</h2>
 
@@ -52,7 +52,7 @@ page_header('About Spotted');
     <li><strong>Leaving takes one click.</strong> Every alert has an unsubscribe link. Stopping all alerts deletes
       your address rather than just hiding it.</li>
     <li><strong>No tracking.</strong> The site sets no cookies, has no analytics, ads or social media trackers, and
-      loads nothing from other sites, unless you press “Play here” on a YouTube cam: that loads YouTube’s player
+      loads nothing from other sites, unless you press “Play here” on a YouTube camera feed: that loads YouTube’s player
       (from youtube-nocookie.com), and YouTube’s own privacy policy applies to it. The only thing stored about you is your email address and what you asked to be
       alerted about. If you collapse the “How it works” box on the home page, your own browser remembers that; nothing
       is sent to us.</li>
@@ -60,11 +60,11 @@ page_header('About Spotted');
 
   <h3>For the zoos and their animals</h3>
   <ul>
-    <li><strong>Only public images.</strong> Spotted uses cams that zoos already share openly with the public, and
-      leaves out any cam whose owner has limited where it can be shown.</li>
-    <li><strong>A light touch.</strong> A handful of still images every five minutes, only while the cams are
+    <li><strong>Only public images.</strong> Spotted uses camera feeds that zoos already share openly with the public, and
+      leaves out any camera feed whose owner has limited where it can be shown.</li>
+    <li><strong>A light touch.</strong> A handful of still images every five minutes, only while the cameras are
       meant to be on, is far less than one person watching the stream. Spotted never records video.</li>
-    <li><strong>Visitors go back to the zoo.</strong> Every alert and every cam links to the zoo's own live cam, and
+    <li><strong>Visitors go back to the zoo.</strong> Every alert and every camera feed links to the zoo's own live stream, and
       only the most recent few hundred snapshots are kept here.</li>
     <li><strong>Nothing changes for the animals.</strong> Spotted only looks at pictures that are already online. It
       has no connection to the zoos' cameras or systems.</li>
@@ -90,8 +90,8 @@ page_header('About Spotted');
   <p class="fine">The license covers Spotted's code. The camera images belong to the zoos that publish them.</p>
 
   <h2 id="support">Love the animals?</h2>
-  <p>The real work is done by the zoos and their keepers. If you enjoy the cams, please visit or support them:
+  <p>The real work is done by the zoos and their keepers. If you enjoy the camera feeds, please visit or support them:
     <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['website'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>', $zs)) ?>.</p>
-  <p><a href="./">&larr; Back to the cams</a></p>
+  <p><a href="./">&larr; Back to the camera feeds</a></p>
 </article>
 <?php page_footer();

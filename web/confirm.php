@@ -15,6 +15,6 @@ if (!$sub) {
     $names = describe_rules(subscriber_rules((int)$sub['id']));
     echo '<section class="signup"><h2>You\'re all set</h2><p>We\'ll email <strong>' . h($sub['email'])
         . '</strong> when there\'s activity on:</p><ul><li>' . implode('</li><li>', array_map('h', $names))
-        . '</li></ul><p><a href="unsubscribe.php?t=' . h($sub['token']) . '">Unsubscribe</a> any time. <a href="./">Back to the cams</a></p></section>';
+        . '</li></ul><p><a href="unsubscribe.php?t=' . h($sub['token']) . '">Unsubscribe</a> any time. <a href="./">Back to the camera feeds</a></p></section>';
 }
 page_footer();

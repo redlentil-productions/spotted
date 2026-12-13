@@ -95,11 +95,11 @@
     var note = root.querySelector('[data-cam-note]');
     if (note) {
       note.textContent = s.hide && feeds
-        ? (feeds === 1 ? '1 more cam matches but can’t send alerts.' : feeds + ' more cams match but can’t send alerts.') +
+        ? (feeds === 1 ? '1 more camera feed matches but can’t send alerts.' : feeds + ' more camera feeds match but can’t send alerts.') +
           ' Untick “Hide cams without alerts” to see ' + (feeds === 1 ? 'it' : 'them') + '.'
         : !s.hide && feeds
-          ? 'Searches cam, site and animal names. Cams marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.'
-          : 'Searches cam, site and animal names. A search is kept with your picks, so your alerts can follow it too.';
+          ? 'Searches camera feed, site and animal names. Camera feeds marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.'
+          : 'Searches camera feed, site and animal names. A search is kept with your picks, so your alerts can follow it too.';
     }
 
     [['site', siteCounts], ['animal', animalCounts]].forEach(function (k) {
@@ -117,9 +117,9 @@
         var others = (k[0] === 'site' ? s.animal.length : s.site.length) || s.q;
         var noun = k[0] === 'site' ? 'Sites' : 'Animals';
         hint.textContent = (others
-          ? 'Numbers count cams that match your other picks. ' + noun + ' without any are faded at the end.'
-          : 'Numbers count each ' + k[0] + '’s cams.') +
-          (!hideBox ? '' : s.hide ? ' ' + noun + ' with only cams Spotted can’t check are hidden.' : ' “No alerts” marks ones whose cams Spotted can’t check.');
+          ? 'Numbers count camera feeds that match your other picks. ' + noun + ' without any are faded at the end.'
+          : 'Numbers count each ' + k[0] + '’s camera feeds.') +
+          (!hideBox ? '' : s.hide ? ' ' + noun + ' with only camera feeds Spotted can’t check are hidden.' : ' “No alerts” marks ones whose camera feeds Spotted can’t check.');
       }
     });
 
