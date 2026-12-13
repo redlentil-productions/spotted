@@ -121,6 +121,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   .cams { grid-template-columns: 1fr; }
 }
 .cam h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+/* The Calibrating badge sits at the right edge, level with the cam's name. */
+.cam h3:has(.badge) { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.cam h3 .badge { flex: none; }
 .badge { display: inline-block; vertical-align: middle; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em;
   text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); }
 .cam.calibrating { border-style: dashed; }
