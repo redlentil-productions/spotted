@@ -270,6 +270,16 @@
       "cams_page": "https://www.lpzoo.org/live-cams/",
       "timezone": "America/Chicago",
       "hours": { "start": "10:00", "end": "16:00" }
+    },
+    {
+      "slug": "marwell",
+      "name": "Marwell Zoo",
+      "short_name": "Marwell Zoo",
+      "location": "Winchester, England",
+      "site": "https://www.marwell.org.uk/",
+      "cams_page": "https://www.marwell.org.uk/keep-in-touch/webcams/",
+      "timezone": "Europe/London",
+      "hours": { "start": "10:00", "end": "16:00" }
     }
   ],
   "animals": [
@@ -1410,6 +1420,18 @@
       "animals": ["lion"],
       "source": { "type": "twitch", "channel": "zoolifelions" },
       "page": "https://www.lpzoo.org/live-cams/",
+      "enabled": true,
+      "trial": true,
+      "ignore": [],
+      "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "marwell-flamingo",
+      "name": "Flamingos",
+      "zoo": "marwell",
+      "animals": ["flamingo"],
+      "source": { "type": "hls", "url": "https://stream.wildlifestreaming.io:8443/Marwell/marwell_flamingo.stream/playlist.m3u8" },
+      "page": "https://www.marwell.org.uk/keep-in-touch/webcams/",
       "enabled": true,
       "trial": true,
       "ignore": [],

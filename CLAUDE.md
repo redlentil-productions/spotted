@@ -118,7 +118,10 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
     it answers with the session and the cam's directory page (`home`). `EMB_` and `CID_` IDs are separate: the same
     suffix can be two different cams.
 - `docs/cam-survey.md` records the Dec 2026 search of North American zoo cams: what was added and why the rest
-  wasn't. Update it when cams are added or ruled out.
+  wasn't. `docs/cam-survey-international.md` does the same for the UK, Ireland, Australia, New Zealand and other
+  English-speaking countries. Update them when cams are added or ruled out.
+- Streamdays (`live.streamdays.com`), which most UK zoos use, answers every embed with a Cloudflare bot challenge:
+  don't use it unless that changes.
 - Don't use cams whose owner restricts where they play. Buttonwood Park Zoo's IPCamLive feeds are locked to the
   zoo's own domain; the plan is to ask zoos like that to take part once Spotted is further along. YouTube isn't
   supported: its watch pages block automated requests, and the one YouTube feed tried had been removed.
@@ -144,5 +147,9 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   ignore areas yet except Chattanooga, Edmonton and The Living Desert's wild dogs. Camera hours other than
   Stone Zoo's are estimates to check against each zoo's site. Houston's stream URLs are untested (port 5443
   isn't reachable from the dev environment): check the first runs' logs.
+- International: one cam so far, Marwell Zoo's flamingos (HLS on port 8443, also untested from the dev
+  environment). Its Europe/London hours (10:00–16:00) start the cron window at 05:00 Eastern; zoos in Australia
+  or New Zealand would run it through the US night. Everything else outside North America was YouTube, Streamdays
+  (bot challenge) or sign-in only (see `docs/cam-survey-international.md`).
 - Next (step 4), before many cams leave trial: a per-subscriber email limit or digest, ntfy topics per zoo and
   animal, and alert subjects that name the zoo.
