@@ -152,6 +152,11 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
   <?php if ($hasCalibrating): ?>Cams marked <span class="badge">Calibrating</span> are new: their sightings show here, but they won’t send alerts
   until we’ve taught them what to ignore.<?php endif; ?> <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+  <?php if ($hasFeeds): ?>
+  <p>Cams marked <span class="pill-tag">No alerts</span> are ones Spotted can’t check. Most are on YouTube, which blocks
+  automated checks. Others play only on the zoo’s own site or on EarthCam, need a Zoolife sign-in, or never stop moving,
+  like fish tanks. You can still watch them from here.</p>
+  <?php endif; ?>
 </section>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
