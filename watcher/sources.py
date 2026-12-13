@@ -18,6 +18,7 @@ scripts/check-cams.py can validate cams.json without the watcher's dependencies.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
 import tempfile
@@ -94,6 +95,9 @@ class HLS(Source):
     variant's playlist can't be fetched: some servers list variants they don't
     serve. Each fetch downloads one segment (a few seconds of video, which can be
     several MB).
+
+    Each fetch logs the segment it used and a fingerprint of the frame, so a run log shows
+    whether the stream is moving on or sending the same picture again.
     """
 
     type = "hls"
@@ -113,6 +117,7 @@ class HLS(Source):
             url = urljoin(self.media_url, uri)
             if self.get(url) is not None:
                 self.media_url = url
+                self.log(f"variant {uri}")
                 return True
         return False
 
@@ -126,6 +131,8 @@ class HLS(Source):
         if not segments:
             self.log("playlist has no segments")
             return None
+        sequence = next((l.split(":", 1)[1].strip() for l in r.text.splitlines()
+                         if l.startswith("#EXT-X-MEDIA-SEQUENCE:")), "?")
         seg = self.get(urljoin(self.media_url, segments[-1]))
         if seg is None:
             return None
@@ -142,6 +149,10 @@ class HLS(Source):
             self.log("could not decode a frame from the segment")
             return None
         h, w = frame.shape[:2]
+        self.log(f"sequence {sequence} ({len(segments)} segments), segment {segments[-1].rsplit('/', 1)[-1]} "
+                 f"{len(seg.content)} bytes {hashlib.sha256(seg.content).hexdigest()[:10]}, "
+                 f"frame {w}x{h} {hashlib.sha256(frame.tobytes()).hexdigest()[:10]} "
+                 f"brightness {frame.mean():.1f} contrast {frame.std():.1f}")
         if w > self.MAX_WIDTH:
             frame = cv2.resize(frame, (self.MAX_WIDTH, round(h * self.MAX_WIDTH / w)), interpolation=cv2.INTER_AREA)
         ok, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 90])
