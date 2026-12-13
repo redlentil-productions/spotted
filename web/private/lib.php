@@ -6,6 +6,8 @@ const SPOTTED_VERSION = '1.26';
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
 
+require_once __DIR__ . '/mail.php';
+
 function config(): array {
     static $cfg = null;
     if ($cfg === null) {
@@ -468,21 +470,9 @@ function describe_rules(array $rules): array {
     return [$line];
 }
 
+/** A plain-text email. See send_message() in mail.php for emails with an HTML version and an image. */
 function send_mail(string $to, string $subject, string $body, array $extraHeaders = []): bool {
-    $c = config();
-    $headers = array_merge([
-        'From' => $c['mail_from'],
-        'Reply-To' => $c['mail_reply_to'] ?? $c['mail_from'],
-        'MIME-Version' => '1.0',
-        'Content-Type' => 'text/plain; charset=UTF-8',
-        'X-Mailer' => 'Spotted/' . SPOTTED_VERSION,
-    ], $extraHeaders);
-    if (($c['mail_mode'] ?? 'mail') === 'log') {
-        $line = "To: $to\nSubject: $subject\n" . json_encode($headers) . "\n\n$body\n----\n";
-        return file_put_contents(__DIR__ . '/mail.log', $line, FILE_APPEND) !== false;
-    }
-    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    return mail($to, $encodedSubject, $body, $headers);
+    return send_message($to, $subject, $body, null, null, $extraHeaders);
 }
 
 function ntfy_topic(string $slug): ?string {

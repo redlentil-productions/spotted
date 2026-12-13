@@ -75,26 +75,14 @@ $sent = 0;
 if ($notify) {
     $imageUrl = base_url() . '/uploads/' . $rel;
     $title = $cam['name'] . ' are active!';
-    $intro = "Spotted saw movement on the {$cam['name']} camera feed just now.";
-    ntfy_publish($slug, $title, $intro, $imageUrl, $cam['page']);
+    ntfy_publish($slug, $title, "Spotted saw movement on the {$cam['name']} camera feed just now.", $imageUrl, $cam['page']);
 
+    // Each email carries a smaller copy of the snapshot, embedded rather than linked (see mail.php).
+    $image = ['cid' => 'snapshot-' . bin2hex(random_bytes(6)) . '@spotted', 'bytes' => alert_image($dest), 'name' => $slug . '.jpg'];
     foreach (subscribers_for_cam($slug) as $row) {
-        $unsubAll = base_url() . '/unsubscribe.php?t=' . $row['token'];
-        $body = "$intro\n\nWatch live: {$cam['page']}\nSnapshot: $imageUrl\n\n"
-            . "Animals move around a lot, so they may have wandered off by the time you look.\n\n";
-        if (rules_are_cams_only($row['rules'])) {
-            // Subscribed cam by cam: offer to drop just this one.
-            $unsub = $unsubAll . '&cam=' . urlencode($slug);
-            $body .= "Stop alerts for this camera feed: $unsub\n";
-        } else {
-            // Subscribed to a filter: send them back to it to change it.
-            $unsub = $unsubAll;
-            $body .= 'You get these for: ' . implode('; ', describe_rules($row['rules'])) . "\n"
-                . 'Change your alerts: ' . base_url() . '/?' . filter_query($row['rules']) . "#signup\n";
-        }
-        $body .= "Stop all alerts: $unsubAll\n";
-        if (send_mail($row['email'], $title, $body, [
-            'List-Unsubscribe' => "<$unsub>",
+        $mail = alert_email($cam, $slug, $row, $imageUrl, $image['cid']);
+        if (send_message($row['email'], $title, $mail['text'], $mail['html'], $image, [
+            'List-Unsubscribe' => '<' . $mail['unsubscribe'] . '>',
             'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
         ])) {
             $sent++;
