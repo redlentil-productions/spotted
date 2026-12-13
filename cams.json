@@ -386,7 +386,9 @@
     { "slug": "bird", "name": "Birds" },
     { "slug": "black-bear", "name": "Black Bears" },
     { "slug": "japanese-macaque", "name": "Japanese Macaques" },
-    { "slug": "jamaican-iguana", "name": "Jamaican Iguanas" }
+    { "slug": "jamaican-iguana", "name": "Jamaican Iguanas" },
+    { "slug": "lizard", "name": "Lizards" },
+    { "slug": "seal", "name": "Seals" }
   ],
   "cams": [
     {
@@ -752,6 +754,18 @@
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "toledo-lizards",
+      "name": "Australian Lizards (Ziems Conservatory)",
+      "zoo": "toledo",
+      "animals": ["lizard"],
+      "source": { "type": "ozolio", "id": "CID_SGBI00001984" },
+      "page": "https://www.ozolio.com/explore/SGBI00001984",
+      "enabled": true,
+      "trial": true,
+      "ignore": [],
+      "detection": { "shadow_filter": false }
     },
     {
       "slug": "neaq-penguin",
@@ -1869,6 +1883,50 @@
       "enabled": false,
       "alerts": false,
       "via": "busy",
+      "trial": true
+    },
+    {
+      "slug": "toledo-sea-lions",
+      "name": "Seals and Sea Lions (underwater)",
+      "zoo": "toledo",
+      "animals": ["sea-lion", "seal"],
+      "page": "https://www.toledozoo.org/live",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoo-site",
+      "trial": true
+    },
+    {
+      "slug": "toledo-africa",
+      "name": "Africa! Savanna",
+      "zoo": "toledo",
+      "animals": ["giraffe", "zebra", "ostrich"],
+      "page": "https://www.toledozoo.org/live",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoo-site",
+      "trial": true
+    },
+    {
+      "slug": "toledo-river-otters",
+      "name": "American River Otters",
+      "zoo": "toledo",
+      "animals": ["river-otter"],
+      "page": "https://www.toledozoo.org/live",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoo-site",
+      "trial": true
+    },
+    {
+      "slug": "toledo-red-pandas",
+      "name": "Red Pandas (Primate Forest)",
+      "zoo": "toledo",
+      "animals": ["red-panda"],
+      "page": "https://www.toledozoo.org/live",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoo-site",
       "trial": true
     }
   ],

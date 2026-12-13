@@ -30,7 +30,7 @@ watch, with no sign-in, token or domain lock. Each provider was checked for rest
 | Elmwood Park Zoo | giraffes and zebras | Ozolio directory |
 | Grouse Mountain (refuge) | grizzly bears ×4 (habitat, pond, yard, den) | Ozolio directory |
 | Louisville Zoo | Glacier Run (polar bears), meerkats, black-footed ferrets | Ozolio directory |
-| Toledo Zoo | brown bears | Ozolio directory |
+| Toledo Zoo | brown bears, Australian lizards | Ozolio directory |
 | New England Aquarium | penguins | Ozolio directory |
 | Clearwater Marine Aquarium | sea turtle pool | Ozolio directory |
 | Pittsburgh Zoo | penguins | Ozolio directory |
@@ -79,22 +79,23 @@ in `cams.json`). Visitors can hide them. They start on trial, so for now only `/
 | Great Plains Zoo | black bears, coastal brown bears | Zoolife |
 | Lincoln Park Zoo | Japanese macaques, Jamaican iguanas, Free Flight (bird house) | Zoolife. Its lions are watched through Twitch. |
 | Buttonwood Park Zoo | red pandas | IPCamLive locked to the zoo's site. The cam page didn't load when checked. |
+| Toledo Zoo | seals and sea lions, Africa! savanna, river otters, red pandas | Ozolio embeds locked to the zoo's site |
 | Georgia Aquarium, Tennessee Aquarium, Toledo Zoo, New England Aquarium | Ocean Voyager; Secret Reef, Lake Sturgeon; Pacific Reef (`EMB_YQCM0000134E`); Giant Ocean Tank (`CID_KSZV00001A6F`) | Fish tanks: always moving |
 
 Not listed: Oregon Zoo (no live cams now, only YouTube playlists) and Toronto Zoo (its site was down when
 checked; its cams are on Zoolife). New York Aquarium's fish tank (Canyon's Edge) could be added once its Ozolio ID is looked up.
 
-Toledo Zoo's own cam page (toledozoo.org/live) has Ozolio embeds that aren't in Spotted yet and could be
-watched for alerts: sea lions and seals (`EMB_WPES0000133A`), Ziems Conservatory (`EMB_HDNF00001358`),
-Africa! (`EMB_PSOU00001362`), river otters (`EMB_MTUV000012FE`) and red pandas (`EMB_ZEQP00001330`).
-`EMB_ELQU0000135D` is the brown bears, already watched as `CID_PUPL0000198E`.
+Toledo Zoo's own cam page (toledozoo.org/live) has seven Ozolio embeds. Five are locked to the zoo's
+site (`ses.api` answers 403 for spotted.lentil.red, 200 for toledozoo.org) and aren't in Ozolio's public
+directory, so they're listed without alerts, linking to that page: Pacific Reef, seals and sea lions,
+Africa!, river otters and red pandas. The Australian lizards (`CID_SGBI00001984`, public) are watched, on
+trial. The brown bears were already watched as `CID_PUPL0000198E`.
 
 ## Left out
 
 | Zoo or cam | Why |
 | --- | --- |
 | Fish and reef tanks (Toledo, New England Aquarium, NY Aquarium Canyon's Edge, Georgia Aquarium Ocean Voyager, Tennessee Aquarium Secret Reef and Island Life, Lake Sturgeon) | Fish move constantly, so every run would be a detection. |
-| Toledo Zoo Australian lizards | Lizards rarely move; easy to add if wanted (`CID_SGBI00001984`). |
 | Bronx Zoo JungleWorld, Sea Bird Aviary, Treetop | Offline when checked; JungleWorld and Treetop have no single animal. |
 | Grouse Mountain Lower Pond, Outpost | Lower Pond's poster was months old; Outpost is a scenery cam. |
 | Oakland Zoo mountain lion cub rescue (`NNTE000013DA`) | Offline. |
