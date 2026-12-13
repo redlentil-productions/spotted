@@ -264,24 +264,20 @@
   });
 })();
 
-// The How it works panel's close button. Closing it is remembered in this browser only
-// (localStorage, never sent anywhere); a script in index.php hides the panel on later visits.
+// The How it works accordion. Collapsing it is remembered in this browser only (localStorage, never
+// sent anywhere); a script in index.php collapses it again on later visits. The old key from when
+// the panel had a close button is cleared once the visitor opens it.
 (function () {
   var intro = document.querySelector('[data-intro]');
-  var close = intro && intro.querySelector('[data-intro-close]');
-  var open = document.querySelector('[data-intro-open]');
-  if (!close || !open) return;
-  close.hidden = false;
-  close.addEventListener('click', function () {
-    document.documentElement.classList.add('intro-closed');
-    try { localStorage.setItem('spotted-intro-closed', '1'); } catch (e) {}
-    open.focus();
-  });
-  // The "How it works" link that replaces it brings it back, rather than going to the About page.
-  open.addEventListener('click', function (e) {
-    e.preventDefault();
-    document.documentElement.classList.remove('intro-closed');
-    try { localStorage.removeItem('spotted-intro-closed'); } catch (e2) {}
-    close.focus();
+  if (!intro) return;
+  intro.addEventListener('toggle', function () {
+    try {
+      if (intro.open) {
+        localStorage.removeItem('spotted-intro-collapsed');
+        localStorage.removeItem('spotted-intro-closed');
+      } else {
+        localStorage.setItem('spotted-intro-collapsed', '1');
+      }
+    } catch (e) {}
   });
 })();

@@ -145,13 +145,11 @@ $lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill
 
 page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
 ?>
-<?php /* Hidden before it's drawn if the visitor closed it before (browse.js remembers that in localStorage). */ ?>
-<script>try { if (localStorage.getItem('spotted-intro-closed')) document.documentElement.classList.add('intro-closed'); } catch (e) {}</script>
-<?php /* Shown only once the panel is closed. Without JavaScript the panel can't be closed, and this is a plain link to the About page. */ ?>
-<p class="intro-reopen"><a href="about.php#how" data-intro-open><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg>How it works</a></p>
-<section class="intro" aria-labelledby="how-heading" data-intro>
-  <button type="button" class="intro-close" data-intro-close hidden><?= $x ?><span class="sr">Close How it works</span></button>
-  <h2 id="how-heading">How it works</h2>
+<?php /* An accordion: open by default. Collapsing it is remembered in this browser (browse.js), and the script
+   after the summary closes it again before it's drawn. Without JavaScript it still opens and closes. */ ?>
+<details class="intro" open data-intro>
+  <summary><h2>How it works</h2><svg class="chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <script>try { if (localStorage.getItem('spotted-intro-collapsed') || localStorage.getItem('spotted-intro-closed')) document.currentScript.parentNode.removeAttribute('open'); } catch (e) {}</script>
   <div class="intro-main">
     <p class="intro-lead">Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
     in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
@@ -174,7 +172,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     </div>
     <?php endif; ?>
   </div>
-</section>
+</details>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
 <?php endif; ?>

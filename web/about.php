@@ -54,7 +54,7 @@ page_header('About Spotted');
     <li><strong>No tracking.</strong> The site sets no cookies, has no analytics, ads or social media trackers, and
       loads nothing from other sites, unless you press “Play here” on a YouTube cam: that loads YouTube’s player
       (from youtube-nocookie.com), and YouTube’s own privacy policy applies to it. The only thing stored about you is your email address and what you asked to be
-      alerted about. If you close the “How it works” box on the home page, your own browser remembers that; nothing
+      alerted about. If you collapse the “How it works” box on the home page, your own browser remembers that; nothing
       is sent to us.</li>
   </ul>
 
