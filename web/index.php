@@ -151,7 +151,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   <button type="button" class="intro-close" data-intro-close hidden><?= $x ?><span class="sr">Close How it works</span></button>
   <h2 id="how-heading">How it works</h2>
   <div class="intro-main">
-    <p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
+    <p class="intro-lead">Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
     in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
     It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
     <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
@@ -159,19 +159,19 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
       <img src="example-sighting.jpg" width="640" height="360" alt="A sighting: a yellow box drawn around a red panda on top of its climbing tower">
       <figcaption>A sighting on Beardsley Zoo’s indoor red panda cam</figcaption>
     </figure>
-  </div>
-  <?php if ($hasCalibrating || $hasFeeds): ?>
-  <div class="intro-cols">
-    <?php if ($hasCalibrating): ?>
-    <p><span class="badge">Calibrating</span> These cams are new. Their sightings show here, but they won’t send alerts
-    until we’ve taught them what to ignore.</p>
+    <?php if ($hasCalibrating || $hasFeeds): ?>
+    <div class="intro-cols">
+      <?php if ($hasCalibrating): ?>
+      <p><span class="badge">Calibrating</span> These cams are new. Their sightings show here, but no alerts go out
+      until they’re tuned.</p>
+      <?php endif; ?>
+      <?php if ($hasFeeds): ?>
+      <p><span class="pill-tag">No alerts</span> These cams play on YouTube or other sites Spotted can’t check, or never
+      stop moving. You can still watch them.</p>
+      <?php endif; ?>
+    </div>
     <?php endif; ?>
-    <?php if ($hasFeeds): ?>
-    <p><span class="pill-tag">No alerts</span> These cams play on YouTube or other sites Spotted can’t check, or never
-    stop moving. You can still watch them.</p>
-    <?php endif; ?>
   </div>
-  <?php endif; ?>
 </section>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>

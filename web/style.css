@@ -35,17 +35,19 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
   padding: 0; margin: 0; border-radius: 999px; background: transparent; color: var(--muted); }
 .intro-close[hidden] { display: none; }
 .intro-close:hover, .intro-close:focus-visible { background: var(--tint); color: var(--ink); }
-/* The intro paragraph with an example sighting beside it (below it on narrow screens). */
-.intro-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2.5rem; }
-.intro-main p { flex: 1 1 22rem; }
-.intro-example { flex: 0 1 18rem; margin: 0; }
+/* The intro paragraph, then a column for each cam tag beneath it, with an example sighting to the right.
+   Narrow screens stack them: paragraph, example, tags. */
+.intro-main { display: grid; grid-template-areas: "lead" "example" "cols"; gap: 1rem; }
+.intro-lead { grid-area: lead; }
+.intro-example { grid-area: example; margin: 0; max-width: 24rem; }
 .intro-example img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.intro-cols { grid-area: cols; padding-top: 0.85rem; border-top: 1px solid var(--line); }
 .intro p { max-width: var(--text-width); margin: 0; }
-.intro-cols { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--line); }
 .intro-cols p + p { margin-top: 0.6rem; }
-/* On wide screens, one column per tag, side by side under the wider intro paragraph. */
 @media (min-width: 800px) {
-  .intro-cols:has(p + p) { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .intro-main { grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); grid-template-areas: "lead example" "cols example"; column-gap: 2.5rem; align-items: start; }
+  .intro-example { max-width: none; }
+  .intro-cols:has(p + p) { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
   .intro-cols p + p { margin-top: 0; }
 }
 /* The "No alerts" tag from cams without alerts, inline in text. */
