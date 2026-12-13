@@ -39,7 +39,7 @@ h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .meta { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .links { margin: 0.5rem 0 0; font-size: 0.92rem; }
 
-.signup { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; max-width: 680px; }
+.signup { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; }
 fieldset { border: 0; padding: 0; margin: 1rem 0; display: grid; gap: 0.35rem; }
 legend { font-weight: 600; margin-bottom: 0.35rem; }
 label.email { display: grid; gap: 0.25rem; font-weight: 600; margin-bottom: 1rem; }
@@ -99,7 +99,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 .check:hover { background: var(--bg); }
 .check[hidden] { display: none; }
 .check input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--forest); }
-.check .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.check .n { margin-left: -0.3rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .check.zero { color: var(--muted); opacity: 0.7; }
 .recent h2 span { font-weight: 400; color: var(--muted); font-size: 0.95rem; margin-left: 0.25rem; }
 @media (max-width: 900px) { .checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -142,7 +142,7 @@ a.feed-tile:hover .label, .feed-tile .play:hover .label, .feed-tile .play:focus-
 .hidefeeds { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.25rem; white-space: nowrap; cursor: pointer; }
 .hidefeeds input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--forest); }
 .hidefeeds .n { color: var(--muted); font-variant-numeric: tabular-nums; }
-.check .x { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.45rem; white-space: nowrap; }
+.check .x { margin-left: auto; font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.45rem; white-space: nowrap; }
 .check.gone { display: none; }
 .nothing { padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .not-included { margin: -0.5rem 0 1rem; }

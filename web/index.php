@@ -244,7 +244,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
         <p class="panel-note" data-hint="<?= $kind ?>"><?= h($hint($kind)) ?></p>
         <div class="checklist">
         <?php foreach ($checklist($items, $counts, $kind) as $item): ?>
-          <label class="check<?= ($item['n'] || $item['on']) ? '' : ' zero' ?><?= $hide && $item['feedOnly'] && !$item['on'] ? ' gone' : '' ?>" data-name="<?= h(strtolower($item['name'])) ?>"<?= $item['feedOnly'] ? ' data-feed-only' : '' ?>><input type="checkbox" name="<?= $kind ?>[]" value="<?= h($item['slug']) ?>"<?= $item['on'] ? ' checked' : '' ?>><span><?= h($item['name']) ?></span><?php if ($item['feedOnly']): ?><span class="x">no alerts</span><?php endif; ?><span class="n">(<span data-count><?= $item['n'] ?></span>)</span></label>
+          <label class="check<?= ($item['n'] || $item['on']) ? '' : ' zero' ?><?= $hide && $item['feedOnly'] && !$item['on'] ? ' gone' : '' ?>" data-name="<?= h(strtolower($item['name'])) ?>"<?= $item['feedOnly'] ? ' data-feed-only' : '' ?>><input type="checkbox" name="<?= $kind ?>[]" value="<?= h($item['slug']) ?>"<?= $item['on'] ? ' checked' : '' ?>><span><?= h($item['name']) ?></span><span class="n">(<span data-count><?= $item['n'] ?></span>)</span><?php if ($item['feedOnly']): ?><span class="x">no alerts</span><?php endif; ?></label>
         <?php endforeach; ?>
         </div>
         <p class="panel-empty" data-nomatch hidden>No matches.</p>

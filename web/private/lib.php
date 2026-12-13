@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.16';
+const SPOTTED_VERSION = '1.18';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
