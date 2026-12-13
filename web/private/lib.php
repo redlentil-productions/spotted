@@ -335,7 +335,6 @@ function rules_match_cam(array $rules, array $cam): bool {
     return true;
 }
 
-/** Confirmed subscribers whose rules cover a cam: rows with id, email, token. */
 /** Confirmed subscribers, keyed by id, each with their 'rules'. */
 function confirmed_subscribers(): array {
     $rows = db()->query('SELECT s.id, s.email, s.token, r.kind, r.value FROM subscribers s
@@ -348,6 +347,7 @@ function confirmed_subscribers(): array {
     return $subs;
 }
 
+/** Confirmed subscribers whose rules cover a cam (direct cam rules or a zoo/animal filter), each with 'rules'. */
 function subscribers_for_cam(string $slug): array {
     $cam = cams()[$slug] ?? null;
     if ($cam === null) {
@@ -356,7 +356,10 @@ function subscribers_for_cam(string $slug): array {
     return array_values(array_filter(confirmed_subscribers(), fn($s) => rules_match_cam($s['rules'], $cam)));
 }
 
-/** How many confirmed subscribers each of these cams would alert, keyed by cam slug. */
+/**
+ * How many confirmed subscribers each of these cams would alert, keyed by cam slug: people subscribed
+ * to the cam itself plus those whose zoo or animal filter includes it, each counted once.
+ */
 function follower_counts(array $cams): array {
     $subs = confirmed_subscribers();
     $out = [];
