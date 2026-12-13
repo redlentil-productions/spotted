@@ -164,11 +164,11 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     <?php if ($hasCalibrating || $hasFeeds): ?>
     <div class="intro-cols">
       <?php if ($hasCalibrating): ?>
-      <p><span class="badge">Calibrating</span> These cams are new. Their sightings show here, but no alerts go out
+      <p>Cams marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alerts go out
       until they’re tuned.</p>
       <?php endif; ?>
       <?php if ($hasFeeds): ?>
-      <p><span class="pill-tag">No alerts</span> These cams play on YouTube or other sites Spotted can’t check, or never
+      <p>Cams marked <span class="pill-tag">No alerts</span> are on YouTube or other sites Spotted can’t check, or never
       stop moving. You can still watch them.</p>
       <?php endif; ?>
     </div>
