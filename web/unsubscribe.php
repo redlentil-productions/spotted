@@ -32,7 +32,7 @@ if (!$sub) {
         ? '<p class="flash">You\'re unsubscribed.</p>'
         : '<p class="flash">That link isn\'t valid, or you\'re already unsubscribed.</p>';
 } elseif ($isPost) {
-    $what = ($cam !== '' && isset(cams()[$cam])) ? 'the ' . h(cams()[$cam]['name']) . ' cam' : 'all Spotted alerts';
+    $what = ($cam !== '' && isset(cams()[$cam])) ? 'the ' . h(cams()[$cam]['name']) . ' camera feed' : 'all Spotted alerts';
     echo "<p class=\"flash\">Done. You won't get emails about $what any more.</p>";
 } else {
     // Confirm with a button so link scanners in mail systems can't unsubscribe people.

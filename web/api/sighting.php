@@ -75,7 +75,7 @@ $sent = 0;
 if ($notify) {
     $imageUrl = base_url() . '/uploads/' . $rel;
     $title = $cam['name'] . ' are active!';
-    $intro = "Spotted saw movement on the {$cam['name']} cam just now.";
+    $intro = "Spotted saw movement on the {$cam['name']} camera feed just now.";
     ntfy_publish($slug, $title, $intro, $imageUrl, $cam['page']);
 
     foreach (subscribers_for_cam($slug) as $row) {
@@ -85,7 +85,7 @@ if ($notify) {
         if (rules_are_cams_only($row['rules'])) {
             // Subscribed cam by cam: offer to drop just this one.
             $unsub = $unsubAll . '&cam=' . urlencode($slug);
-            $body .= "Stop alerts for this cam: $unsub\n";
+            $body .= "Stop alerts for this camera feed: $unsub\n";
         } else {
             // Subscribed to a filter: send them back to it to change it.
             $unsub = $unsubAll;

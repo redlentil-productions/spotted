@@ -7,7 +7,7 @@ See README.md for how the project works. This file covers how changes are merged
 - Use American English spelling in everything: site text, emails, docs, comments and commit messages
   (favorite, color, behavior, organize, license, gray). The `LICENSE` file is the GNU text and stays verbatim.
 - In site text, say "camera feed(s)" in sentences. "Cams" is only for short labels: the Cams tab, "Showing N cams",
-  the search placeholder and the "Hide cams without alerts" checkbox. Alert and confirmation emails still say "cams".
+  the search placeholder and the "Hide cams without alerts" checkbox. Emails say "camera feed" too.
 - The home page's How it works panel calls Spotted "this site" or "we", not "Spotted".
 
 ## Merging

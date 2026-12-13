@@ -64,12 +64,12 @@ if ($sub) {
 }
 
 $link = base_url() . '/confirm.php?t=' . $token;
-$body = "Hi!\n\nSomeone (hopefully you) asked Spotted to email this address when zoo cams show activity for:\n\n"
+$body = "Hi!\n\nSomeone (hopefully you) asked Spotted to email this address when zoo camera feeds show activity for:\n\n"
     . '  - ' . implode("\n  - ", describe_rules($rules)) . "\n\n"
     . ($sub && (int)$sub['confirmed'] === 1 ? "This replaces the alerts you have now.\n\n" : '')
     . "Click to confirm:\n$link\n\n"
     . "If this wasn't you, ignore this email and nothing will happen.\n\n"
-    . "- Spotted (an unofficial zoo cam fan project)\n";
-send_mail($email, 'Confirm your Spotted zoo cam alerts', $body);
+    . "- Spotted (an unofficial zoo camera feed fan project)\n";
+send_mail($email, 'Confirm your Spotted zoo camera feed alerts', $body);
 
 $back('check');
