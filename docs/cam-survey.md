@@ -67,7 +67,7 @@ Notes on these:
 ## Listed without alerts (Dec 2026)
 
 Some feeds that can't be watched are still on the home page as links, marked "No alerts" (`"alerts": false`
-in `cams.json`). Visitors can hide them. They start on trial, so for now only `/?preview=1` shows them.
+in `cams.json`). Visitors can hide them. They start on trial, which changes nothing for them on the site since they never alert.
 
 | Zoo | Cams | Why there are no alerts |
 | --- | --- | --- |

@@ -99,7 +99,9 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   `trigger.php` stops starting the watcher. Site text about zoos themselves (the tagline, the About page) stays.
 
 - New cams start with `"trial": true`: watched, and detections stored on the site with no alerts (the watcher
-  sends `trial=1`; `sighting.php` also checks its own `cams.json`). Hidden from visitors; `/?preview=1` shows them.
+  sends `trial=1`; `sighting.php` also checks its own `cams.json`). Visitors see them with a "Calibrating" badge
+  (the word the site uses for trial; "trial" sounded like a paid tier) and can subscribe ahead of time. Preview
+  mode (`?preview=1`) was removed when they became visible.
   Deploy `api/sighting.php` before a watcher that posts trial sightings, or an old copy would email about them.
   Before removing `trial`, review a few days of detections and draw `ignore` polygons (visitor areas,
   stream overlays, water, wind-blown trees) on daytime snapshots, with a 10% grid laid over them.
@@ -138,7 +140,7 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 
 - PHP: copy `web/` outside the repository, add `private/config.php` with `'db_dsn' => 'sqlite:/path/x.sqlite'`
   and `'mail_mode' => 'log'` (emails go to `private/mail.log`), copy `cams.json` into `private/`, and run
-  `php -S`. Remove the `trial` flags in that copy to see the multi-zoo layout.
+  `php -S`.
 - Sightings: `POST api/sighting.php`, signed with HMAC-SHA256 of `"{ts}.{cam}.{sha256(image)}"` (see `sign()`
   in `watcher/watch.py`). The image must be a real JPEG.
 - Watcher: `python3 watcher/watch.py --state /tmp/s.json --out /tmp/out --frames 2 --interval 5 --cam <slug>`,

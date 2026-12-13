@@ -27,13 +27,17 @@ page_header('About Spotted');
       the cam's own page.</li>
     <li><strong>Spotting.</strong> It compares the snapshots to find what changed between them. It ignores parts of the
       picture that always move, such as trees, water or an on-screen clock, and allows for clouds and changing light.
-      No AI is involved: it's simple picture comparison, so it's sometimes fooled by a keeper, a bird or a shadow.</li>
+      No AI is involved: it's simple picture comparison, so it's sometimes fooled by a keeper, a bird or a shadow.
+      Each spot that changed gets a box drawn around it, which is why a box doesn't always frame an animal.</li>
     <li><strong>Double-checking.</strong> Movement has to show up on two checks in a row before it counts, which
       filters out most one-off flickers.</li>
     <li><strong>Telling you.</strong> When it counts, the snapshot is posted on the
       <a href="./">home page</a> and subscribers to that cam get an email with a link to watch live.
       Each cam sends at most one alert every <?= $cooldown ?> minutes or so, so you won't be flooded.</li>
   </ol>
+  <p>New cams start out <strong>calibrating</strong>. Their sightings are posted on the home page, but no emails go out
+    until we've looked through them and marked the parts of the picture to ignore. You can sign up for a calibrating
+    cam now: your alerts start once it's tuned.</p>
   <p>By the time you open the cam, the animals may have wandered off again. That's animals for you.</p>
 
   <h2 id="safe">Why it's safe</h2>

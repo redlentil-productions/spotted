@@ -63,8 +63,8 @@ $cooldown = 60 * (int)(config()['alert_cooldown_min'] ?? 30);
 $st = $pdo->prepare('SELECT MAX(created_at) AS t FROM sightings WHERE cam = ? AND notified = 1');
 $st->execute([$slug]);
 $lastNotified = (int)($st->fetch()['t'] ?? 0);
-// Trial cams (or the watcher saying a cam is on trial, in case this server's cams.json lags
-// behind) are stored for preview mode only: nobody is emailed or pushed.
+// Trial cams, shown on the site as "Calibrating" (or the watcher saying a cam is on trial, in case
+// this server's cams.json lags behind), are stored and shown: nobody is emailed or pushed.
 $trial = !empty($cam['trial']) || (string)($_POST['trial'] ?? '') === '1';
 $notify = !$trial && $now - $lastNotified >= $cooldown;
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.15';
+const SPOTTED_VERSION = '1.16';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -38,34 +38,17 @@ function cams_config(): array {
     return $data;
 }
 
-/**
- * Preview mode shows trial cams too, for whoever is tuning them. Visiting ?preview=1 turns it on
- * for this browser (a cookie, kept 30 days) and ?preview=0 turns it off. It isn't a secret or a
- * login: it only reveals cams that aren't finished yet. Call it once before any output so the
- * cookie can be set; later calls reuse the answer.
- */
-function preview_mode(): bool {
-    static $on = null;
-    if ($on === null) {
-        $q = $_GET['preview'] ?? null;
-        if ($q === '1' || $q === '0') {
-            $on = $q === '1';
-            if (!headers_sent()) {
-                setcookie('spotted_preview', $on ? '1' : '', [
-                    'expires' => $on ? time() + 30 * 86400 : time() - 3600,
-                    'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax',
-                ]);
-            }
-        } else {
-            $on = ($_COOKIE['spotted_preview'] ?? '') === '1';
-        }
-    }
-    return $on;
+/** Cams shown on the site: all of them, calibrating ones (still being tuned, so no alerts yet) included. */
+function listed_cams(): array {
+    return cams();
 }
 
-/** Cams shown on the site: all but trial cams (watched without alerts while being tuned), unless previewing. */
-function listed_cams(): array {
-    return preview_mode() ? cams() : array_filter(cams(), fn($c) => empty($c['trial']));
+/**
+ * Whether a cam is calibrating: watched and its sightings posted, but nobody alerted while its ignore areas
+ * are tuned. That's "trial": true in cams.json. Cams without alerts (feeds Spotted can't watch) never are.
+ */
+function cam_calibrating(array $cam): bool {
+    return !empty($cam['trial']) && cam_has_alerts($cam);
 }
 
 /**
@@ -588,8 +571,7 @@ function page_header(string $title): void {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($title) ?></title>
-<?php if (preview_mode()): ?><meta name="robots" content="noindex">
-<?php endif; ?><link rel="stylesheet" href="style.css?v=<?= SPOTTED_VERSION ?>">
+<link rel="stylesheet" href="style.css?v=<?= SPOTTED_VERSION ?>">
 </head>
 <body>
 <header class="top"><a href="./" class="brand">Spotted<span>.</span></a>

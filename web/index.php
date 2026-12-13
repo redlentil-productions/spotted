@@ -2,8 +2,6 @@
 declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 
-preview_mode(); // before any output: ?preview=1 sets its cookie
-
 $sites = listed_sites();
 $animals = listed_animals();
 $listed = listed_cams();
@@ -23,6 +21,8 @@ foreach ($filter as [$kind, $value]) {
 $cams = cams_matching($filter, $pool);
 $matching = cams_matching($filter, $listed);
 $alertMatches = alert_cams($matching);
+$calibratingMatches = array_filter($alertMatches, 'cam_calibrating');
+$hasCalibrating = (bool)array_filter($listed, 'cam_calibrating');
 $feedMatches = array_diff_key($matching, $alertMatches);
 // Sites and animals whose only cams are ones without alerts: hidden from the lists while hiding those.
 $feedOnly = ['site' => [], 'animal' => []];
@@ -145,9 +145,11 @@ $lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill
 
 page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
 ?>
-<?php if (preview_mode()): ?>
-<p class="flash preview">Preview: trial cams are shown, marked "Trial". They're watched and their detections saved here, but nobody is alerted about them yet. Cams marked "No alerts" that aren't public yet are shown too. <a href="./?preview=0">Leave preview</a></p>
-<?php endif; ?>
+<p class="intro">Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
+  in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
+  It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
+  <?php if ($hasCalibrating): ?>Cams marked <span class="badge">Calibrating</span> are new: their sightings show here, but they won’t send alerts
+  until we’ve taught them what to ignore.<?php endif; ?> <a href="about.php#how">How it works</a></p>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
 <?php endif; ?>
@@ -208,14 +210,14 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
             </div>
           </article>
           <?php continue; endif; ?>
-          <article class="cam<?= $cam['enabled'] ? '' : ' off' ?><?= empty($cam['trial']) ? '' : ' trial' ?>" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
+          <article class="cam<?= $cam['enabled'] ? '' : ' off' ?><?= cam_calibrating($cam) ? ' calibrating' : '' ?>" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
             <?php if ($s): ?>
               <a href="uploads/<?= h($s['image']) ?>" data-lightbox="cam" data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>" data-gallery="<?= h(json_encode($camPhotos[$slug], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
             <?php else: ?>
               <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Cam not live yet' ?></div>
             <?php endif; ?>
             <div class="body">
-              <h3><?= h($cam['name']) ?><?php if (!empty($cam['trial'])): ?> <span class="badge">Trial</span><?php endif; ?></h3>
+              <h3><?= h($cam['name']) ?><?php if (cam_calibrating($cam)): ?> <span class="badge" title="New cam: sightings are shown, but no alerts are sent until it’s tuned">Calibrating</span><?php endif; ?></h3>
               <p class="meta">
                 <?php if (count($sites) > 1 && $z): ?><?= h($z['short_name'] ?? $z['name']) ?> · <?php endif; ?>
                 <?php if (!$cam['enabled']): ?><?= h($cam['note'] ?? 'Not being watched right now.') ?>
@@ -224,7 +226,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
                 <?php if ($cam['enabled'] && $followers[$slug] > 0): ?><span class="followers">· <?= $followers[$slug] ?> <?= $followers[$slug] === 1 ? 'person' : 'people' ?> following</span><?php endif; ?>
               </p>
               <p class="links"><a href="<?= h($cam['page']) ?>" target="_blank" rel="noopener">Watch live</a>
-              <?php if ($cam['enabled'] && empty($cam['trial']) && ($t = ntfy_topic($slug))): ?>
+              <?php if ($cam['enabled'] && !cam_calibrating($cam) && ($t = ntfy_topic($slug))): ?>
                 · <a href="<?= h(ntfy_server() . '/' . $t) ?>" target="_blank" rel="noopener">Push alerts (ntfy)</a>
               <?php endif; ?></p>
             </div>
@@ -266,6 +268,11 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   <form method="post" action="subscribe.php">
     <p class="picked">Alerts for: <strong><?= h($what) ?></strong>
       <span class="fine">(<?= count($alertMatches) ?> cam<?= count($alertMatches) === 1 ? '' : 's' ?> now, plus any new ones that match. Change it above.)</span></p>
+    <?php if ($calibratingMatches): ?>
+    <p class="fine not-included"><?= count($calibratingMatches) === count($alertMatches)
+        ? (count($alertMatches) === 1 ? 'That cam is' : 'Those cams are') . ' still calibrating, so your alerts will start once ' . (count($alertMatches) === 1 ? 'it’s' : 'they’re') . ' tuned.'
+        : count($calibratingMatches) . ' of them ' . (count($calibratingMatches) === 1 ? 'is' : 'are') . ' still calibrating: alerts for ' . (count($calibratingMatches) === 1 ? 'it' : 'those') . ' start once ' . (count($calibratingMatches) === 1 ? 'it’s' : 'they’re') . ' tuned.' ?></p>
+    <?php endif; ?>
     <?php if ($feedMatches): $f = reset($feedMatches); ?>
     <p class="fine not-included"><?= count($feedMatches) === 1
         ? 'Not included: ' . h($f['name']) . ' at ' . h(sites()[$f['site']]['short_name'] ?? sites()[$f['site']]['name'] ?? $f['site']) . ', which can’t send alerts.'

@@ -25,6 +25,8 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 .brand { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
 .brand span { color: var(--accent); }
 .tag { margin: 0.25rem 0 0; color: var(--muted); font-size: 1.1rem; }
+.intro { max-width: 760px; margin: 0 0 1rem; }
+.intro .badge { vertical-align: 0.1em; }
 h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .flash { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 0.75rem 1rem; border-radius: 6px; }
 
@@ -121,7 +123,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 .cam h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
 .badge { display: inline-block; vertical-align: middle; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em;
   text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); }
-.cam.trial { border-style: dashed; }
+.cam.calibrating { border-style: dashed; }
 /* Cams without alerts: links to feeds Spotted can't watch (YouTube, sign-ins, locked players, fish tanks). */
 .feed-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
   aspect-ratio: 16 / 9; background: #e4ece6; color: #2f5d46; font-size: 0.85rem; font-weight: 600; }
@@ -153,7 +155,6 @@ a.feed-tile:hover .label, .feed-tile .play:hover .label, .feed-tile .play:focus-
   .panel-bar { flex-wrap: wrap; }
   .hidefeeds { flex-basis: 100%; }
 }
-.flash.preview { border-left-style: dashed; }
 .picked { margin: 1rem 0; }
 
 .lightbox { touch-action: none; border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; margin: 0; }
