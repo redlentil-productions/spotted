@@ -78,6 +78,10 @@ def check(cfg: dict) -> list[str]:
                 errors.append(f"cam {s!r}: a cam without alerts can't be enabled")
             if c.get("via") not in VIA:
                 errors.append(f"cam {s!r}: via must be one of {', '.join(sorted(VIA))}")
+            if "youtube" in c and not re.match(r"^[A-Za-z0-9_-]{11}$", str(c["youtube"])):
+                errors.append(f"cam {s!r}: youtube must be an 11-character video id")
+            if "youtube_channel" in c and not re.match(r"^UC[A-Za-z0-9_-]{22}$", str(c["youtube_channel"])):
+                errors.append(f"cam {s!r}: youtube_channel must be a channel id (UC…)")
             if not str(c.get("page", "")).startswith("https://"):
                 errors.append(f"cam {s!r}: a cam without alerts needs an https page to link to")
         if c.get("enabled"):

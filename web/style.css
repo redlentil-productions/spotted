@@ -126,6 +126,13 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 .feed-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
   aspect-ratio: 16 / 9; background: #e4ece6; color: #2f5d46; font-size: 0.85rem; font-weight: 600; }
 .feed-tile .tag { position: absolute; top: 0.5rem; left: 0.5rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: #1f2a22; color: #f6f1e7; font-size: 0.75rem; }
+.feed-tile .play { display: inline-flex; flex-direction: column; align-items: center; gap: 0.35rem; min-width: 44px; min-height: 44px;
+  padding: 0.5rem 1rem; border-radius: 10px; color: inherit; text-decoration: none; }
+.feed-tile .play:hover, .feed-tile .play:focus-visible { background: rgba(47, 93, 70, 0.1); }
+.feed-tile .play span:not(.sr) { text-decoration: underline; }
+.feed-tile .from { font-size: 0.75rem; font-weight: 400; opacity: 0.85; }
+.feed-tile.playing { background: #000; }
+.feed-tile iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .links a.out { display: inline-flex; align-items: center; gap: 0.25rem; }
 .hidefeeds { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.25rem; white-space: nowrap; cursor: pointer; }
 .hidefeeds input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--forest); }

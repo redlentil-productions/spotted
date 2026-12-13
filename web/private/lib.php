@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.12';
+const SPOTTED_VERSION = '1.13';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -79,6 +79,22 @@ const FEED_VIA = [
 /** Whether Spotted watches a cam and can alert about it. False for links to feeds it can't watch. */
 function cam_has_alerts(array $cam): bool {
     return ($cam['alerts'] ?? true) !== false;
+}
+
+/**
+ * The YouTube player for a cam without alerts, or null: a video ("youtube": id) or whatever a channel
+ * has live ("youtube_channel": UC… id). Loaded only when the visitor presses play, so the page itself
+ * still loads nothing from other sites. youtube-nocookie.com sets no cookies until the video plays.
+ */
+function youtube_embed_url(array $cam): ?string {
+    $q = 'autoplay=1&playsinline=1&rel=0';
+    if (preg_match('/^[A-Za-z0-9_-]{11}$/', (string)($cam['youtube'] ?? ''))) {
+        return 'https://www.youtube-nocookie.com/embed/' . $cam['youtube'] . '?' . $q;
+    }
+    if (preg_match('/^UC[A-Za-z0-9_-]{22}$/', (string)($cam['youtube_channel'] ?? ''))) {
+        return 'https://www.youtube-nocookie.com/embed/live_stream?channel=' . $cam['youtube_channel'] . '&' . $q;
+    }
+    return null;
 }
 
 /** The cams that can send alerts, keeping keys. */

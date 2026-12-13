@@ -189,7 +189,14 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
         <?php foreach ($allCams as $slug => $cam): $s = $latest[$slug]; $z = zoos()[$cam['zoo']] ?? null; $via = cam_has_alerts($cam) ? null : (FEED_VIA[$cam['via'] ?? ''] ?? FEED_VIA['zoo-site']); ?>
           <?php if ($via): ?>
           <article class="cam feed" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
+            <?php if ($embed = youtube_embed_url($cam)): ?>
+            <div class="feed-tile" data-player>
+              <a class="play" href="<?= h($cam['page']) ?>" target="_blank" rel="noopener" data-embed="<?= h($embed) ?>" data-title="<?= h($cam['name'] . ', ' . ($z['short_name'] ?? $z['name'] ?? '')) ?>"><?= $play ?><span>Play here</span><span class="sr"> <?= h($cam['name']) ?></span></a>
+              <span class="from">Loads YouTube’s player</span><span class="tag">No alerts</span>
+            </div>
+            <?php else: ?>
             <div class="feed-tile"><?= $play ?><span>Plays on <?= h($via['host']) ?></span><span class="tag">No alerts</span></div>
+            <?php endif; ?>
             <div class="body">
               <h3><?= h($cam['name']) ?></h3>
               <p class="meta"><?php if (count($zoos) > 1 && $z): ?><?= h($z['short_name'] ?? $z['name']) ?> · <?php endif; ?><?= h($via['why']) ?></p>

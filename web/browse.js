@@ -242,3 +242,24 @@
     apply();
   });
 })();
+
+// "Play here" on a YouTube cam swaps the tile for YouTube's player. Nothing is loaded from YouTube
+// until then. Without JavaScript the button is a plain link to the cam's page.
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-embed]');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    var tile = a.closest('[data-player]');
+    var frame = document.createElement('iframe');
+    frame.src = a.getAttribute('data-embed');
+    frame.title = a.getAttribute('data-title') || 'Live cam';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    tile.textContent = '';
+    tile.classList.add('playing');
+    tile.appendChild(frame);
+    frame.focus();
+  });
+})();
