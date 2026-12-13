@@ -3,8 +3,10 @@
 // The slideshow steps through the link's data-gallery list (JSON: [{src, caption, alt}]) when it has
 // one, such as a cam's recent photos; otherwise through the links with the same data-lightbox value.
 (function () {
-  var links = Array.prototype.slice.call(document.querySelectorAll('a[data-lightbox]'));
-  if (!links.length || typeof HTMLDialogElement !== 'function') return;
+  // Clicks are caught on the document, so links added later (the home page swaps in its
+  // recent sightings when the filter changes) open here too.
+  if (typeof HTMLDialogElement !== 'function') return;
+  function allLinks() { return Array.prototype.slice.call(document.querySelectorAll('a[data-lightbox]')); }
 
   var box = document.createElement('dialog');
   box.className = 'lightbox';
@@ -32,7 +34,7 @@
     try { list = JSON.parse(a.getAttribute('data-gallery') || 'null'); } catch (err) { list = null; }
     if (Array.isArray(list) && list.length) return list;
     var group = a.getAttribute('data-lightbox');
-    return links.filter(function (l) { return l.getAttribute('data-lightbox') === group; }).map(itemFromLink);
+    return allLinks().filter(function (l) { return l.getAttribute('data-lightbox') === group; }).map(itemFromLink);
   }
 
   function show(i) {
@@ -45,19 +47,18 @@
     caption.hidden = !caption.textContent;
   }
 
-  links.forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      items = slideshowFor(a);
-      var start = 0;
-      var href = a.getAttribute('href');
-      items.forEach(function (item, i) { if (item.src === href) start = i; });
-      if (!items.length) items = [itemFromLink(a)];
-      prev.hidden = next.hidden = items.length < 2;
-      show(start);
-      if (!box.open) box.showModal();
-    });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-lightbox]') : null;
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    items = slideshowFor(a);
+    var start = 0;
+    var href = a.getAttribute('href');
+    items.forEach(function (item, i) { if (item.src === href) start = i; });
+    if (!items.length) items = [itemFromLink(a)];
+    prev.hidden = next.hidden = items.length < 2;
+    show(start);
+    if (!box.open) box.showModal();
   });
 
   box.querySelector('.lb-close').addEventListener('click', function () { box.close(); });

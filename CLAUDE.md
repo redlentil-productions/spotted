@@ -40,8 +40,8 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
    - A file removed from the repo is not removed from the server: ask the user before deleting it.
 5. **Never** use `hostinger up`, an archive import or any full replace. They would delete the server-only files:
    `private/config.php` (secrets), `uploads/` (every sighting image) and `private/mail.log`.
-6. Bump `SPOTTED_VERSION` in `web/private/lib.php` whenever CSS or JS changes. It cache-busts `style.css`
-   and `lightbox.js`.
+6. Bump `SPOTTED_VERSION` in `web/private/lib.php` whenever CSS or JS changes. It cache-busts `style.css`,
+   `lightbox.js` and `browse.js`.
 7. Verify: fetch https://spotted.lentil.red/ and check for a 200 and the new markup. Then load it in Playwright, check
    for script errors and screenshot it.
 
@@ -138,7 +138,7 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 ## Status (Dec 2026)
 
 - Done: several zoos (zoos, animals and subscription rules in `cams.json` and the database), source adapters,
-  the zoo and animal filter, and filter-based signup.
+  the zoo and animal filter with a name search (tabs on the home page), and filter-based signup.
 - The old subscriptions table is kept as `subscriptions_v1`; it can be dropped.
 - Trial cams: everything outside Beardsley, about 85 cams at 26 zoos (see `docs/cam-survey.md`). None has
   ignore areas yet except Chattanooga, Edmonton and The Living Desert's wild dogs. Camera hours other than

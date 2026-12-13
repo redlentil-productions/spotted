@@ -1,0 +1,221 @@
+// The home page's tabbed cam browser. The page works without this: tabs and pills are links,
+// and the forms reload the page. With it, picks and searches filter the cams in place, the
+// counts follow them, and the signup and recent sightings are refreshed from the server.
+(function () {
+  var root = document.querySelector('[data-browse]');
+  var dataEl = document.getElementById('cam-data');
+  if (!root || !dataEl || !window.history || !window.fetch || !window.DOMParser) return;
+  var data = JSON.parse(dataEl.textContent);
+  var form = root.querySelector('[data-filters]');
+  var searchBox = root.querySelector('[data-search]');
+  var tab = root.getAttribute('data-tab') || 'cams';
+  var x = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+
+  function all(sel, el) { return Array.prototype.slice.call((el || root).querySelectorAll(sel)); }
+  all('[data-nojs]').forEach(function (el) { el.hidden = true; });
+  all('[data-jsonly]').forEach(function (el) { el.hidden = false; });
+
+  // Same rules as normalize_search() in lib.php.
+  function normalize(s) {
+    s = s.toLowerCase().replace(/[^\p{L}\p{N}' -]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    return Array.from(s).slice(0, 40).join('').trim();
+  }
+  function picks(kind) {
+    return all('input[name="' + kind + '[]"]:checked').map(function (i) { return i.value; });
+  }
+  function state() {
+    return { zoo: picks('zoo'), animal: picks('animal'), q: normalize(searchBox ? searchBox.value : '') };
+  }
+  // A cam matches when it fits every kind of pick (any one zoo, any one animal) and the search.
+  function matches(cam, s, skip) {
+    if (skip !== 'zoo' && s.zoo.length && s.zoo.indexOf(cam.zoo) < 0) return false;
+    if (skip !== 'animal' && s.animal.length && !cam.animals.some(function (a) { return s.animal.indexOf(a) >= 0; })) return false;
+    if (s.q && cam.text.indexOf(s.q) < 0) return false;
+    return true;
+  }
+  function query(s, withTab) {
+    var q = [];
+    if (s.zoo.length) q.push('zoo=' + s.zoo.map(encodeURIComponent).join(','));
+    if (s.animal.length) q.push('animal=' + s.animal.map(encodeURIComponent).join(','));
+    if (s.q) q.push('q=' + encodeURIComponent(s.q));
+    if (withTab && tab !== 'cams') q.push('tab=' + tab);
+    return q.length ? '?' + q.join('&') : '';
+  }
+
+  function pill(kind, value, s) {
+    var a = document.createElement('a');
+    var rest = { zoo: s.zoo.slice(), animal: s.animal.slice(), q: s.q };
+    if (kind === 'search') {
+      rest.q = '';
+      a.className = 'pill search';
+      a.setAttribute('aria-label', 'Remove search ' + value);
+      a.innerHTML = lens + '<span></span>' + x;
+      a.querySelector('span').textContent = '“' + value + '”';
+    } else {
+      rest[kind] = rest[kind].filter(function (v) { return v !== value; });
+      var name = (data.names[kind] || {})[value] || value;
+      a.className = 'pill';
+      a.setAttribute('data-value', value);
+      a.setAttribute('aria-label', 'Remove ' + name);
+      a.innerHTML = '<span></span>' + x;
+      a.querySelector('span').textContent = name;
+    }
+    a.setAttribute('data-kind', kind);
+    a.href = './' + query(rest, true);
+    return a;
+  }
+
+  var refreshTimer = null;
+  var refreshing = null;
+  function apply() {
+    var s = state();
+    var total = 0;
+    var zooCounts = {}, animalCounts = {};
+    Object.keys(data.cams).forEach(function (slug) {
+      var cam = data.cams[slug];
+      var on = matches(cam, s);
+      if (on) total++;
+      var card = root.querySelector('[data-cam="' + slug + '"]');
+      if (card) card.hidden = !on;
+      if (matches(cam, s, 'zoo')) zooCounts[cam.zoo] = (zooCounts[cam.zoo] || 0) + 1;
+      if (matches(cam, s, 'animal')) cam.animals.forEach(function (a) { animalCounts[a] = (animalCounts[a] || 0) + 1; });
+    });
+    all('[data-total]').forEach(function (el) { el.textContent = total; });
+    all('[data-total-text]').forEach(function (el) { el.textContent = total + (total === 1 ? ' cam' : ' cams'); });
+    root.querySelector('[data-empty]').hidden = total > 0;
+
+    [['zoo', zooCounts], ['animal', animalCounts]].forEach(function (k) {
+      all('input[name="' + k[0] + '[]"]').forEach(function (input) {
+        var n = k[1][input.value] || 0;
+        var label = input.closest('label');
+        label.querySelector('[data-count]').textContent = n;
+        label.classList.toggle('zero', !n && !input.checked);
+      });
+      var hint = root.querySelector('[data-hint="' + k[0] + '"]');
+      if (hint) {
+        var others = (k[0] === 'zoo' ? s.animal.length : s.zoo.length) || s.q;
+        hint.textContent = others
+          ? 'Numbers count cams that match your other picks. ' + (k[0] === 'zoo' ? 'Zoos' : 'Animals') + ' without any are faded at the end.'
+          : 'Numbers count each ' + k[0] + '’s cams.';
+      }
+    });
+
+    var pills = root.querySelector('[data-pills]');
+    pills.textContent = '';
+    if (s.q) pills.appendChild(pill('search', s.q, s));
+    s.zoo.forEach(function (v) { pills.appendChild(pill('zoo', v, s)); });
+    s.animal.forEach(function (v) { pills.appendChild(pill('animal', v, s)); });
+    var any = s.zoo.length || s.animal.length || s.q;
+    root.querySelector('[data-none]').hidden = !!any;
+    root.querySelector('[data-actions]').hidden = !any;
+
+    history.replaceState(null, '', './' + query(s, true) + location.hash);
+    // The signup form and recent sightings come from the server, once the picks settle.
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(function () { refresh('./' + query(s, false)); }, 400);
+  }
+
+  function refresh(url) {
+    if (refreshing) refreshing.abort();
+    refreshing = typeof AbortController === 'function' ? new AbortController() : null;
+    fetch(url, { signal: refreshing ? refreshing.signal : undefined, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        ['signup', 'recent'].forEach(function (id) {
+          var fresh = doc.getElementById(id), old = document.getElementById(id);
+          if (!fresh || !old) return;
+          // Keep an email address the visitor has started typing.
+          var typed = old.querySelector('input[type=email]');
+          var target = fresh.querySelector('input[type=email]');
+          if (typed && target && typed.value) target.value = typed.value;
+          old.replaceWith(document.importNode(fresh, true));
+        });
+      })
+      .catch(function () {});
+  }
+
+  // Items with something to show come first, then by name. Done when a tab opens rather than on
+  // every tick, so a list doesn't jump about while the visitor is choosing from it.
+  function sortList(panel) {
+    var list = panel.querySelector('.checklist');
+    if (!list) return;
+    var labels = all('label', list);
+    labels.sort(function (a, b) {
+      var la = a.classList.contains('zero') ? 1 : 0, lb = b.classList.contains('zero') ? 1 : 0;
+      return la - lb || a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
+    });
+    labels.forEach(function (l) { list.appendChild(l); });
+  }
+
+  function showTab(name) {
+    tab = name;
+    all('[role=tab]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    all('[data-panel]').forEach(function (p) {
+      p.hidden = p.getAttribute('data-panel') !== name;
+      if (!p.hidden) sortList(p);
+    });
+    root.querySelector('[data-tab-input]').value = name;
+    history.replaceState(null, '', './' + query(state(), true) + location.hash);
+  }
+
+  all('[role=tab]').forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      showTab(t.getAttribute('data-tab'));
+      t.focus();
+    });
+    // Arrow keys move between tabs, as in other tab lists.
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var tabs = all('[role=tab]');
+      var i = tabs.indexOf(t) + (e.key === 'ArrowRight' ? 1 : -1);
+      var next = tabs[(i + tabs.length) % tabs.length];
+      e.preventDefault();
+      showTab(next.getAttribute('data-tab'));
+      next.focus();
+    });
+  });
+
+  form.addEventListener('change', function (e) {
+    if (e.target.type === 'checkbox') apply();
+  });
+  form.addEventListener('submit', function (e) { e.preventDefault(); apply(); });
+  if (searchBox) {
+    var typing = null;
+    searchBox.addEventListener('input', function () {
+      clearTimeout(typing);
+      typing = setTimeout(apply, 200);
+    });
+  }
+
+  // "Find a zoo" and "Find an animal" only narrow their own list; they aren't picks.
+  all('[data-find]').forEach(function (box) {
+    var panel = box.closest('[data-panel]');
+    box.addEventListener('input', function () {
+      var q = box.value.trim().toLowerCase();
+      var shown = 0;
+      all('.checklist label', panel).forEach(function (l) {
+        l.hidden = q !== '' && l.getAttribute('data-name').indexOf(q) < 0;
+        if (!l.hidden) shown++;
+      });
+      panel.querySelector('[data-nomatch]').hidden = shown > 0;
+    });
+  });
+
+  root.addEventListener('click', function (e) {
+    var a = e.target.closest('.pill, [data-clear]');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    var kind = a.getAttribute('data-kind');
+    if (a.hasAttribute('data-clear') || kind === 'search') {
+      if (searchBox) searchBox.value = '';
+    }
+    all('input[type=checkbox]').forEach(function (i) {
+      if (a.hasAttribute('data-clear') || (i.name === kind + '[]' && i.value === a.getAttribute('data-value'))) i.checked = false;
+    });
+    apply();
+  });
+})();

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.8';
+const SPOTTED_VERSION = '1.9';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -77,12 +77,16 @@ function site_animals(): array {
 }
 
 /**
- * The visitor's filter from the query string, as rules: ?zoo=a,b&animal=c.
+ * The visitor's filter from the query string, as rules: ?zoo=a,b&animal=c&q=text.
  * Also accepts zoo[]=a&zoo[]=b, which is what the filter form sends without JavaScript.
- * Only zoos and animals shown on the site are kept.
+ * Only zoos and animals shown on the site are kept; q becomes a 'search' rule.
  */
 function filter_from_query(array $q): array {
     $rules = [];
+    $search = normalize_search(is_string($q['q'] ?? null) ? $q['q'] : '');
+    if ($search !== '') {
+        $rules[] = ['search', $search];
+    }
     foreach (['zoo' => site_zoos(), 'animal' => site_animals()] as $kind => $known) {
         $raw = $q[$kind] ?? [];
         $values = is_array($raw) ? $raw : explode(',', (string)$raw);
@@ -98,13 +102,35 @@ function filter_from_query(array $q): array {
 /** The query string for a filter, e.g. "zoo=beardsley&animal=red-panda,river-otter". */
 function filter_query(array $rules): string {
     $parts = [];
-    foreach (['zoo', 'animal', 'cam'] as $kind) {
+    foreach (['zoo' => 'zoo', 'animal' => 'animal', 'cam' => 'cam', 'search' => 'q'] as $kind => $param) {
         $values = array_column(array_filter($rules, fn($r) => $r[0] === $kind), 1);
         if ($values) {
-            $parts[] = $kind . '=' . implode(',', array_map('rawurlencode', $values));
+            $parts[] = $param . '=' . implode(',', array_map('rawurlencode', $values));
         }
     }
     return implode('&', $parts);
+}
+
+/**
+ * A search as it is matched and stored: lower case, letters, digits, spaces, hyphens and
+ * apostrophes only (so it can't break the comma-separated pending rules), at most 40 characters.
+ */
+function normalize_search(string $s): string {
+    $s = function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+    $s = (string)preg_replace("/[^\p{L}\p{N}' -]+/u", ' ', $s);
+    $s = trim((string)preg_replace('/\s+/u', ' ', $s));
+    return preg_match('/^.{0,40}/u', $s, $m) ? rtrim($m[0]) : '';
+}
+
+/** The text a search is matched against: the cam's name, its zoo's names and its animals' names. */
+function cam_search_text(array $cam): string {
+    $zoo = zoos()[$cam['zoo']] ?? [];
+    $parts = [$cam['name'], $zoo['name'] ?? '', $zoo['short_name'] ?? ''];
+    foreach ($cam['animals'] as $a) {
+        $parts[] = animals()[$a]['name'] ?? $a;
+    }
+    $text = implode(' ', $parts);
+    return function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : strtolower($text);
 }
 
 /** The cams a filter covers; an empty filter covers them all. */
@@ -282,6 +308,9 @@ function format_rules(array $rules): string {
 }
 
 function rule_is_valid(string $kind, string $value): bool {
+    if ($kind === 'search') {
+        return $value !== '' && normalize_search($value) === $value;
+    }
     $known = ['zoo' => zoos(), 'animal' => animals(), 'cam' => cams()];
     return isset($known[$kind][$value]);
 }
@@ -315,7 +344,8 @@ function delete_subscriber_rule(int $id, string $kind, string $value): void {
  * Whether a subscriber's rules cover a cam. Rules of the same kind are alternatives
  * (any one may match); different kinds must all match; a kind with no rules matches
  * anything. So {animal: red-panda} is every red panda cam at any zoo, and
- * {zoo: beardsley, animal: river-otter} is otter cams at Beardsley only.
+ * {zoo: beardsley, animal: river-otter} is otter cams at Beardsley only. A 'search' rule matches
+ * cams whose name, zoo or animals contain its text.
  * No rules at all matches nothing.
  */
 function rules_match_cam(array $rules, array $cam): bool {
@@ -328,6 +358,13 @@ function rules_match_cam(array $rules, array $cam): bool {
     }
     $camValues = ['zoo' => [$cam['zoo']], 'animal' => $cam['animals'], 'cam' => [$cam['slug']]];
     foreach ($byKind as $kind => $wanted) {
+        if ($kind === 'search') {
+            $text = cam_search_text($cam);
+            if (!array_filter($wanted, fn($w) => $w !== '' && strpos($text, $w) !== false)) {
+                return false;
+            }
+            continue;
+        }
         if (!array_intersect($wanted, $camValues[$kind] ?? [])) {
             return false;
         }
@@ -371,21 +408,28 @@ function follower_counts(array $cams): array {
 
 /** Human-readable lines for a subscriber's rules, e.g. "Red Pandas at Beardsley Zoo". */
 function describe_rules(array $rules): array {
-    $names = ['zoo' => [], 'animal' => [], 'cam' => []];
+    $names = ['zoo' => [], 'animal' => [], 'cam' => [], 'search' => []];
     foreach ($rules as [$kind, $value]) {
-        if ($kind === 'zoo') {
+        if ($kind === 'search') {
+            $names[$kind][] = '“' . $value . '”';
+        } elseif ($kind === 'zoo') {
             $names[$kind][] = zoos()[$value]['short_name'] ?? zoos()[$value]['name'] ?? $value;
         } elseif ($kind === 'animal' || $kind === 'cam') {
             $names[$kind][] = ($kind === 'animal' ? animals() : cams())[$value]['name'] ?? $value;
         }
     }
     // v1-style subscriptions are cam rules only: list each cam.
-    if ($names['cam'] && !$names['zoo'] && !$names['animal']) {
+    if ($names['cam'] && !$names['zoo'] && !$names['animal'] && !$names['search']) {
         return $names['cam'];
     }
-    $what = $names['animal'] ? implode(', ', $names['animal']) : 'All animals';
-    $where = $names['zoo'] ? ' at ' . implode(', ', $names['zoo']) : ' at any zoo';
-    $line = $what . $where;
+    $matching = $names['search'] ? 'matching ' . implode(' or ', $names['search']) : '';
+    if ($matching !== '' && !$names['zoo'] && !$names['animal']) {
+        $line = 'Cams ' . $matching;
+    } else {
+        $what = $names['animal'] ? implode(', ', $names['animal']) : 'All animals';
+        $where = $names['zoo'] ? ' at ' . implode(', ', $names['zoo']) : ' at any zoo';
+        $line = $what . $where . ($matching !== '' ? ', ' . $matching : '');
+    }
     if ($names['cam']) {
         $line .= ' (' . implode(', ', $names['cam']) . ' only)';
     }
@@ -500,7 +544,6 @@ function page_header(string $title): void {
 </head>
 <body>
 <header class="top"><a href="./" class="brand">Spotted<span>.</span></a>
-<nav class="nav"><a href="./">Cams</a> <a href="about.php">About</a></nav>
 <p class="tag"><?= h(site_tagline()) ?></p></header>
 <main>
 <?php

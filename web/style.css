@@ -20,9 +20,6 @@ a { color: var(--forest); }
 main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 .top { padding-top: 2rem; padding-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; }
 .top .tag { flex-basis: 100%; }
-.nav { display: flex; gap: 1rem; font-weight: 600; }
-.nav a { text-decoration: none; }
-.nav a:hover { text-decoration: underline; }
 .brand { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
 .brand span { color: var(--accent); }
 .tag { margin: 0.25rem 0 0; color: var(--muted); font-size: 1.1rem; }
@@ -54,19 +51,67 @@ button.secondary { background: transparent; color: var(--ink); border: 1px solid
 figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 1rem; padding-bottom: 2rem; margin-top: 2rem; }
 
-.filters { margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: flex-end; }
-.filters fieldset { margin: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.chip { position: relative; display: inline-block; padding: 0.35rem 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; font-size: 0.95rem; user-select: none; }
-.chip input { position: absolute; opacity: 0; pointer-events: none; }
-.chip:hover { border-color: var(--forest); }
-.chip:has(input:checked) { background: var(--forest); border-color: var(--forest); color: var(--bg); }
-.chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.filter-actions { margin: 0; font-size: 0.92rem; }
-.filter-actions:empty { display: none; }
-h2.zoo { margin: 2rem 0 0; }
-h2.zoo span { font-weight: 400; color: var(--muted); font-size: 0.95rem; margin-left: 0.35rem; }
-h2.zoo + .cams { margin-top: 0.75rem; }
+/* The cam browser: picks as pills, then tabs over one panel. */
+.browse { margin: 1.5rem 0 2.5rem; }
+.picks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.5rem; margin-bottom: 0.9rem; }
+.picks-label { font-weight: 600; margin-right: 0.25rem; }
+.pills, .picks-actions { display: contents; }
+.picks [hidden] { display: none; }
+.picks-none { color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; box-sizing: border-box; padding: 0.25rem 0.65rem 0.25rem 0.9rem;
+  border: 1.5px solid var(--forest); border-radius: 999px; background: var(--forest); color: var(--bg); font-size: 0.9rem; text-decoration: none; }
+.pill:hover { opacity: 0.85; }
+.pill.search { background: var(--card); color: var(--forest); font-weight: 600; padding-left: 0.75rem; }
+.pill svg { width: 14px; height: 14px; flex: none; }
+.picks .clear { margin-left: auto; padding: 0.25rem 0.5rem; font-size: 0.9rem; font-weight: 600; }
+.subscribe { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; box-sizing: border-box; padding: 0.25rem 0.9rem 0.25rem 0.75rem;
+  border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+.subscribe:hover { filter: brightness(1.08); }
+.tabs { display: flex; align-items: flex-end; gap: 0.25rem; }
+.tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; box-sizing: border-box; padding: 0.6rem 1.3rem; border: 1px solid transparent;
+  border-radius: 10px 10px 0 0; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-selected=true] { position: relative; z-index: 1; margin-bottom: -1px; border-color: var(--line); border-bottom-color: var(--card);
+  background: var(--card); box-shadow: inset 0 3px 0 var(--forest); color: var(--ink); font-weight: 700; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 0 12px 12px 12px; }
+.panel-bar { display: flex; gap: 0.5rem; padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--line); }
+.panel-bar[hidden] { display: none; }
+.panel-bar button { margin: 0; }
+.searchbox { flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); color: var(--muted); }
+.searchbox:focus-within { border-color: var(--forest); }
+.searchbox input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.panel-note { margin: 0; padding: 0.75rem 1.75rem 0; color: var(--muted); font-size: 0.88rem; }
+.panel-empty { margin: 0; padding: 1rem 1.75rem 1.25rem; color: var(--muted); }
+.panel-actions { margin: 0; padding: 0 1.25rem 1rem; }
+.panel .cams { margin: 0; padding: 1.25rem; }
+.checklist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1rem 1rem; padding: 0.5rem 1.25rem 1rem; }
+.check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.5rem; padding: 0.1rem 0.5rem; border-radius: 6px; cursor: pointer; }
+.check:hover { background: var(--bg); }
+.check[hidden] { display: none; }
+.check input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--forest); }
+.check .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.check.zero { color: var(--muted); opacity: 0.7; }
+.recent h2 span { font-weight: 400; color: var(--muted); font-size: 0.95rem; margin-left: 0.25rem; }
+@media (max-width: 900px) { .checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .checklist { grid-template-columns: 1fr; padding-left: 0.75rem; padding-right: 0.75rem; }
+  .panel-bar, .panel .cams { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .panel-note, .panel-empty { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .tabs a { padding: 0.6rem 0.75rem; }
+  /* "Showing N cams of", Clear all and Subscribe on the first line; the pills on their own line below. */
+  .picks-label { order: 1; }
+  .picks-actions:not([hidden]) { order: 2; display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+  .picks-label { margin-right: 0; }
+  .picks-actions:not([hidden]) { gap: 0.25rem; }
+  .picks .clear { margin-left: 0; padding: 0.25rem 0.4rem; }
+  .subscribe { padding: 0.25rem 0.75rem 0.25rem 0.6rem; }
+  .pills { order: 3; display: flex; flex-wrap: wrap; gap: 0.5rem; flex-basis: 100%; }
+  .pills:not(:has(*)) { display: none; }
+  .picks-none { order: 3; }
+  .cams { grid-template-columns: 1fr; }
+}
 .cam h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
 .badge { display: inline-block; vertical-align: middle; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em;
   text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); }

@@ -61,9 +61,9 @@ Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_h
 
 `private/` is blocked from the web by `.htaccess`, and `uploads/` can't run scripts.
 
-Visitors filter the cams by zoo and animal (`?zoo=beardsley&animal=red-panda`, so a filtered view can be shared), and signing up subscribes them to that filter. It includes new cams that match it as they're added.
+Visitors filter the cams by zoo and animal and can search them by name (`?zoo=beardsley&animal=red-panda&q=otter`, so a filtered view can be shared), and signing up subscribes them to that filter. It includes new cams that match it as they're added. The home page puts the cams, zoos and animals in tabs, with the picks shown as pills above them. `browse.js` filters the cams in the browser and refreshes the signup form and recent sightings from the server; without JavaScript the tabs and pills are plain links and the forms reload the page.
 
-Alert subscriptions are stored as rules in `subscription_rules`: each row is a zoo, an animal or a single cam.
+Alert subscriptions are stored as rules in `subscription_rules`: each row is a zoo, an animal, a search (text matched against the cam's, zoo's and animals' names) or a single cam.
 Rules of the same kind are alternatives, and different kinds must all match: `animal: red-panda` means every
 red panda cam at any zoo, and adding `zoo: beardsley` limits that to Beardsley. Databases from before this change
 are upgraded automatically on the first request. The old `subscriptions` table is kept as `subscriptions_v1`
