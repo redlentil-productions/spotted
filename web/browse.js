@@ -269,10 +269,19 @@
 (function () {
   var intro = document.querySelector('[data-intro]');
   var close = intro && intro.querySelector('[data-intro-close]');
-  if (!close) return;
+  var open = document.querySelector('[data-intro-open]');
+  if (!close || !open) return;
   close.hidden = false;
   close.addEventListener('click', function () {
     document.documentElement.classList.add('intro-closed');
     try { localStorage.setItem('spotted-intro-closed', '1'); } catch (e) {}
+    open.focus();
+  });
+  // The "How it works" link that replaces it brings it back, rather than going to the About page.
+  open.addEventListener('click', function (e) {
+    e.preventDefault();
+    document.documentElement.classList.remove('intro-closed');
+    try { localStorage.removeItem('spotted-intro-closed'); } catch (e2) {}
+    close.focus();
   });
 })();

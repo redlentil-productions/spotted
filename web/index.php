@@ -147,6 +147,8 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
 ?>
 <?php /* Hidden before it's drawn if the visitor closed it before (browse.js remembers that in localStorage). */ ?>
 <script>try { if (localStorage.getItem('spotted-intro-closed')) document.documentElement.classList.add('intro-closed'); } catch (e) {}</script>
+<?php /* Shown only once the panel is closed. Without JavaScript the panel can't be closed, and this is a plain link to the About page. */ ?>
+<p class="intro-reopen"><a href="about.php#how" data-intro-open><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg>How it works</a></p>
 <section class="intro" aria-labelledby="how-heading" data-intro>
   <button type="button" class="intro-close" data-intro-close hidden><?= $x ?><span class="sr">Close How it works</span></button>
   <h2 id="how-heading">How it works</h2>

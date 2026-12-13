@@ -30,6 +30,9 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 .tag { margin: 0.25rem 0 0; color: var(--muted); font-size: 1.1rem; }
 .intro { position: relative; background: var(--tint); border-radius: 10px; padding: 1rem 1.5rem; margin: 0.5rem 0 1rem; }
 .intro-closed .intro { display: none; }
+.intro-reopen { display: none; margin: 0.25rem 0 0; font-size: 0.92rem; }
+.intro-closed .intro-reopen { display: block; }
+.intro-reopen a { display: inline-flex; align-items: center; gap: 0.35rem; }
 .intro h2 { padding-right: 2.5rem; }
 .intro-close { position: absolute; top: 0.6rem; right: 0.6rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
   padding: 0; margin: 0; border-radius: 999px; background: transparent; color: var(--muted); }
