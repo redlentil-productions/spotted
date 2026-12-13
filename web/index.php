@@ -163,13 +163,13 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     </figure>
     <?php if ($hasCalibrating || $hasFeeds): ?>
     <div class="intro-cols">
-      <?php if ($hasCalibrating): ?>
-      <p>Cams marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alerts go out
-      until they’re tuned.</p>
-      <?php endif; ?>
       <?php if ($hasFeeds): ?>
-      <p>Cams marked <span class="pill-tag">No alerts</span> are on YouTube or other sites Spotted can’t check, or never
-      stop moving. You can still watch them.</p>
+      <p>Cams marked <span class="pill-tag">No alerts</span> never send alert emails. They’re on YouTube or other sites
+      Spotted can’t check, or never stop moving. You can still watch them.</p>
+      <?php endif; ?>
+      <?php if ($hasCalibrating): ?>
+      <p>Cams marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alert emails
+      go out until they’re tuned. You can subscribe to them now.</p>
       <?php endif; ?>
     </div>
     <?php endif; ?>
