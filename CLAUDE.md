@@ -108,6 +108,17 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   - **hls:** public `.m3u8` streams. One segment is downloaded per frame (Chattanooga: about 7.8 MB).
   - **twitch:** the channel's public preview image, which changes about every 5 minutes. The watcher compares it
     with the previous run's image. Edmonton's stream switches between two cameras, which limits detection.
+  - **ipcamlive:** the player's snapshot (`snapshot.php?alias=`). `prepare()` reads the cam's stream state and
+    skips it if the owner has turned on the domain lock or it isn't streaming. Snapshots redirect to an
+    `sNN.ipcamlive.com` server, so testing locally needs that host allowed too.
+  - **camzone:** `https://<channel>.preview.api.camzonecdn.com/previewimage` (San Diego Zoo, Safari Park,
+    SeaWorld). One host per channel. San Diego replays the day's footage after dark, so its hours end at 16:30.
+  - To check an Ozolio embed (`EMB_…`) for a domain lock, call
+    `relay.ozolio.com/ses.api?cmd=init&oid=<id>&ver=5&channel=0&control=1&document=https%3A%2F%2Fspotted.lentil.red%2F`:
+    it answers with the session and the cam's directory page (`home`). `EMB_` and `CID_` IDs are separate: the same
+    suffix can be two different cams.
+- `docs/cam-survey.md` records the Dec 2026 search of North American zoo cams: what was added and why the rest
+  wasn't. Update it when cams are added or ruled out.
 - Don't use cams whose owner restricts where they play. Buttonwood Park Zoo's IPCamLive feeds are locked to the
   zoo's own domain; the plan is to ask zoos like that to take part once Spotted is further along. YouTube isn't
   supported: its watch pages block automated requests, and the one YouTube feed tried had been removed.
@@ -129,9 +140,9 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 - Done: several zoos (zoos, animals and subscription rules in `cams.json` and the database), source adapters,
   the zoo and animal filter, and filter-based signup.
 - The old subscriptions table is kept as `subscriptions_v1`; it can be dropped.
-- Trial cams: Chattanooga (red pandas), Edmonton (red pandas), Stone Zoo (river otters), Franklin Park
-  (gorillas), The Living Desert (African wild dogs), Pittsburgh (cheetahs), Oakland (giraffes). The otter and
-  gorilla cams still need ignore areas. Camera hours other than Stone Zoo's are estimates to check against each
-  zoo's site.
+- Trial cams: everything outside Beardsley, about 85 cams at 26 zoos (see `docs/cam-survey.md`). None has
+  ignore areas yet except Chattanooga, Edmonton and The Living Desert's wild dogs. Camera hours other than
+  Stone Zoo's are estimates to check against each zoo's site. Houston's stream URLs are untested (port 5443
+  isn't reachable from the dev environment): check the first runs' logs.
 - Next (step 4), before many cams leave trial: a per-subscriber email limit or digest, ntfy topics per zoo and
   animal, and alert subjects that name the zoo.

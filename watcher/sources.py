@@ -4,7 +4,8 @@ A cam in cams.json names its source:
 
     "source": { "type": "ozolio", "id": "EMB_NMXR000006D3" }
 
-Types: ozolio (id), hls (url of the .m3u8 playlist), twitch (channel).
+Types: ozolio (id), hls (url of the .m3u8 playlist), twitch (channel),
+ipcamlive (alias), camzone (channel).
 Each type is a Source subclass registered in SOURCES. To add a provider, write a
 subclass that sets `type` and `required` and implements fetch(), and prepare() if
 it needs to look something up (a stream server, a token) before the burst starts.
@@ -88,13 +89,17 @@ class Ozolio(Source):
 class HLS(Source):
     """A public HLS stream (.m3u8): the first frame of the newest segment.
 
-    Picks the lowest-bandwidth variant if the playlist offers several. Each fetch
-    downloads one segment (a few seconds of video, which can be several MB).
+    If the playlist offers several variants, picks the smallest one at least
+    MIN_WIDTH wide (detection works on 480 px), and moves on to the next if a
+    variant's playlist can't be fetched: some servers list variants they don't
+    serve. Each fetch downloads one segment (a few seconds of video, which can be
+    several MB).
     """
 
     type = "hls"
     required = ("url",)
-    MAX_WIDTH = 1920  # downscale bigger frames; detection works on 480 px anyway
+    MAX_WIDTH = 1920  # downscale bigger frames
+    MIN_WIDTH = 640
 
     def prepare(self) -> bool:
         self.media_url = self.conf["url"]
@@ -102,9 +107,14 @@ class HLS(Source):
         if r is None:
             return False
         variants = parse_variants(r.text)
-        if variants:
-            self.media_url = urljoin(self.media_url, min(variants)[1])
-        return True
+        if not variants:
+            return True
+        for _, _, uri in pick_order(variants, self.MIN_WIDTH):
+            url = urljoin(self.media_url, uri)
+            if self.get(url) is not None:
+                self.media_url = url
+                return True
+        return False
 
     def fetch(self) -> bytes | None:
         import cv2
@@ -138,20 +148,33 @@ class HLS(Source):
         return jpeg.tobytes() if ok else None
 
 
-def parse_variants(playlist: str) -> list[tuple[int, str]]:
-    """(bandwidth, uri) for each variant in a master playlist; [] for a media playlist."""
-    out, bandwidth = [], None
+def parse_variants(playlist: str) -> list[tuple[int, int, str]]:
+    """(bandwidth, width, uri) for each variant in a master playlist; [] for a media playlist.
+
+    width is 0 when the playlist doesn't give a RESOLUTION.
+    """
+    out, info = [], None
     for line in playlist.splitlines():
         line = line.strip()
         if line.startswith("#EXT-X-STREAM-INF:"):
-            bandwidth = 0
+            info = [0, 0]
             for attr in line.split(":", 1)[1].split(","):
                 if attr.startswith("BANDWIDTH="):
-                    bandwidth = int(attr.split("=", 1)[1])
-        elif line and not line.startswith("#") and bandwidth is not None:
-            out.append((bandwidth, line))
-            bandwidth = None
+                    info[0] = int(attr.split("=", 1)[1])
+                elif attr.startswith("RESOLUTION=") and "x" in attr:
+                    info[1] = int(attr.split("=", 1)[1].split("x")[0])
+        elif line and not line.startswith("#") and info is not None:
+            out.append((info[0], info[1], line))
+            info = None
     return out
+
+
+def pick_order(variants: list[tuple[int, int, str]], min_width: int) -> list[tuple[int, int, str]]:
+    """Variants in the order to try: the ones at least min_width wide (or of unknown
+    width) from the lowest bandwidth up, then the narrower ones from the widest down."""
+    big = sorted(v for v in variants if v[1] == 0 or v[1] >= min_width)
+    small = sorted((v for v in variants if 0 < v[1] < min_width), reverse=True)
+    return big + small
 
 
 class Twitch(Source):
@@ -183,7 +206,52 @@ class Twitch(Source):
         return None
 
 
-SOURCES: dict[str, type[Source]] = {cls.type: cls for cls in (Ozolio, HLS, Twitch)}
+class IPCamLive(Source):
+    """IPCamLive cams: the player's public snapshot of the live stream, refreshed about once a minute.
+
+    The cam's state is checked first: a cam whose owner turned on IPCamLive's domain
+    lock is skipped (we only use unrestricted cams), and so is one that isn't streaming.
+    """
+
+    type = "ipcamlive"
+    required = ("alias",)
+    STATE = "https://g1.ipcamlive.com/player/getcamerastreamstate.php?alias={alias}"
+    SNAPSHOT = "https://g1.ipcamlive.com/player/snapshot.php?alias={alias}"
+
+    def prepare(self) -> bool:
+        r = self.get(self.STATE.format(alias=self.conf["alias"]))
+        if r is None:
+            return False
+        try:
+            details = r.json()["details"]
+        except (ValueError, KeyError, TypeError):
+            self.log("unexpected stream state")
+            return False
+        if str(details.get("domainlockenabled")) != "0":
+            self.log("domain-locked by its owner: not used")
+            return False
+        if str(details.get("streamavailable")) != "1":
+            self.log("not streaming")
+            return False
+        return True
+
+    def fetch(self) -> bytes | None:
+        return self.get_image(self.SNAPSHOT.format(alias=self.conf["alias"]))
+
+
+class Camzone(Source):
+    """Camzone cams (San Diego Zoo Wildlife Alliance, SeaWorld): the player's public
+    preview image, 1280x720, refreshed about once a minute."""
+
+    type = "camzone"
+    required = ("channel",)
+    URL = "https://{channel}.preview.api.camzonecdn.com/previewimage"
+
+    def fetch(self) -> bytes | None:
+        return self.get_image(self.URL.format(channel=self.conf["channel"]))
+
+
+SOURCES: dict[str, type[Source]] = {cls.type: cls for cls in (Ozolio, HLS, Twitch, IPCamLive, Camzone)}
 
 
 def problems(conf: object) -> list[str]:
