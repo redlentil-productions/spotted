@@ -145,12 +145,21 @@ $lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill
 
 page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
 ?>
-<section class="intro" aria-labelledby="how-heading">
+<?php /* Hidden before it's drawn if the visitor closed it before (browse.js remembers that in localStorage). */ ?>
+<script>try { if (localStorage.getItem('spotted-intro-closed')) document.documentElement.classList.add('intro-closed'); } catch (e) {}</script>
+<section class="intro" aria-labelledby="how-heading" data-intro>
+  <button type="button" class="intro-close" data-intro-close hidden><?= $x ?><span class="sr">Close How it works</span></button>
   <h2 id="how-heading">How it works</h2>
-  <p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
-  in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
-  It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
-  <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+  <div class="intro-main">
+    <p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
+    in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
+    It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
+    <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+    <figure class="intro-example">
+      <img src="example-sighting.jpg" width="640" height="360" alt="A sighting: a yellow box drawn around a red panda on top of its climbing tower">
+      <figcaption>A sighting on Beardsley Zoo’s indoor red panda cam</figcaption>
+    </figure>
+  </div>
   <?php if ($hasCalibrating || $hasFeeds): ?>
   <div class="intro-cols">
     <?php if ($hasCalibrating): ?>

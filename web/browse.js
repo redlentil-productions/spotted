@@ -263,3 +263,16 @@
     frame.focus();
   });
 })();
+
+// The How it works panel's close button. Closing it is remembered in this browser only
+// (localStorage, never sent anywhere); a script in index.php hides the panel on later visits.
+(function () {
+  var intro = document.querySelector('[data-intro]');
+  var close = intro && intro.querySelector('[data-intro-close]');
+  if (!close) return;
+  close.hidden = false;
+  close.addEventListener('click', function () {
+    document.documentElement.classList.add('intro-closed');
+    try { localStorage.setItem('spotted-intro-closed', '1'); } catch (e) {}
+  });
+})();
