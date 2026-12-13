@@ -280,6 +280,62 @@
       "cams_page": "https://www.marwell.org.uk/keep-in-touch/webcams/",
       "timezone": "Europe/London",
       "hours": { "start": "10:00", "end": "16:00" }
+    },
+    {
+      "slug": "monterey-bay",
+      "name": "Monterey Bay Aquarium",
+      "short_name": "Monterey Bay Aquarium",
+      "location": "Monterey, CA",
+      "site": "https://www.montereybayaquarium.org/",
+      "cams_page": "https://www.montereybayaquarium.org/cams-videos/live-cams"
+    },
+    {
+      "slug": "aquarium-pacific",
+      "name": "Aquarium of the Pacific",
+      "short_name": "Aquarium of the Pacific",
+      "location": "Long Beach, CA",
+      "site": "https://www.aquariumofpacific.org/",
+      "cams_page": "https://www.aquariumofpacific.org/exhibits/webcams"
+    },
+    {
+      "slug": "seattle-aquarium",
+      "name": "Seattle Aquarium",
+      "short_name": "Seattle Aquarium",
+      "location": "Seattle, WA",
+      "site": "https://www.seattleaquarium.org/",
+      "cams_page": "https://www.seattleaquarium.org/animals/live-cams/"
+    },
+    {
+      "slug": "saint-louis",
+      "name": "Saint Louis Zoo",
+      "short_name": "Saint Louis Zoo",
+      "location": "St. Louis, MO",
+      "site": "https://stlzoo.org/",
+      "cams_page": "https://stlzoo.org/animals/live-animal-webcams"
+    },
+    {
+      "slug": "zoo-miami",
+      "name": "Zoo Miami",
+      "short_name": "Zoo Miami",
+      "location": "Miami, FL",
+      "site": "https://www.zoomiami.org/",
+      "cams_page": "https://www.zoomiami.org/live-cams"
+    },
+    {
+      "slug": "great-plains",
+      "name": "Great Plains Zoo",
+      "short_name": "Great Plains Zoo",
+      "location": "Sioux Falls, SD",
+      "site": "https://www.greatzoo.org/",
+      "cams_page": "https://www.greatzoo.org/livecams/"
+    },
+    {
+      "slug": "buttonwood",
+      "name": "Buttonwood Park Zoo",
+      "short_name": "Buttonwood Park Zoo",
+      "location": "New Bedford, MA",
+      "site": "https://www.bpzoo.org/",
+      "cams_page": "https://www.bpzoo.org/animals/red-panda-cam/"
     }
   ],
   "animals": [
@@ -322,7 +378,15 @@
     { "slug": "platypus", "name": "Platypuses" },
     { "slug": "tiger", "name": "Tigers" },
     { "slug": "giant-otter", "name": "Giant Otters" },
-    { "slug": "ostrich", "name": "Ostriches" }
+    { "slug": "ostrich", "name": "Ostriches" },
+    { "slug": "fish", "name": "Fish" },
+    { "slug": "shark", "name": "Sharks" },
+    { "slug": "jelly", "name": "Jellies" },
+    { "slug": "spider-crab", "name": "Spider Crabs" },
+    { "slug": "bird", "name": "Birds" },
+    { "slug": "black-bear", "name": "Black Bears" },
+    { "slug": "japanese-macaque", "name": "Japanese Macaques" },
+    { "slug": "jamaican-iguana", "name": "Jamaican Iguanas" }
   ],
   "cams": [
     {
@@ -1436,6 +1500,336 @@
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
+    },
+    {
+      "slug": "monterey-sea-otters",
+      "name": "Sea Otters",
+      "zoo": "monterey-bay",
+      "animals": ["sea-otter"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/sea-otter-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-penguins",
+      "name": "African Penguins",
+      "zoo": "monterey-bay",
+      "animals": ["penguin"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/penguin-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-jellies",
+      "name": "Jellies (sea nettles)",
+      "zoo": "monterey-bay",
+      "animals": ["jelly"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/jelly-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-moon-jellies",
+      "name": "Moon Jellies",
+      "zoo": "monterey-bay",
+      "animals": ["jelly"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/moon-jelly-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-kelp-forest",
+      "name": "Kelp Forest",
+      "zoo": "monterey-bay",
+      "animals": ["fish"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/kelp-forest-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-coral-reef",
+      "name": "Coral Reef",
+      "zoo": "monterey-bay",
+      "animals": ["fish"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/coral-reef-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-sharks",
+      "name": "Sharks",
+      "zoo": "monterey-bay",
+      "animals": ["shark"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/shark-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-open-sea",
+      "name": "Open Sea",
+      "zoo": "monterey-bay",
+      "animals": ["fish", "shark", "sea-turtle"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/open-sea-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-aviary",
+      "name": "Aviary",
+      "zoo": "monterey-bay",
+      "animals": ["bird"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/aviary-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "monterey-spider-crabs",
+      "name": "Spider Crabs",
+      "zoo": "monterey-bay",
+      "animals": ["spider-crab"],
+      "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/spider-crab-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "aop-penguins",
+      "name": "Magellanic Penguins",
+      "zoo": "aquarium-pacific",
+      "animals": ["penguin"],
+      "page": "https://www.aquariumofpacific.org/exhibits/webcams/penguin_cam_above",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "aop-penguins-underwater",
+      "name": "Magellanic Penguins (underwater)",
+      "zoo": "aquarium-pacific",
+      "animals": ["penguin"],
+      "page": "https://www.aquariumofpacific.org/exhibits/webcams/penguin_cam_below",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "aop-shark-lagoon",
+      "name": "Shark Lagoon",
+      "zoo": "aquarium-pacific",
+      "animals": ["shark"],
+      "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_shark_lagoon",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "aop-tropical-reef",
+      "name": "Tropical Reef",
+      "zoo": "aquarium-pacific",
+      "animals": ["fish"],
+      "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_tropical_reef",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "aop-blue-cavern",
+      "name": "Blue Cavern",
+      "zoo": "aquarium-pacific",
+      "animals": ["fish"],
+      "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_blue_cavern",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "aop-coral-predators",
+      "name": "Coral Predators",
+      "zoo": "aquarium-pacific",
+      "animals": ["fish"],
+      "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_sc_exhibit",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "seattle-sea-otters",
+      "name": "Sea Otters",
+      "zoo": "seattle-aquarium",
+      "animals": ["sea-otter"],
+      "page": "https://www.seattleaquarium.org/animals/live-cams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "stl-penguins-puffins",
+      "name": "Penguin & Puffin Coast",
+      "zoo": "saint-louis",
+      "animals": ["penguin", "puffin"],
+      "page": "https://stlzoo.org/animals/live-animal-webcams",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "stl-rotating",
+      "name": "Polar bears, grizzlies or sea lions (changes daily)",
+      "zoo": "saint-louis",
+      "animals": ["polar-bear", "grizzly-bear", "sea-lion"],
+      "page": "https://stlzoo.org/animals/live-animal-webcams",
+      "enabled": false,
+      "alerts": false,
+      "via": "youtube",
+      "trial": true
+    },
+    {
+      "slug": "miami-meerkats",
+      "name": "MeerKam",
+      "zoo": "zoo-miami",
+      "animals": ["meerkat"],
+      "page": "https://www.zoomiami.org/meerkat-live-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "earthcam",
+      "trial": true
+    },
+    {
+      "slug": "miami-flamingos",
+      "name": "Flamingo Cam",
+      "zoo": "zoo-miami",
+      "animals": ["flamingo"],
+      "page": "https://www.zoomiami.org/flamingo-cam",
+      "enabled": false,
+      "alerts": false,
+      "via": "earthcam",
+      "trial": true
+    },
+    {
+      "slug": "great-plains-black-bears",
+      "name": "Black Bears",
+      "zoo": "great-plains",
+      "animals": ["black-bear"],
+      "page": "https://www.greatzoo.org/livecams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoolife",
+      "trial": true
+    },
+    {
+      "slug": "great-plains-brown-bears",
+      "name": "Coastal Brown Bears",
+      "zoo": "great-plains",
+      "animals": ["brown-bear"],
+      "page": "https://www.greatzoo.org/livecams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoolife",
+      "trial": true
+    },
+    {
+      "slug": "lincoln-park-macaques",
+      "name": "Japanese Macaques",
+      "zoo": "lincoln-park",
+      "animals": ["japanese-macaque"],
+      "page": "https://www.lpzoo.org/live-cams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoolife",
+      "trial": true
+    },
+    {
+      "slug": "lincoln-park-iguanas",
+      "name": "Jamaican Iguanas",
+      "zoo": "lincoln-park",
+      "animals": ["jamaican-iguana"],
+      "page": "https://www.lpzoo.org/live-cams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoolife",
+      "trial": true
+    },
+    {
+      "slug": "lincoln-park-free-flight",
+      "name": "Free Flight (McCormick Bird House)",
+      "zoo": "lincoln-park",
+      "animals": ["bird"],
+      "page": "https://www.lpzoo.org/live-cams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoolife",
+      "trial": true
+    },
+    {
+      "slug": "buttonwood-red-pandas",
+      "name": "Red Pandas",
+      "zoo": "buttonwood",
+      "animals": ["red-panda"],
+      "page": "https://www.bpzoo.org/animals/red-panda-cam/",
+      "enabled": false,
+      "alerts": false,
+      "via": "zoo-site",
+      "trial": true
+    },
+    {
+      "slug": "georgia-ocean-voyager",
+      "name": "Ocean Voyager",
+      "zoo": "georgia-aquarium",
+      "animals": ["shark", "fish"],
+      "page": "https://www.georgiaaquarium.org/webcam/",
+      "enabled": false,
+      "alerts": false,
+      "via": "busy",
+      "trial": true
+    },
+    {
+      "slug": "tennessee-secret-reef",
+      "name": "Secret Reef",
+      "zoo": "tennessee-aquarium",
+      "animals": ["shark", "fish"],
+      "page": "https://tnaqua.org/explore/live-cams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "busy",
+      "trial": true
+    },
+    {
+      "slug": "tennessee-lake-sturgeon",
+      "name": "Lake Sturgeon",
+      "zoo": "tennessee-aquarium",
+      "animals": ["fish"],
+      "page": "https://tnaqua.org/explore/live-cams/",
+      "enabled": false,
+      "alerts": false,
+      "via": "busy",
+      "trial": true
     }
   ],
   "detection": {

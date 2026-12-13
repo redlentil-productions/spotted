@@ -8,6 +8,11 @@ $zoos = site_zoos();
 $animals = site_animals();
 $listed = listed_cams();
 $filter = filter_from_query($_GET);
+// Cams without alerts are links to feeds Spotted can't watch. They're shown unless the visitor
+// ticks "Hide cams without alerts" (hide=1), which also leaves them out of the counts.
+$hasFeeds = count(alert_cams($listed)) < count($listed);
+$hide = $hasFeeds && ($_GET['hide'] ?? '') === '1';
+$pool = $hide ? alert_cams($listed) : $listed;
 $picked = fn(string $kind, string $slug) => in_array([$kind, $slug], $filter, true);
 $search = '';
 foreach ($filter as [$kind, $value]) {
@@ -15,7 +20,19 @@ foreach ($filter as [$kind, $value]) {
         $search = $value;
     }
 }
-$cams = cams_matching($filter, $listed);
+$cams = cams_matching($filter, $pool);
+$matching = cams_matching($filter, $listed);
+$alertMatches = alert_cams($matching);
+$feedMatches = array_diff_key($matching, $alertMatches);
+// Zoos and animals whose only cams are ones without alerts: hidden from the lists while hiding those.
+$feedOnly = ['zoo' => [], 'animal' => []];
+foreach ($listed as $c) {
+    foreach (['zoo' => [$c['zoo']], 'animal' => $c['animals']] as $kind => $values) {
+        foreach ($values as $v) {
+            $feedOnly[$kind][$v] = ($feedOnly[$kind][$v] ?? true) && !cam_has_alerts($c);
+        }
+    }
+}
 
 // Tabs: the cams come first; a zoo or animal tab only when there's a choice to make.
 $tabs = ['cams' => 'Cams'];
@@ -31,37 +48,55 @@ if (!isset($tabs[$tab])) {
 }
 
 /** A link to the home page with these rules and tab. */
-$link = function (array $rules, string $tab = 'cams'): string {
-    $parts = array_filter([filter_query($rules), $tab === 'cams' ? '' : 'tab=' . $tab]);
+$link = function (array $rules, string $tab = 'cams') use ($hide): string {
+    $parts = array_filter([filter_query($rules), $hide ? 'hide=1' : '', $tab === 'cams' ? '' : 'tab=' . $tab]);
     return './' . ($parts ? '?' . implode('&', $parts) : '');
 };
 
-// Every listed cam is on the page, grouped by zoo; the ones the filter leaves out are hidden,
-// so the filter can change in the browser without reloading.
+// Every listed cam is on the page, grouped by zoo, with the cams without alerts after the others;
+// the ones the filter leaves out are hidden, so the filter can change in the browser without reloading.
 $zooOrder = array_flip(array_keys(zoos()));
 $camOrder = array_flip(array_keys($listed));
 $allCams = $listed;
-uksort($allCams, fn($a, $b) => [$zooOrder[$listed[$a]['zoo']] ?? 0, $camOrder[$a]] <=> [$zooOrder[$listed[$b]['zoo']] ?? 0, $camOrder[$b]]);
+$sortKey = fn($slug) => [cam_has_alerts($listed[$slug]) ? 0 : 1, $zooOrder[$listed[$slug]['zoo']] ?? 0, $camOrder[$slug]];
+uksort($allCams, fn($a, $b) => $sortKey($a) <=> $sortKey($b));
 
 // Each zoo's and animal's count is the cams it would show alongside the visitor's other picks.
 $without = fn(string $kind) => array_values(array_filter($filter, fn($r) => $r[0] !== $kind));
-$zooCounts = array_count_values(array_column(cams_matching($without('zoo'), $listed), 'zoo'));
-$animalCounts = array_count_values(array_merge([], ...array_column(cams_matching($without('animal'), $listed), 'animals')));
+$zooCounts = array_count_values(array_column(cams_matching($without('zoo'), $pool), 'zoo'));
+$animalCounts = array_count_values(array_merge([], ...array_column(cams_matching($without('animal'), $pool), 'animals')));
 /** A checklist: items with something to show (or already picked) first, then by name. */
-$checklist = function (array $items, array $counts, string $kind) use ($picked): array {
+$checklist = function (array $items, array $counts, string $kind) use ($picked, $feedOnly): array {
     $out = [];
     foreach ($items as $slug => $item) {
-        $out[] = ['slug' => $slug, 'name' => $item['short_name'] ?? $item['name'], 'n' => $counts[$slug] ?? 0, 'on' => $picked($kind, $slug)];
+        $out[] = ['slug' => $slug, 'name' => $item['short_name'] ?? $item['name'], 'n' => $counts[$slug] ?? 0, 'on' => $picked($kind, $slug),
+            'feedOnly' => $feedOnly[$kind][$slug] ?? false];
     }
     usort($out, fn($a, $b) => [($b['n'] || $b['on']) ? 1 : 0, strtolower($a['name'])] <=> [($a['n'] || $a['on']) ? 1 : 0, strtolower($b['name'])]);
     return $out;
 };
-$hint = function (string $kind) use ($filter): string {
+$hint = function (string $kind) use ($filter, $hasFeeds, $hide): string {
     $others = array_filter($filter, fn($r) => $r[0] !== $kind);
     $noun = $kind === 'zoo' ? 'Zoos' : 'Animals';
-    return $others
+    $text = $others
         ? "Numbers count cams that match your other picks. $noun without any are faded at the end."
         : 'Numbers count each ' . $kind . '’s cams.';
+    if ($hasFeeds) {
+        $text .= $hide ? " $noun with only cams Spotted can’t check are hidden." : ' “No alerts” marks ones whose cams Spotted can’t check.';
+    }
+    return $text;
+};
+/** The note under the cam search: what's shown, and what the hide box is hiding. */
+$camNote = function () use ($hide, $feedMatches): string {
+    $n = count($feedMatches);
+    if ($hide && $n) {
+        return ($n === 1 ? '1 more cam matches but can’t send alerts.' : "$n more cams match but can’t send alerts.")
+            . ' Untick “Hide cams without alerts” to see ' . ($n === 1 ? 'it' : 'them') . '.';
+    }
+    if (!$hide && $n) {
+        return 'Searches cam, zoo and animal names. Cams marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.';
+    }
+    return 'Searches cam, zoo and animal names. A search is kept with your picks, so your alerts can follow it too.';
 };
 
 // Each cam's recent photos, newest first: the first is shown on its card, and the
@@ -69,7 +104,7 @@ $hint = function (string $kind) use ($filter): string {
 $camPhotos = [];
 $latest = [];
 foreach ($allCams as $slug => $cam) {
-    $rows = recent_sightings(20, $slug);
+    $rows = cam_has_alerts($cam) ? recent_sightings(20, $slug) : [];
     $latest[$slug] = $rows[0] ?? null;
     $camPhotos[$slug] = array_map(fn($s) => [
         'src' => 'uploads/' . $s['image'],
@@ -86,11 +121,12 @@ $messages = [
     'wait'  => 'We just sent you an email. Please check your inbox (and spam folder) before trying again.',
     'bad'   => 'Please enter a valid email address.',
     'nofilter' => 'Pick at least one zoo or animal, or search the cams, then sign up for alerts.',
+    'noalerts' => 'None of the cams that match can send alerts yet. Pick a zoo or animal Spotted checks, then sign up.',
 ];
 // What the browser needs to filter the cams itself: each cam's zoo, animals and search text.
 $camData = [];
 foreach ($allCams as $slug => $cam) {
-    $camData[$slug] = ['zoo' => $cam['zoo'], 'animals' => $cam['animals'], 'text' => cam_search_text($cam)];
+    $camData[$slug] = ['zoo' => $cam['zoo'], 'animals' => $cam['animals'], 'text' => cam_search_text($cam)] + (cam_has_alerts($cam) ? [] : ['feed' => 1]);
 }
 $names = [];
 foreach ($zoos as $slug => $z) {
@@ -100,12 +136,14 @@ foreach ($animals as $slug => $a) {
     $names['animal'][$slug] = $a['name'];
 }
 $x = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+$ext = '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+$play = '<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>';
 $lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 
 page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
 ?>
 <?php if (preview_mode()): ?>
-<p class="flash preview">Preview: trial cams are shown, marked "Trial". They're watched and their detections saved here, but nobody is alerted about them yet. <a href="./?preview=0">Leave preview</a></p>
+<p class="flash preview">Preview: trial cams are shown, marked "Trial". They're watched and their detections saved here, but nobody is alerted about them yet. Cams marked "No alerts" that aren't public yet are shown too. <a href="./?preview=0">Leave preview</a></p>
 <?php endif; ?>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
@@ -126,7 +164,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
     <span class="picks-none" data-none<?= $filter ? ' hidden' : '' ?>>every zoo and animal</span>
     <span class="picks-actions" data-actions<?= $filter ? '' : ' hidden' ?>>
       <a href="<?= h($link([], $tab)) ?>" class="clear" data-clear>Clear all</a>
-      <a href="#signup" class="subscribe"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Subscribe</a>
+      <a href="#signup" class="subscribe" data-subscribe<?= $alertMatches ? '' : ' hidden' ?>><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Subscribe</a>
     </span>
   </div>
 
@@ -134,18 +172,31 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
     <input type="hidden" name="tab" value="<?= h($tab) ?>" data-tab-input>
     <div class="tabs" role="tablist" aria-label="Browse">
     <?php foreach ($tabs as $key => $label): ?>
-      <a role="tab" id="tab-<?= $key ?>" href="<?= h($link($filter, $key)) ?>#cams" aria-controls="panel-<?= $key ?>" aria-selected="<?= $key === $tab ? 'true' : 'false' ?>" data-tab="<?= $key ?>"><?= $label ?> (<span<?= $key === 'cams' ? ' data-total' : '' ?>><?= $key === 'cams' ? count($cams) : count($key === 'zoos' ? $zoos : $animals) ?></span>)</a>
+      <a role="tab" id="tab-<?= $key ?>" href="<?= h($link($filter, $key)) ?>#cams" aria-controls="panel-<?= $key ?>" aria-selected="<?= $key === $tab ? 'true' : 'false' ?>" data-tab="<?= $key ?>"><?= $label ?> (<span data-<?= $key === 'cams' ? 'total' : 'listcount' ?>><?= $key === 'cams' ? count($cams) : count(array_filter(array_keys($key === 'zoos' ? $zoos : $animals), fn($slug) => !$hide || !($feedOnly[$key === 'zoos' ? 'zoo' : 'animal'][$slug] ?? false) || $picked($key === 'zoos' ? 'zoo' : 'animal', $slug))) ?></span>)</a>
     <?php endforeach; ?>
     </div>
     <div class="panel">
       <section id="panel-cams" role="tabpanel" aria-labelledby="tab-cams" data-panel="cams"<?= $tab === 'cams' ? '' : ' hidden' ?>>
         <div class="panel-bar">
           <label class="searchbox"><?= $lens ?><span class="sr">Search cams</span><input type="search" name="q" value="<?= h($search) ?>" placeholder="Search cams, zoos or animals" maxlength="40" data-search></label>
+          <?php if ($hasFeeds): ?>
+          <label class="hidefeeds"><input type="checkbox" name="hide" value="1"<?= $hide ? ' checked' : '' ?> data-hide>Hide cams without alerts <span class="n">(<span data-feed-count><?= count($feedMatches) ?></span>)</span></label>
+          <?php endif; ?>
           <button type="submit" class="secondary" data-nojs>Search</button>
         </div>
-        <p class="panel-note">Searches cam, zoo and animal names. A search is kept with your picks, so your alerts can follow it too.</p>
+        <p class="panel-note" data-cam-note><?= h($camNote()) ?></p>
         <div class="cams">
-        <?php foreach ($allCams as $slug => $cam): $s = $latest[$slug]; $z = zoos()[$cam['zoo']] ?? null; ?>
+        <?php foreach ($allCams as $slug => $cam): $s = $latest[$slug]; $z = zoos()[$cam['zoo']] ?? null; $via = cam_has_alerts($cam) ? null : (FEED_VIA[$cam['via'] ?? ''] ?? FEED_VIA['zoo-site']); ?>
+          <?php if ($via): ?>
+          <article class="cam feed" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
+            <div class="feed-tile"><?= $play ?><span>Plays on <?= h($via['host']) ?></span><span class="tag">No alerts</span></div>
+            <div class="body">
+              <h3><?= h($cam['name']) ?></h3>
+              <p class="meta"><?php if (count($zoos) > 1 && $z): ?><?= h($z['short_name'] ?? $z['name']) ?> · <?php endif; ?><?= h($via['why']) ?></p>
+              <p class="links"><a href="<?= h($cam['page']) ?>" target="_blank" rel="noopener" class="out"><?= h($via['action']) ?><?= $ext ?><span class="sr"> (opens <?= h($via['host']) ?>)</span></a></p>
+            </div>
+          </article>
+          <?php continue; endif; ?>
           <article class="cam<?= $cam['enabled'] ? '' : ' off' ?><?= empty($cam['trial']) ? '' : ' trial' ?>" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
             <?php if ($s): ?>
               <a href="uploads/<?= h($s['image']) ?>" data-lightbox="cam" data-caption="<?= h($cam['name'] . ' · ' . ago((int)$s['created_at'])) ?>" data-gallery="<?= h(json_encode($camPhotos[$slug], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"><img src="uploads/<?= h($s['image']) ?>" alt="Latest sighting on the <?= h($cam['name']) ?> cam" loading="lazy"></a>
@@ -169,7 +220,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
           </article>
         <?php endforeach; ?>
         </div>
-        <p class="panel-empty" data-empty<?= $cams ? ' hidden' : '' ?>>No cams match all of your picks. Remove one above, or <a href="./" data-clear>show all cams</a>.</p>
+        <p class="panel-empty" data-empty<?= $cams ? ' hidden' : '' ?>>No cams <?= $hide ? 'with alerts ' : '' ?>match all of your picks. Remove one above, or <a href="./" data-clear>show all cams</a>.</p>
       </section>
       <?php foreach (['zoos' => ['zoo', $zoos, $zooCounts, 'Find a zoo'], 'animals' => ['animal', $animals, $animalCounts, 'Find an animal']] as $key => [$kind, $items, $counts, $find]): ?>
         <?php if (isset($tabs[$key])): ?>
@@ -180,7 +231,7 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
         <p class="panel-note" data-hint="<?= $kind ?>"><?= h($hint($kind)) ?></p>
         <div class="checklist">
         <?php foreach ($checklist($items, $counts, $kind) as $item): ?>
-          <label class="check<?= ($item['n'] || $item['on']) ? '' : ' zero' ?>" data-name="<?= h(strtolower($item['name'])) ?>"><input type="checkbox" name="<?= $kind ?>[]" value="<?= h($item['slug']) ?>"<?= $item['on'] ? ' checked' : '' ?>><span><?= h($item['name']) ?></span><span class="n">(<span data-count><?= $item['n'] ?></span>)</span></label>
+          <label class="check<?= ($item['n'] || $item['on']) ? '' : ' zero' ?><?= $hide && $item['feedOnly'] && !$item['on'] ? ' gone' : '' ?>" data-name="<?= h(strtolower($item['name'])) ?>"<?= $item['feedOnly'] ? ' data-feed-only' : '' ?>><input type="checkbox" name="<?= $kind ?>[]" value="<?= h($item['slug']) ?>"<?= $item['on'] ? ' checked' : '' ?>><span><?= h($item['name']) ?></span><?php if ($item['feedOnly']): ?><span class="x">no alerts</span><?php endif; ?><span class="n">(<span data-count><?= $item['n'] ?></span>)</span></label>
         <?php endforeach; ?>
         </div>
         <p class="panel-empty" data-nomatch hidden>No matches.</p>
@@ -196,12 +247,19 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
 <section class="signup" id="signup">
   <h2>Get an email when they're active</h2>
   <p>Spotted checks the cams every few minutes during each zoo's camera hours and emails you when it sees movement. One email per cam at most every 45 minutes or so.</p>
-  <?php if (!$filter): ?>
+  <?php if ($filter && !$alertMatches): ?>
+    <p class="nothing">None of the cams that match can send alerts yet, so there’s nothing to subscribe to. Pick a zoo or animal Spotted checks, or watch these live above.</p>
+  <?php elseif (!$filter): ?>
     <p><strong>First, pick the zoos or animals you want alerts for above, or search the cams.</strong> Your alerts follow that choice, so they'll include new cams that match it as Spotted adds them.</p>
   <?php else: ?>
   <form method="post" action="subscribe.php">
     <p class="picked">Alerts for: <strong><?= h($what) ?></strong>
-      <span class="fine">(<?= count($cams) ?> cam<?= count($cams) === 1 ? '' : 's' ?> now, plus any new ones that match. Change it above.)</span></p>
+      <span class="fine">(<?= count($alertMatches) ?> cam<?= count($alertMatches) === 1 ? '' : 's' ?> now, plus any new ones that match. Change it above.)</span></p>
+    <?php if ($feedMatches): $f = reset($feedMatches); ?>
+    <p class="fine not-included"><?= count($feedMatches) === 1
+        ? 'Not included: ' . h($f['name']) . ' at ' . h(zoos()[$f['zoo']]['short_name'] ?? zoos()[$f['zoo']]['name'] ?? $f['zoo']) . ', which can’t send alerts.'
+        : 'Not included: ' . count($feedMatches) . ' cams that match but can’t send alerts.' ?></p>
+    <?php endif; ?>
     <?php foreach ($filter as [$kind, $value]): ?>
       <input type="hidden" name="<?= $kind === 'search' ? 'q' : h($kind) . '[]' ?>" value="<?= h($value) ?>">
     <?php endforeach; ?>

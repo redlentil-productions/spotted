@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Checks cams.json for mistakes: unknown zoos or animals, duplicate slugs, bad hours.
 
+Cams with "alerts": false are links to feeds Spotted can't watch (YouTube, sign-ins, locked players,
+fish tanks): never enabled, with a "via" saying why. A zoo with only those needs no hours.
+
 Run before deploying (build-web.sh runs it). Exits 1 and lists the problems if any.
 """
 from __future__ import annotations
@@ -15,6 +18,8 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "watcher"))
 from sources import problems as source_problems  # noqa: E402
 
+# Why a feed can't be watched (see "via" on cams with "alerts": false). Keep in step with FEED_VIA in lib.php.
+VIA = {"youtube", "zoolife", "earthcam", "zoo-site", "busy"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
@@ -40,7 +45,10 @@ def check(cfg: dict) -> list[str]:
     if not zoos:
         errors.append("no zoos listed")
 
+    watched_zoos = {c.get("zoo") for c in cfg.get("cams", []) if c.get("enabled")}
     for z in cfg.get("zoos", []):
+        if z.get("slug") not in watched_zoos and "hours" not in z and "timezone" not in z:
+            continue
         try:
             ZoneInfo(z.get("timezone", ""))
         except Exception:
@@ -65,6 +73,13 @@ def check(cfg: dict) -> list[str]:
             if a not in animals:
                 errors.append(f"cam {s!r}: animal {a!r} is not in animals")
         used_animals.update(cam_animals)
+        if c.get("alerts") is False:
+            if c.get("enabled"):
+                errors.append(f"cam {s!r}: a cam without alerts can't be enabled")
+            if c.get("via") not in VIA:
+                errors.append(f"cam {s!r}: via must be one of {', '.join(sorted(VIA))}")
+            if not str(c.get("page", "")).startswith("https://"):
+                errors.append(f"cam {s!r}: a cam without alerts needs an https page to link to")
         if c.get("enabled"):
             errors.extend(f"cam {s!r}: {p}" for p in source_problems(c.get("source")))
 

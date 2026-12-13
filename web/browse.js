@@ -8,6 +8,7 @@
   var data = JSON.parse(dataEl.textContent);
   var form = root.querySelector('[data-filters]');
   var searchBox = root.querySelector('[data-search]');
+  var hideBox = root.querySelector('[data-hide]');
   var tab = root.getAttribute('data-tab') || 'cams';
   var x = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
@@ -25,7 +26,7 @@
     return all('input[name="' + kind + '[]"]:checked').map(function (i) { return i.value; });
   }
   function state() {
-    return { zoo: picks('zoo'), animal: picks('animal'), q: normalize(searchBox ? searchBox.value : '') };
+    return { zoo: picks('zoo'), animal: picks('animal'), q: normalize(searchBox ? searchBox.value : ''), hide: !!(hideBox && hideBox.checked) };
   }
   // A cam matches when it fits every kind of pick (any one zoo, any one animal) and the search.
   function matches(cam, s, skip) {
@@ -39,13 +40,14 @@
     if (s.zoo.length) q.push('zoo=' + s.zoo.map(encodeURIComponent).join(','));
     if (s.animal.length) q.push('animal=' + s.animal.map(encodeURIComponent).join(','));
     if (s.q) q.push('q=' + encodeURIComponent(s.q));
+    if (s.hide) q.push('hide=1');
     if (withTab && tab !== 'cams') q.push('tab=' + tab);
     return q.length ? '?' + q.join('&') : '';
   }
 
   function pill(kind, value, s) {
     var a = document.createElement('a');
-    var rest = { zoo: s.zoo.slice(), animal: s.animal.slice(), q: s.q };
+    var rest = { zoo: s.zoo.slice(), animal: s.animal.slice(), q: s.q, hide: s.hide };
     if (kind === 'search') {
       rest.q = '';
       a.className = 'pill search';
@@ -70,20 +72,35 @@
   var refreshing = null;
   function apply() {
     var s = state();
-    var total = 0;
+    var total = 0, feeds = 0, alerts = 0;
     var zooCounts = {}, animalCounts = {};
     Object.keys(data.cams).forEach(function (slug) {
       var cam = data.cams[slug];
-      var on = matches(cam, s);
+      var match = matches(cam, s);
+      if (match) { if (cam.feed) feeds++; else alerts++; }
+      // Hiding cams without alerts leaves them out of the cards and the counts.
+      var shown = !(s.hide && cam.feed);
+      var on = match && shown;
       if (on) total++;
       var card = root.querySelector('[data-cam="' + slug + '"]');
       if (card) card.hidden = !on;
+      if (!shown) return;
       if (matches(cam, s, 'zoo')) zooCounts[cam.zoo] = (zooCounts[cam.zoo] || 0) + 1;
       if (matches(cam, s, 'animal')) cam.animals.forEach(function (a) { animalCounts[a] = (animalCounts[a] || 0) + 1; });
     });
     all('[data-total]').forEach(function (el) { el.textContent = total; });
     all('[data-total-text]').forEach(function (el) { el.textContent = total + (total === 1 ? ' cam' : ' cams'); });
     root.querySelector('[data-empty]').hidden = total > 0;
+    all('[data-feed-count]').forEach(function (el) { el.textContent = feeds; });
+    var note = root.querySelector('[data-cam-note]');
+    if (note) {
+      note.textContent = s.hide && feeds
+        ? (feeds === 1 ? '1 more cam matches but can’t send alerts.' : feeds + ' more cams match but can’t send alerts.') +
+          ' Untick “Hide cams without alerts” to see ' + (feeds === 1 ? 'it' : 'them') + '.'
+        : !s.hide && feeds
+          ? 'Searches cam, zoo and animal names. Cams marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.'
+          : 'Searches cam, zoo and animal names. A search is kept with your picks, so your alerts can follow it too.';
+    }
 
     [['zoo', zooCounts], ['animal', animalCounts]].forEach(function (k) {
       all('input[name="' + k[0] + '[]"]').forEach(function (input) {
@@ -91,13 +108,18 @@
         var label = input.closest('label');
         label.querySelector('[data-count]').textContent = n;
         label.classList.toggle('zero', !n && !input.checked);
+        label.classList.toggle('gone', s.hide && label.hasAttribute('data-feed-only') && !input.checked);
       });
+      var tabCount = root.querySelector('[data-tab="' + k[0] + 's"] [data-listcount]');
+      if (tabCount) tabCount.textContent = all('input[name="' + k[0] + '[]"]').filter(function (i) { return !i.closest('label').classList.contains('gone'); }).length;
       var hint = root.querySelector('[data-hint="' + k[0] + '"]');
       if (hint) {
         var others = (k[0] === 'zoo' ? s.animal.length : s.zoo.length) || s.q;
-        hint.textContent = others
-          ? 'Numbers count cams that match your other picks. ' + (k[0] === 'zoo' ? 'Zoos' : 'Animals') + ' without any are faded at the end.'
-          : 'Numbers count each ' + k[0] + '’s cams.';
+        var noun = k[0] === 'zoo' ? 'Zoos' : 'Animals';
+        hint.textContent = (others
+          ? 'Numbers count cams that match your other picks. ' + noun + ' without any are faded at the end.'
+          : 'Numbers count each ' + k[0] + '’s cams.') +
+          (!hideBox ? '' : s.hide ? ' ' + noun + ' with only cams Spotted can’t check are hidden.' : ' “No alerts” marks ones whose cams Spotted can’t check.');
       }
     });
 
@@ -109,6 +131,8 @@
     var any = s.zoo.length || s.animal.length || s.q;
     root.querySelector('[data-none]').hidden = !!any;
     root.querySelector('[data-actions]').hidden = !any;
+    var sub = root.querySelector('[data-subscribe]');
+    if (sub) sub.hidden = !alerts;
 
     history.replaceState(null, '', './' + query(s, true) + location.hash);
     // The signup form and recent sightings come from the server, once the picks settle.
@@ -212,7 +236,7 @@
     if (a.hasAttribute('data-clear') || kind === 'search') {
       if (searchBox) searchBox.value = '';
     }
-    all('input[type=checkbox]').forEach(function (i) {
+    all('input[name="zoo[]"], input[name="animal[]"]').forEach(function (i) {
       if (a.hasAttribute('data-clear') || (i.name === kind + '[]' && i.value === a.getAttribute('data-value'))) i.checked = false;
     });
     apply();

@@ -64,6 +64,27 @@ Notes on these:
   they're off.
 - Camera hours are estimates from each zoo's winter opening hours. Check them against the zoos' sites.
 
+## Listed without alerts (Dec 2026)
+
+Some feeds that can't be watched are still on the home page as links, marked "No alerts" (`"alerts": false`
+in `cams.json`). Visitors can hide them. They start on trial, so for now only `/?preview=1` shows them.
+
+| Zoo | Cams | Why there are no alerts |
+| --- | --- | --- |
+| Monterey Bay Aquarium | sea otters, African penguins, jellies, moon jellies, kelp forest, coral reef, sharks, open sea, aviary, spider crabs | YouTube (its page refuses automated requests, so the player wasn't confirmed; the earlier survey found YouTube). The Monterey Bay scenery cam was left out. |
+| Aquarium of the Pacific | Magellanic penguins (above and underwater), Shark Lagoon, Tropical Reef, Blue Cavern, Coral Predators | YouTube (explore.org) |
+| Seattle Aquarium | sea otters | YouTube |
+| Saint Louis Zoo | Penguin & Puffin Coast; a cam that switches daily between polar bears, grizzlies and sea lions | YouTube |
+| Zoo Miami | MeerKam, Flamingo Cam | EarthCam |
+| Great Plains Zoo | black bears, coastal brown bears | Zoolife |
+| Lincoln Park Zoo | Japanese macaques, Jamaican iguanas, Free Flight (bird house) | Zoolife. Its lions are watched through Twitch. |
+| Buttonwood Park Zoo | red pandas | IPCamLive locked to the zoo's site. The cam page didn't load when checked. |
+| Georgia Aquarium, Tennessee Aquarium | Ocean Voyager; Secret Reef, Lake Sturgeon | Fish tanks: always moving |
+
+Not listed: Oregon Zoo (no live cams now, only YouTube playlists) and Toronto Zoo (its site was down when
+checked; its cams are on Zoolife). Toledo, New England Aquarium and New York Aquarium fish tanks could be
+added once their Ozolio IDs are looked up.
+
 ## Left out
 
 | Zoo or cam | Why |

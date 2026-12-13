@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.11';
+const SPOTTED_VERSION = '1.12';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -62,6 +62,28 @@ function preview_mode(): bool {
 /** Cams shown on the site: all but trial cams (watched without alerts while being tuned), unless previewing. */
 function listed_cams(): array {
     return preview_mode() ? cams() : array_filter(cams(), fn($c) => empty($c['trial']));
+}
+
+/**
+ * Feeds Spotted can't watch, by their "via" in cams.json: who plays them (shown as "Plays on …"),
+ * the link's words, and a short reason. Keep the keys in step with VIA in scripts/check-cams.py.
+ */
+const FEED_VIA = [
+    'youtube' => ['host' => 'YouTube', 'action' => 'Watch on YouTube', 'why' => 'On YouTube'],
+    'zoolife' => ['host' => 'Zoolife', 'action' => 'Watch on Zoolife', 'why' => 'Zoolife sign-in needed'],
+    'earthcam' => ['host' => 'EarthCam', 'action' => 'Watch on EarthCam', 'why' => 'On EarthCam'],
+    'zoo-site' => ['host' => 'the zoo’s site', 'action' => 'Watch on the zoo’s site', 'why' => 'Plays only on the zoo’s site'],
+    'busy' => ['host' => 'the zoo’s site', 'action' => 'Watch live', 'why' => 'Always moving, so no alerts'],
+];
+
+/** Whether Spotted watches a cam and can alert about it. False for links to feeds it can't watch. */
+function cam_has_alerts(array $cam): bool {
+    return ($cam['alerts'] ?? true) !== false;
+}
+
+/** The cams that can send alerts, keeping keys. */
+function alert_cams(array $cams): array {
+    return array_filter($cams, 'cam_has_alerts');
 }
 
 /** Zoos with at least one listed cam, keyed by slug, in cams.json order. */
@@ -387,7 +409,7 @@ function confirmed_subscribers(): array {
 /** Confirmed subscribers whose rules cover a cam (direct cam rules or a zoo/animal filter), each with 'rules'. */
 function subscribers_for_cam(string $slug): array {
     $cam = cams()[$slug] ?? null;
-    if ($cam === null) {
+    if ($cam === null || !cam_has_alerts($cam)) {
         return [];
     }
     return array_values(array_filter(confirmed_subscribers(), fn($s) => rules_match_cam($s['rules'], $cam)));
@@ -401,7 +423,7 @@ function follower_counts(array $cams): array {
     $subs = confirmed_subscribers();
     $out = [];
     foreach ($cams as $slug => $cam) {
-        $out[$slug] = count(array_filter($subs, fn($s) => rules_match_cam($s['rules'], $cam)));
+        $out[$slug] = cam_has_alerts($cam) ? count(array_filter($subs, fn($s) => rules_match_cam($s['rules'], $cam))) : 0;
     }
     return $out;
 }
@@ -554,8 +576,9 @@ function page_footer(): void {
 <footer>
 <?php $zs = site_zoos() ?: zoos(); ?>
 <p>Spotted is an unofficial fan project and is not affiliated with <?= h(list_words(array_column($zs, 'name'))) ?>.
-Camera images come from <?= count($zs) === 1 ? 'the zoo\'s' : 'the zoos\'' ?> public cams:
-<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.
+<?php $watched = array_column(alert_cams(listed_cams()), 'zoo'); $iz = array_filter($zs, fn($z) => in_array($z['slug'], $watched, true)) ?: $zs; ?>
+Camera images come from <?= count($iz) === 1 ? 'the zoo\'s' : 'the zoos\'' ?> public cams:
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $iz)) ?>.
 Love the animals? Visit or support <?= count($zs) === 1 ? 'the zoo' : 'the zoos' ?>:
 <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
 <p>&copy; 2026 <a href="https://lentil.red/" target="_blank" rel="noopener">Red Lentil Productions</a> · <a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> ·

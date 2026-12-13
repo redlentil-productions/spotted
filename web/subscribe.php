@@ -32,6 +32,10 @@ $email = strtolower(trim((string)($_POST['email'] ?? '')));
 if (!$rules) {
     $back('nofilter');
 }
+// Nothing to alert about when every cam that matches is one Spotted can't watch.
+if (!cams_matching($rules, alert_cams(listed_cams()))) {
+    $back('noalerts');
+}
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
     $back('bad');
 }
