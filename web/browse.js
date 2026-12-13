@@ -26,18 +26,18 @@
     return all('input[name="' + kind + '[]"]:checked').map(function (i) { return i.value; });
   }
   function state() {
-    return { zoo: picks('zoo'), animal: picks('animal'), q: normalize(searchBox ? searchBox.value : ''), hide: !!(hideBox && hideBox.checked) };
+    return { site: picks('site'), animal: picks('animal'), q: normalize(searchBox ? searchBox.value : ''), hide: !!(hideBox && hideBox.checked) };
   }
-  // A cam matches when it fits every kind of pick (any one zoo, any one animal) and the search.
+  // A cam matches when it fits every kind of pick (any one site, any one animal) and the search.
   function matches(cam, s, skip) {
-    if (skip !== 'zoo' && s.zoo.length && s.zoo.indexOf(cam.zoo) < 0) return false;
+    if (skip !== 'site' && s.site.length && s.site.indexOf(cam.site) < 0) return false;
     if (skip !== 'animal' && s.animal.length && !cam.animals.some(function (a) { return s.animal.indexOf(a) >= 0; })) return false;
     if (s.q && cam.text.indexOf(s.q) < 0) return false;
     return true;
   }
   function query(s, withTab) {
     var q = [];
-    if (s.zoo.length) q.push('zoo=' + s.zoo.map(encodeURIComponent).join(','));
+    if (s.site.length) q.push('site=' + s.site.map(encodeURIComponent).join(','));
     if (s.animal.length) q.push('animal=' + s.animal.map(encodeURIComponent).join(','));
     if (s.q) q.push('q=' + encodeURIComponent(s.q));
     if (s.hide) q.push('hide=1');
@@ -47,7 +47,7 @@
 
   function pill(kind, value, s) {
     var a = document.createElement('a');
-    var rest = { zoo: s.zoo.slice(), animal: s.animal.slice(), q: s.q, hide: s.hide };
+    var rest = { site: s.site.slice(), animal: s.animal.slice(), q: s.q, hide: s.hide };
     if (kind === 'search') {
       rest.q = '';
       a.className = 'pill search';
@@ -73,7 +73,7 @@
   function apply() {
     var s = state();
     var total = 0, feeds = 0, alerts = 0;
-    var zooCounts = {}, animalCounts = {};
+    var siteCounts = {}, animalCounts = {};
     Object.keys(data.cams).forEach(function (slug) {
       var cam = data.cams[slug];
       var match = matches(cam, s);
@@ -85,7 +85,7 @@
       var card = root.querySelector('[data-cam="' + slug + '"]');
       if (card) card.hidden = !on;
       if (!shown) return;
-      if (matches(cam, s, 'zoo')) zooCounts[cam.zoo] = (zooCounts[cam.zoo] || 0) + 1;
+      if (matches(cam, s, 'site')) siteCounts[cam.site] = (siteCounts[cam.site] || 0) + 1;
       if (matches(cam, s, 'animal')) cam.animals.forEach(function (a) { animalCounts[a] = (animalCounts[a] || 0) + 1; });
     });
     all('[data-total]').forEach(function (el) { el.textContent = total; });
@@ -98,11 +98,11 @@
         ? (feeds === 1 ? '1 more cam matches but can’t send alerts.' : feeds + ' more cams match but can’t send alerts.') +
           ' Untick “Hide cams without alerts” to see ' + (feeds === 1 ? 'it' : 'them') + '.'
         : !s.hide && feeds
-          ? 'Searches cam, zoo and animal names. Cams marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.'
-          : 'Searches cam, zoo and animal names. A search is kept with your picks, so your alerts can follow it too.';
+          ? 'Searches cam, site and animal names. Cams marked “No alerts” can be watched, but Spotted can’t check them, so they’re left out of alerts.'
+          : 'Searches cam, site and animal names. A search is kept with your picks, so your alerts can follow it too.';
     }
 
-    [['zoo', zooCounts], ['animal', animalCounts]].forEach(function (k) {
+    [['site', siteCounts], ['animal', animalCounts]].forEach(function (k) {
       all('input[name="' + k[0] + '[]"]').forEach(function (input) {
         var n = k[1][input.value] || 0;
         var label = input.closest('label');
@@ -114,8 +114,8 @@
       if (tabCount) tabCount.textContent = all('input[name="' + k[0] + '[]"]').filter(function (i) { return !i.closest('label').classList.contains('gone'); }).length;
       var hint = root.querySelector('[data-hint="' + k[0] + '"]');
       if (hint) {
-        var others = (k[0] === 'zoo' ? s.animal.length : s.zoo.length) || s.q;
-        var noun = k[0] === 'zoo' ? 'Zoos' : 'Animals';
+        var others = (k[0] === 'site' ? s.animal.length : s.site.length) || s.q;
+        var noun = k[0] === 'site' ? 'Sites' : 'Animals';
         hint.textContent = (others
           ? 'Numbers count cams that match your other picks. ' + noun + ' without any are faded at the end.'
           : 'Numbers count each ' + k[0] + '’s cams.') +
@@ -126,9 +126,9 @@
     var pills = root.querySelector('[data-pills]');
     pills.textContent = '';
     if (s.q) pills.appendChild(pill('search', s.q, s));
-    s.zoo.forEach(function (v) { pills.appendChild(pill('zoo', v, s)); });
+    s.site.forEach(function (v) { pills.appendChild(pill('site', v, s)); });
     s.animal.forEach(function (v) { pills.appendChild(pill('animal', v, s)); });
-    var any = s.zoo.length || s.animal.length || s.q;
+    var any = s.site.length || s.animal.length || s.q;
     root.querySelector('[data-none]').hidden = !!any;
     root.querySelector('[data-actions]').hidden = !any;
     var sub = root.querySelector('[data-subscribe]');
@@ -214,7 +214,7 @@
     });
   }
 
-  // "Find a zoo" and "Find an animal" only narrow their own list; they aren't picks.
+  // "Find a site" and "Find an animal" only narrow their own list; they aren't picks.
   all('[data-find]').forEach(function (box) {
     var panel = box.closest('[data-panel]');
     box.addEventListener('input', function () {
@@ -236,7 +236,7 @@
     if (a.hasAttribute('data-clear') || kind === 'search') {
       if (searchBox) searchBox.value = '';
     }
-    all('input[name="zoo[]"], input[name="animal[]"]').forEach(function (i) {
+    all('input[name="site[]"], input[name="animal[]"]').forEach(function (i) {
       if (a.hasAttribute('data-clear') || (i.name === kind + '[]' && i.value === a.getAttribute('data-value'))) i.checked = false;
     });
     apply();

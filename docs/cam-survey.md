@@ -114,9 +114,8 @@ trial. The brown bears were already watched as `CID_PUPL0000198E`.
 
 ## For later: state wildlife agency cams
 
-Not added. They aren't zoos, and the site only knows about zoos. If `zoos` is renamed to something broader
-(such as "sites"), agencies and other non-zoo cams could be listed too. Whether they would need detection
-settings or `ignore` areas at all is undecided.
+Not added yet. `cams.json` now calls zoos "sites", so an agency can be listed as a site like any zoo.
+Whether these cams would need detection settings or `ignore` areas at all is undecided.
 
 **Pennsylvania Game Commission** ([wildlife cams page](https://www.pa.gov/agencies/pgc/wildlife/wildlife-viewing/wildlife-cams.html)),
 streamed by HDOnTap. Checked Dec 12, 2026, at night:

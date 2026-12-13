@@ -5,7 +5,7 @@ Alerts when the animals on [Connecticut's Beardsley Zoo cams](https://beardsleyz
 ## How it works
 
 ```
-GitHub Actions, started every 5 min by a Hostinger cron job (while any zoo is within its camera hours)
+GitHub Actions, started every 5 min by a Hostinger cron job (while any site is within its camera hours)
   watcher/watch.py
     fetch 3 snapshots per cam, ~1 min apart (watcher/sources.py: one adapter per camera provider)
     look for movement between them (masked, brightness-compensated frame diff)
@@ -18,13 +18,13 @@ spotted.lentil.red (Hostinger, PHP + MySQL)
   index.php         cams, latest sightings, email signup (double opt-in)
 ```
 
-- `cams.json` lists the zoos (with each zoo's time zone and camera hours), the animals, and the cams, plus detection settings. Each cam names its `zoo`, the `animals` it shows, and its `source`: the camera provider and its ID for the cam, such as `{ "type": "ozolio", "id": "EMB_..." }`. It's shared by the watcher and the website. `scripts/check-cams.py` checks it for mistakes; `build-web.sh` runs it.
+- `cams.json` lists the sites (zoos, aquariums and so on, each with its `website`, time zone and camera hours), the animals, and the cams, plus detection settings. Each cam names its `site`, the `animals` it shows, and its `source`: the camera provider and its ID for the cam, such as `{ "type": "ozolio", "id": "EMB_..." }`. It's shared by the watcher and the website. `scripts/check-cams.py` checks it for mistakes; `build-web.sh` runs it.
 - Each cam can have its own `"detection"` overrides and `"ignore"` polygons (0-1 coordinates) for areas to skip, such as trees, water or a timestamp.
 - The watcher's state (streaks, cooldowns, the last image from slow sources) is kept between runs in the Actions cache.
 - Source types so far: `ozolio` (`id`), `hls` (`url` of a public `.m3u8` stream: one segment is downloaded per frame), `twitch` (`channel`: the public preview image, which changes about every 5 minutes, so each run also compares against the previous run's image), `ipcamlive` (`alias`: the player's snapshot; a cam whose owner turns on IPCamLive's domain lock is skipped) and `camzone` (`channel`: the player's preview image, used by San Diego Zoo Wildlife Alliance and SeaWorld).
 - [docs/cam-survey.md](docs/cam-survey.md) lists the North American zoo cams that were found, which ones were added and why the rest were left out.
 - A cam with `"trial": true` is watched and its detections are sent to the site, but nobody is emailed or pushed about them, and regular visitors don't see the cam. Use it while tuning a new cam's `ignore` areas.
-- A cam with `"alerts": false` is a link to a feed Spotted can't watch: YouTube, Zoolife (sign-in), EarthCam, a player locked to the zoo's site, or a fish tank that never stops moving. It has a `page` and a `via` (`youtube`, `zoolife`, `earthcam`, `zoo-site` or `busy`) instead of a `source`, and `"enabled": false`, so the watcher and the cron trigger skip it. The home page shows it with a "No alerts" tag; visitors can tick "Hide cams without alerts" (`?hide=1`), and alerts never include it. A zoo with only these needs no time zone or hours. A YouTube one can also have `"youtube"` (a video id) or `"youtube_channel"` (a channel id, for a channel with one live stream): its card then has a "Play here" button that swaps in YouTube's player from youtube-nocookie.com. Nothing loads from YouTube until it's pressed, which is what the About page's privacy note promises. Live stream ids change when a zoo restarts a stream; `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<id>` shows whether one still exists and allows embedding. They start with `"trial": true` like any new cam, so only preview mode shows them until that's removed.
+- A cam with `"alerts": false` is a link to a feed Spotted can't watch: YouTube, Zoolife (sign-in), EarthCam, a player locked to the zoo's site, or a fish tank that never stops moving. It has a `page` and a `via` (`youtube`, `zoolife`, `earthcam`, `zoo-site` or `busy`) instead of a `source`, and `"enabled": false`, so the watcher and the cron trigger skip it. The home page shows it with a "No alerts" tag; visitors can tick "Hide cams without alerts" (`?hide=1`), and alerts never include it. A site with only these needs no time zone or hours. A YouTube one can also have `"youtube"` (a video id) or `"youtube_channel"` (a channel id, for a channel with one live stream): its card then has a "Play here" button that swaps in YouTube's player from youtube-nocookie.com. Nothing loads from YouTube until it's pressed, which is what the About page's privacy note promises. Live stream ids change when a zoo restarts a stream; `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<id>` shows whether one still exists and allows embedding. They start with `"trial": true` like any new cam, so only preview mode shows them until that's removed.
 - **Preview mode** shows trial cams and their detections: visit `/?preview=1` (a cookie keeps it on in that browser for 30 days) and `/?preview=0` to leave. It isn't a login, just a way to keep unfinished cams out of sight.
 - To support another camera provider, add a `Source` subclass to `watcher/sources.py`. Only use public, unrestricted still images: leave out cams whose owner has limited where they can be shown, such as with a domain lock.
 
@@ -62,12 +62,12 @@ Upload the contents of `dist/spotted/` to the subdomain's folder only (`public_h
 
 `private/` is blocked from the web by `.htaccess`, and `uploads/` can't run scripts.
 
-Visitors filter the cams by zoo and animal and can search them by name (`?zoo=beardsley&animal=red-panda&q=otter`, so a filtered view can be shared), and signing up subscribes them to that filter. It includes new cams that match it as they're added. The home page puts the cams, zoos and animals in tabs, with the picks shown as pills above them. `browse.js` filters the cams in the browser and refreshes the signup form and recent sightings from the server; without JavaScript the tabs and pills are plain links and the forms reload the page.
+Visitors filter the cams by site and animal and can search them by name (`?site=beardsley&animal=red-panda&q=otter`, so a filtered view can be shared; older `?zoo=` links still work), and signing up subscribes them to that filter. It includes new cams that match it as they're added. The home page puts the cams, sites and animals in tabs, with the picks shown as pills above them. `browse.js` filters the cams in the browser and refreshes the signup form and recent sightings from the server; without JavaScript the tabs and pills are plain links and the forms reload the page.
 
-Alert subscriptions are stored as rules in `subscription_rules`: each row is a zoo, an animal, a search (text matched against the cam's, zoo's and animals' names) or a single cam.
+Alert subscriptions are stored as rules in `subscription_rules`: each row is a site, an animal, a search (text matched against the cam's, site's and animals' names) or a single cam.
 Rules of the same kind are alternatives, and different kinds must all match: `animal: red-panda` means every
-red panda cam at any zoo, and adding `zoo: beardsley` limits that to Beardsley. Databases from before this change
-are upgraded automatically on the first request. The old `subscriptions` table is kept as `subscriptions_v1`
+red panda cam at any site, and adding `site: beardsley` limits that to Beardsley. Databases from before this change
+(or from before `zoo` rules were renamed `site`) are upgraded automatically on the first request. The old `subscriptions` table is kept as `subscriptions_v1`
 and can be dropped once you're happy with the upgrade.
 
 ### Hostinger cron trigger

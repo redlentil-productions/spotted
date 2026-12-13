@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.14';
+const SPOTTED_VERSION = '1.15';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -23,10 +23,14 @@ function config(): array {
 function cams_config(): array {
     static $data = null;
     if ($data === null) {
-        $data = ['zoos' => [], 'animals' => [], 'cams' => []];
+        $data = ['sites' => [], 'animals' => [], 'cams' => []];
         foreach ([__DIR__ . '/cams.json', __DIR__ . '/../../cams.json'] as $p) {
             if (is_file($p)) {
                 $data = array_merge($data, json_decode((string)file_get_contents($p), true));
+                // Before sites were renamed, cams.json called them 'zoos' and each cam's 'zoo'.
+                if (!$data['sites'] && !empty($data['zoos'])) {
+                    $data['sites'] = $data['zoos'];
+                }
                 break;
             }
         }
@@ -102,22 +106,23 @@ function alert_cams(array $cams): array {
     return array_filter($cams, 'cam_has_alerts');
 }
 
-/** Zoos with at least one listed cam, keyed by slug, in cams.json order. */
-function site_zoos(): array {
-    $used = array_column(listed_cams(), 'zoo');
-    return array_filter(zoos(), fn($z) => in_array($z['slug'], $used, true));
+/** Sites (zoos, aquariums and so on) with at least one listed cam, keyed by slug, in cams.json order. */
+function listed_sites(): array {
+    $used = array_column(listed_cams(), 'site');
+    return array_filter(sites(), fn($z) => in_array($z['slug'], $used, true));
 }
 
 /** Animals on at least one listed cam, keyed by slug, in cams.json order. */
-function site_animals(): array {
+function listed_animals(): array {
     $used = array_merge([], ...array_column(listed_cams(), 'animals'));
     return array_filter(animals(), fn($a) => in_array($a['slug'], $used, true));
 }
 
 /**
- * The visitor's filter from the query string, as rules: ?zoo=a,b&animal=c&q=text.
- * Also accepts zoo[]=a&zoo[]=b, which is what the filter form sends without JavaScript.
- * Only zoos and animals shown on the site are kept; q becomes a 'search' rule.
+ * The visitor's filter from the query string, as rules: ?site=a,b&animal=c&q=text.
+ * Also accepts site[]=a&site[]=b, which is what the filter form sends without JavaScript,
+ * and ?zoo=, which links used before sites were renamed.
+ * Only sites and animals shown on Spotted are kept; q becomes a 'search' rule.
  */
 function filter_from_query(array $q): array {
     $rules = [];
@@ -125,8 +130,8 @@ function filter_from_query(array $q): array {
     if ($search !== '') {
         $rules[] = ['search', $search];
     }
-    foreach (['zoo' => site_zoos(), 'animal' => site_animals()] as $kind => $known) {
-        $raw = $q[$kind] ?? [];
+    foreach (['site' => listed_sites(), 'animal' => listed_animals()] as $kind => $known) {
+        $raw = $q[$kind] ?? ($kind === 'site' ? $q['zoo'] ?? [] : []);
         $values = is_array($raw) ? $raw : explode(',', (string)$raw);
         foreach ($values as $v) {
             if (is_string($v) && isset($known[trim($v)])) {
@@ -137,10 +142,10 @@ function filter_from_query(array $q): array {
     return array_values(array_unique($rules, SORT_REGULAR));
 }
 
-/** The query string for a filter, e.g. "zoo=beardsley&animal=red-panda,river-otter". */
+/** The query string for a filter, e.g. "site=beardsley&animal=red-panda,river-otter". */
 function filter_query(array $rules): string {
     $parts = [];
-    foreach (['zoo' => 'zoo', 'animal' => 'animal', 'cam' => 'cam', 'search' => 'q'] as $kind => $param) {
+    foreach (['site' => 'site', 'animal' => 'animal', 'cam' => 'cam', 'search' => 'q'] as $kind => $param) {
         $values = array_column(array_filter($rules, fn($r) => $r[0] === $kind), 1);
         if ($values) {
             $parts[] = $param . '=' . implode(',', array_map('rawurlencode', $values));
@@ -160,10 +165,10 @@ function normalize_search(string $s): string {
     return preg_match('/^.{0,40}/u', $s, $m) ? rtrim($m[0]) : '';
 }
 
-/** The text a search is matched against: the cam's name, its zoo's names and its animals' names. */
+/** The text a search is matched against: the cam's name, its site's names and its animals' names. */
 function cam_search_text(array $cam): string {
-    $zoo = zoos()[$cam['zoo']] ?? [];
-    $parts = [$cam['name'], $zoo['name'] ?? '', $zoo['short_name'] ?? ''];
+    $site = sites()[$cam['site']] ?? [];
+    $parts = [$cam['name'], $site['name'] ?? '', $site['short_name'] ?? ''];
     foreach ($cam['animals'] as $a) {
         $parts[] = animals()[$a]['name'] ?? $a;
     }
@@ -181,13 +186,13 @@ function rules_are_cams_only(array $rules): bool {
     return $rules && !array_filter($rules, fn($r) => $r[0] !== 'cam');
 }
 
-/** Zoos keyed by slug. */
-function zoos(): array {
-    static $zoos = null;
-    if ($zoos === null) {
-        $zoos = array_column(cams_config()['zoos'], null, 'slug');
+/** Sites (zoos, aquariums and so on) keyed by slug. */
+function sites(): array {
+    static $sites = null;
+    if ($sites === null) {
+        $sites = array_column(cams_config()['sites'], null, 'slug');
     }
-    return $zoos;
+    return $sites;
 }
 
 /** Animals (species) keyed by slug. */
@@ -199,13 +204,13 @@ function animals(): array {
     return $animals;
 }
 
-/** Cams keyed by slug, each with a 'zoo' slug and an 'animals' list. */
+/** Cams keyed by slug, each with a 'site' slug and an 'animals' list. */
 function cams(): array {
     static $cams = null;
     if ($cams === null) {
         $cams = [];
         foreach (cams_config()['cams'] as $c) {
-            $c['zoo'] = (string)($c['zoo'] ?? '');
+            $c['site'] = (string)($c['site'] ?? $c['zoo'] ?? '');
             $c['animals'] = array_values((array)($c['animals'] ?? []));
             $cams[$c['slug']] = $c;
         }
@@ -240,7 +245,7 @@ function ensure_schema(PDO $pdo): void {
         created_at INT NOT NULL
     )$tail");
     // What each subscriber wants alerts for: rows of (kind, value), where kind is
-    // 'zoo', 'animal' or 'cam'. See rules_match_cam() for how they combine.
+    // 'site', 'animal', 'cam' or 'search'. See rules_match_cam() for how they combine.
     $pdo->exec("CREATE TABLE IF NOT EXISTS subscription_rules (
         subscriber_id INT NOT NULL,
         kind VARCHAR(16) NOT NULL,
@@ -263,7 +268,7 @@ function ensure_schema(PDO $pdo): void {
     migrate($pdo);
 }
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /** One-time upgrades of an existing database, tracked in meta.schema_version. */
 function migrate(PDO $pdo): void {
@@ -286,6 +291,11 @@ function migrate(PDO $pdo): void {
                 // Another request renamed it first.
             }
         }
+    }
+    if ($version < 3) {
+        // 'zoo' rules became 'site' rules when zoos were renamed to sites. Pending signups
+        // (subscribers.pending_cams) are left as they are: parse_rules() reads 'zoo:' as 'site:'.
+        $pdo->exec("UPDATE subscription_rules SET kind = 'site' WHERE kind = 'zoo'");
     }
     $pdo->prepare('DELETE FROM meta WHERE name = ?')->execute(['schema_version']);
     $pdo->prepare('INSERT INTO meta (name, value) VALUES (?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
@@ -323,8 +333,8 @@ function find_subscriber_by_token(string $token): ?array {
 
 /**
  * Parses "kind:value,kind:value" (as stored in subscribers.pending_cams) into rules.
- * A bare value is a cam slug, which is how v1 stored pending signups.
- * Unknown kinds and values are dropped.
+ * A bare value is a cam slug, which is how v1 stored pending signups, and 'zoo' is the old
+ * name for 'site'. Unknown kinds and values are dropped.
  */
 function parse_rules(string $s): array {
     $rules = [];
@@ -334,6 +344,7 @@ function parse_rules(string $s): array {
             continue;
         }
         [$kind, $value] = strpos($item, ':') !== false ? explode(':', $item, 2) : ['cam', $item];
+        $kind = $kind === 'zoo' ? 'site' : $kind;
         if (rule_is_valid($kind, $value)) {
             $rules[] = [$kind, $value];
         }
@@ -349,7 +360,7 @@ function rule_is_valid(string $kind, string $value): bool {
     if ($kind === 'search') {
         return $value !== '' && normalize_search($value) === $value;
     }
-    $known = ['zoo' => zoos(), 'animal' => animals(), 'cam' => cams()];
+    $known = ['site' => sites(), 'animal' => animals(), 'cam' => cams()];
     return isset($known[$kind][$value]);
 }
 
@@ -381,9 +392,9 @@ function delete_subscriber_rule(int $id, string $kind, string $value): void {
 /**
  * Whether a subscriber's rules cover a cam. Rules of the same kind are alternatives
  * (any one may match); different kinds must all match; a kind with no rules matches
- * anything. So {animal: red-panda} is every red panda cam at any zoo, and
- * {zoo: beardsley, animal: river-otter} is otter cams at Beardsley only. A 'search' rule matches
- * cams whose name, zoo or animals contain its text.
+ * anything. So {animal: red-panda} is every red panda cam at any site, and
+ * {site: beardsley, animal: river-otter} is otter cams at Beardsley only. A 'search' rule matches
+ * cams whose name, site or animals contain its text.
  * No rules at all matches nothing.
  */
 function rules_match_cam(array $rules, array $cam): bool {
@@ -394,7 +405,7 @@ function rules_match_cam(array $rules, array $cam): bool {
     foreach ($rules as [$kind, $value]) {
         $byKind[$kind][] = $value;
     }
-    $camValues = ['zoo' => [$cam['zoo']], 'animal' => $cam['animals'], 'cam' => [$cam['slug']]];
+    $camValues = ['site' => [$cam['site']], 'animal' => $cam['animals'], 'cam' => [$cam['slug']]];
     foreach ($byKind as $kind => $wanted) {
         if ($kind === 'search') {
             $text = cam_search_text($cam);
@@ -422,7 +433,7 @@ function confirmed_subscribers(): array {
     return $subs;
 }
 
-/** Confirmed subscribers whose rules cover a cam (direct cam rules or a zoo/animal filter), each with 'rules'. */
+/** Confirmed subscribers whose rules cover a cam (direct cam rules or a site/animal filter), each with 'rules'. */
 function subscribers_for_cam(string $slug): array {
     $cam = cams()[$slug] ?? null;
     if ($cam === null || !cam_has_alerts($cam)) {
@@ -433,7 +444,7 @@ function subscribers_for_cam(string $slug): array {
 
 /**
  * How many confirmed subscribers each of these cams would alert, keyed by cam slug: people subscribed
- * to the cam itself plus those whose zoo or animal filter includes it, each counted once.
+ * to the cam itself plus those whose site or animal filter includes it, each counted once.
  */
 function follower_counts(array $cams): array {
     $subs = confirmed_subscribers();
@@ -446,26 +457,26 @@ function follower_counts(array $cams): array {
 
 /** Human-readable lines for a subscriber's rules, e.g. "Red Pandas at Beardsley Zoo". */
 function describe_rules(array $rules): array {
-    $names = ['zoo' => [], 'animal' => [], 'cam' => [], 'search' => []];
+    $names = ['site' => [], 'animal' => [], 'cam' => [], 'search' => []];
     foreach ($rules as [$kind, $value]) {
         if ($kind === 'search') {
             $names[$kind][] = '“' . $value . '”';
-        } elseif ($kind === 'zoo') {
-            $names[$kind][] = zoos()[$value]['short_name'] ?? zoos()[$value]['name'] ?? $value;
+        } elseif ($kind === 'site') {
+            $names[$kind][] = sites()[$value]['short_name'] ?? sites()[$value]['name'] ?? $value;
         } elseif ($kind === 'animal' || $kind === 'cam') {
             $names[$kind][] = ($kind === 'animal' ? animals() : cams())[$value]['name'] ?? $value;
         }
     }
     // v1-style subscriptions are cam rules only: list each cam.
-    if ($names['cam'] && !$names['zoo'] && !$names['animal'] && !$names['search']) {
+    if ($names['cam'] && !$names['site'] && !$names['animal'] && !$names['search']) {
         return $names['cam'];
     }
     $matching = $names['search'] ? 'matching ' . implode(' or ', $names['search']) : '';
-    if ($matching !== '' && !$names['zoo'] && !$names['animal']) {
+    if ($matching !== '' && !$names['site'] && !$names['animal']) {
         $line = 'Cams ' . $matching;
     } else {
         $what = $names['animal'] ? implode(', ', $names['animal']) : 'All animals';
-        $where = $names['zoo'] ? ' at ' . implode(', ', $names['zoo']) : ' at any zoo';
+        $where = $names['site'] ? ' at ' . implode(', ', $names['site']) : ' anywhere';
         $line = $what . $where . ($matching !== '' ? ', ' . $matching : '');
     }
     if ($names['cam']) {
@@ -564,7 +575,7 @@ function list_words(array $items): string {
 }
 
 function site_tagline(): string {
-    $zs = site_zoos();
+    $zs = listed_sites();
     return count($zs) === 1
         ? 'Alerts when the animals on the ' . reset($zs)['short_name'] . ' cams are up and about.'
         : 'Alerts when the animals on zoo cams are up and about.';
@@ -590,13 +601,13 @@ function page_header(string $title): void {
 function page_footer(): void {
     ?></main>
 <footer>
-<?php $zs = site_zoos() ?: zoos(); ?>
+<?php $zs = listed_sites() ?: sites(); ?>
 <p>Spotted is an unofficial fan project and is not affiliated with <?= h(list_words(array_column($zs, 'name'))) ?>.
-<?php $watched = array_column(alert_cams(listed_cams()), 'zoo'); $iz = array_filter($zs, fn($z) => in_array($z['slug'], $watched, true)) ?: $zs; ?>
-Camera images come from <?= count($iz) === 1 ? 'the zoo\'s' : 'the zoos\'' ?> public cams:
-<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $iz)) ?>.
-Love the animals? Visit or support <?= count($zs) === 1 ? 'the zoo' : 'the zoos' ?>:
-<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
+<?php $watched = array_column(alert_cams(listed_cams()), 'site'); $iz = array_filter($zs, fn($z) => in_array($z['slug'], $watched, true)) ?: $zs; ?>
+Camera images come from public cams at
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['website'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $iz)) ?>.
+Love the animals? Visit or support the places that care for them:
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['website'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
 <p>&copy; 2026 <a href="https://lentil.red/" target="_blank" rel="noopener">Red Lentil Productions</a> · <a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> ·
 Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>:
 <a href="<?= h(SPOTTED_SOURCE_URL) ?>" target="_blank" rel="noopener">source code</a></p>

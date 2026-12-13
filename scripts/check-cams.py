@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Checks cams.json for mistakes: unknown zoos or animals, duplicate slugs, bad hours.
+"""Checks cams.json for mistakes: unknown sites or animals, duplicate slugs, bad hours.
 
 Cams with "alerts": false are links to feeds Spotted can't watch (YouTube, sign-ins, locked players,
-fish tanks): never enabled, with a "via" saying why. A zoo with only those needs no hours.
+fish tanks): never enabled, with a "via" saying why. A site with only those needs no hours.
 
 Run before deploying (build-web.sh runs it). Exits 1 and lists the problems if any.
 """
@@ -39,33 +39,33 @@ def check(cfg: dict) -> list[str]:
                 errors.append(f"{what} {s!r}: missing name")
         return seen
 
-    zoos = slugs(cfg.get("zoos", []), "zoo")
+    sites = slugs(cfg.get("sites", []), "site")
     animals = slugs(cfg.get("animals", []), "animal")
     slugs(cfg.get("cams", []), "cam")
-    if not zoos:
-        errors.append("no zoos listed")
+    if not sites:
+        errors.append("no sites listed")
 
-    watched_zoos = {c.get("zoo") for c in cfg.get("cams", []) if c.get("enabled")}
-    for z in cfg.get("zoos", []):
-        if z.get("slug") not in watched_zoos and "hours" not in z and "timezone" not in z:
+    watched_sites = {c.get("site") for c in cfg.get("cams", []) if c.get("enabled")}
+    for z in cfg.get("sites", []):
+        if z.get("slug") not in watched_sites and "hours" not in z and "timezone" not in z:
             continue
         try:
             ZoneInfo(z.get("timezone", ""))
         except Exception:
-            errors.append(f"zoo {z.get('slug')!r}: unknown timezone {z.get('timezone')!r}")
+            errors.append(f"site {z.get('slug')!r}: unknown timezone {z.get('timezone')!r}")
         try:
             start = dt.time.fromisoformat(z["hours"]["start"])
             end = dt.time.fromisoformat(z["hours"]["end"])
             if start >= end:
-                errors.append(f"zoo {z['slug']!r}: hours start after they end")
+                errors.append(f"site {z['slug']!r}: hours start after they end")
         except (KeyError, TypeError, ValueError):
-            errors.append(f"zoo {z.get('slug')!r}: hours need start and end as HH:MM")
+            errors.append(f"site {z.get('slug')!r}: hours need start and end as HH:MM")
 
     used_animals: set[str] = set()
     for c in cfg.get("cams", []):
         s = c.get("slug")
-        if c.get("zoo") not in zoos:
-            errors.append(f"cam {s!r}: zoo {c.get('zoo')!r} is not in zoos")
+        if c.get("site") not in sites:
+            errors.append(f"cam {s!r}: site {c.get('site')!r} is not in sites")
         cam_animals = c.get("animals") or []
         if not cam_animals:
             errors.append(f"cam {s!r}: list at least one animal")

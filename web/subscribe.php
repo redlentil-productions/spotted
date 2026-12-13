@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// The filter from the home page (zoo[] and animal[]). cams[] is still accepted
+// The filter from the home page (site[] and animal[]). cams[] is still accepted
 // from the old cam checklist, in case someone has that page open.
 $rules = filter_from_query($_POST);
 foreach ((array)($_POST['cams'] ?? []) as $s) {

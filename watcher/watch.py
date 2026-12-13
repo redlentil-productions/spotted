@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spotted watcher: checks the zoo cams in cams.json for animal activity.
+"""Spotted watcher: checks the cams in cams.json for animal activity.
 
 Each run takes a short burst of snapshots from every enabled cam (see
 sources.py for how each kind of cam is fetched), looks for movement between them, and
@@ -38,11 +38,11 @@ def load_config(path: Path) -> dict:
     return json.loads(path.read_text())
 
 
-def within_hours(zoo: dict, now: dt.datetime) -> bool:
-    """Whether it's camera hours at a zoo, in the zoo's own time zone."""
-    local = now.astimezone(ZoneInfo(zoo["timezone"])).time()
-    start = dt.time.fromisoformat(zoo["hours"]["start"])
-    end = dt.time.fromisoformat(zoo["hours"]["end"])
+def within_hours(site: dict, now: dt.datetime) -> bool:
+    """Whether it's camera hours at a site, in the site's own time zone."""
+    local = now.astimezone(ZoneInfo(site["timezone"])).time()
+    start = dt.time.fromisoformat(site["hours"]["start"])
+    end = dt.time.fromisoformat(site["hours"]["end"])
     return start <= local <= end
 
 
@@ -204,7 +204,7 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_config(Path(args.config))
-    zoos = {z["slug"]: z for z in cfg["zoos"]}
+    sites = {s["slug"]: s for s in cfg["sites"]}
     now = dt.datetime.now(dt.timezone.utc)
 
     endpoint = os.environ.get("SPOTTED_ENDPOINT", "").strip()
@@ -223,12 +223,12 @@ def main() -> int:
     if args.cam:
         cams = [c for c in cams if c["slug"] in args.cam]
     if not args.force:
-        closed = sorted({c["zoo"] for c in cams if not within_hours(zoos[c["zoo"]], now)})
+        closed = sorted({c["site"] for c in cams if not within_hours(sites[c["site"]], now)})
         if closed:
             print(f"Outside camera hours at: {', '.join(closed)}")
-        cams = [c for c in cams if c["zoo"] not in closed]
+        cams = [c for c in cams if c["site"] not in closed]
         if not cams:
-            print("No zoo is within camera hours; nothing to do.")
+            print("No site is within camera hours; nothing to do.")
             return 0
     base_det = cfg["detection"]
     n_frames = args.frames or base_det["burst_frames"]

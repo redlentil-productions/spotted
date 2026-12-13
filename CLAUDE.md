@@ -92,6 +92,12 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 
 ## Cams and sources
 
+- `cams.json` calls zoos, aquariums and any other cam owner (such as a state wildlife agency) "sites": the
+  `sites` list, each cam's `site`, `?site=` links and `site` subscription rules. They were `zoo` until Dec 2026.
+  The PHP still reads an old `cams.json` (`zoos`, `zoo`) and old `?zoo=` and `?tab=zoos` links, but the old PHP
+  can't read the new `cams.json`: deploy the PHP files before `private/cams.json`, or the site breaks and
+  `trigger.php` stops starting the watcher. Site text about zoos themselves (the tagline, the About page) stays.
+
 - New cams start with `"trial": true`: watched, and detections stored on the site with no alerts (the watcher
   sends `trial=1`; `sighting.php` also checks its own `cams.json`). Hidden from visitors; `/?preview=1` shows them.
   Deploy `api/sighting.php` before a watcher that posts trial sightings, or an old copy would email about them.
@@ -140,7 +146,7 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 
 ## Status (Dec 2026)
 
-- Done: several zoos (zoos, animals and subscription rules in `cams.json` and the database), source adapters,
+- Done: several zoos (sites, animals and subscription rules in `cams.json` and the database), source adapters,
   the zoo and animal filter with a name search (tabs on the home page), and filter-based signup.
 - The old subscriptions table is kept as `subscriptions_v1`; it can be dropped.
 - Trial cams: everything outside Beardsley, about 85 cams at 26 zoos (see `docs/cam-survey.md`). None has

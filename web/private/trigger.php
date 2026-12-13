@@ -1,5 +1,5 @@
 <?php
-// Run by a Hostinger cron job every 5 minutes. Starts the "Watch zoo cams"
+// Run by a Hostinger cron job every 5 minutes. Starts the "Watch cams"
 // GitHub Actions workflow during camera hours, because GitHub's own scheduler
 // is often late or skips runs. Command-line only; private/ is not web-served.
 declare(strict_types=1);
@@ -20,22 +20,23 @@ if ($token === '' || $token === 'CHANGE_ME') {
     exit(1);
 }
 
-// Only while at least one zoo with a live cam is within its camera hours
-// (from cams.json, in that zoo's time zone). The watcher skips the closed ones.
+// Only while at least one site with a live cam is within its camera hours
+// (from cams.json, in that site's time zone). The watcher skips the closed ones.
+// 'zoos' and 'zoo' are the names cams.json used before sites were renamed.
 $camsCfg = json_decode((string)file_get_contents(__DIR__ . '/cams.json'), true);
-$liveZoos = [];
+$liveSites = [];
 foreach ($camsCfg['cams'] as $c) {
     if (!empty($c['enabled'])) {
-        $liveZoos[$c['zoo'] ?? ''] = true;
+        $liveSites[$c['site'] ?? $c['zoo'] ?? ''] = true;
     }
 }
 $open = false;
-foreach ($camsCfg['zoos'] ?? [] as $zoo) {
-    if (!isset($liveZoos[$zoo['slug']])) {
+foreach ($camsCfg['sites'] ?? $camsCfg['zoos'] ?? [] as $site) {
+    if (!isset($liveSites[$site['slug']])) {
         continue;
     }
-    $hm = (new DateTimeImmutable('now', new DateTimeZone($zoo['timezone'])))->format('H:i');
-    if ($hm >= $zoo['hours']['start'] && $hm <= $zoo['hours']['end']) {
+    $hm = (new DateTimeImmutable('now', new DateTimeZone($site['timezone'])))->format('H:i');
+    if ($hm >= $site['hours']['start'] && $hm <= $site['hours']['end']) {
         $open = true;
         break;
     }

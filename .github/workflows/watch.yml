@@ -1,4 +1,4 @@
-name: Watch zoo cams
+name: Watch cams
 
 # Started every 5 minutes by a Hostinger cron job (web/private/trigger.php),
 # because GitHub's own scheduler ran late or not at all. Can also be run by hand.
@@ -24,12 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Quick gate so runs when every zoo is outside its camera hours (from cams.json)
-      # skip the Python setup. watch.py then skips the zoos that are closed.
+      # Quick gate so runs when every site is outside its camera hours (from cams.json)
+      # skip the Python setup. watch.py then skips the sites that are closed.
       - name: Check camera hours
         id: hours
         run: |
-          if [ "${{ inputs.force }}" = "true" ] || python3 scripts/zoo-hours.py; then
+          if [ "${{ inputs.force }}" = "true" ] || python3 scripts/site-hours.py; then
             echo "open=true" >> "$GITHUB_OUTPUT"
           fi
 

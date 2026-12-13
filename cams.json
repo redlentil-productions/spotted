@@ -1,11 +1,11 @@
 {
-  "zoos": [
+  "sites": [
     {
       "slug": "beardsley",
       "name": "Connecticut's Beardsley Zoo",
       "short_name": "Beardsley Zoo",
       "location": "Bridgeport, CT",
-      "site": "https://beardsleyzoo.org/",
+      "website": "https://beardsleyzoo.org/",
       "cams_page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/",
       "timezone": "America/New_York",
       "hours": { "start": "08:30", "end": "18:00" }
@@ -15,7 +15,7 @@
       "name": "Chattanooga Zoo",
       "short_name": "Chattanooga Zoo",
       "location": "Chattanooga, TN",
-      "site": "https://www.chattzoo.org/",
+      "website": "https://www.chattzoo.org/",
       "cams_page": "https://www.chattzoo.org/streams/?id=60026",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -34,7 +34,7 @@
       "name": "Stone Zoo",
       "short_name": "Stone Zoo",
       "location": "Stoneham, MA",
-      "site": "https://www.zoonewengland.org/stone-zoo/",
+      "website": "https://www.zoonewengland.org/stone-zoo/",
       "cams_page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "17:45" }
@@ -44,7 +44,7 @@
       "name": "Franklin Park Zoo",
       "short_name": "Franklin Park Zoo",
       "location": "Boston, MA",
-      "site": "https://www.zoonewengland.org/franklin-park-zoo/",
+      "website": "https://www.zoonewengland.org/franklin-park-zoo/",
       "cams_page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -54,7 +54,7 @@
       "name": "The Living Desert Zoo and Gardens",
       "short_name": "The Living Desert",
       "location": "Palm Desert, CA",
-      "site": "https://www.livingdesert.org/",
+      "website": "https://www.livingdesert.org/",
       "cams_page": "https://www.ozolio.com/explore/ZOET00000EAD",
       "timezone": "America/Los_Angeles",
       "hours": { "start": "08:00", "end": "17:00" }
@@ -64,7 +64,7 @@
       "name": "Pittsburgh Zoo & Aquarium",
       "short_name": "Pittsburgh Zoo",
       "location": "Pittsburgh, PA",
-      "site": "https://www.pittsburghzoo.org/",
+      "website": "https://www.pittsburghzoo.org/",
       "cams_page": "https://www.ozolio.com/explore/QYIH00000A25",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -74,7 +74,7 @@
       "name": "Oakland Zoo",
       "short_name": "Oakland Zoo",
       "location": "Oakland, CA",
-      "site": "https://www.oaklandzoo.org/",
+      "website": "https://www.oaklandzoo.org/",
       "cams_page": "https://www.ozolio.com/explore/NRKX000015DD",
       "timezone": "America/Los_Angeles",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -84,7 +84,7 @@
       "name": "Bronx Zoo",
       "short_name": "Bronx Zoo",
       "location": "Bronx, NY",
-      "site": "https://bronxzoo.com/",
+      "website": "https://bronxzoo.com/",
       "cams_page": "https://www.ozolio.com/explore/CIBE00000EA8",
       "timezone": "America/New_York",
       "hours": { "start": "10:00", "end": "16:30" }
@@ -94,7 +94,7 @@
       "name": "New York Aquarium",
       "short_name": "New York Aquarium",
       "location": "Brooklyn, NY",
-      "site": "https://nyaquarium.com/",
+      "website": "https://nyaquarium.com/",
       "cams_page": "https://www.ozolio.com/explore/HRBY00001A5B",
       "timezone": "America/New_York",
       "hours": { "start": "10:00", "end": "16:30" }
@@ -104,7 +104,7 @@
       "name": "Elmwood Park Zoo",
       "short_name": "Elmwood Park Zoo",
       "location": "Norristown, PA",
-      "site": "https://www.elmwoodparkzoo.org/",
+      "website": "https://www.elmwoodparkzoo.org/",
       "cams_page": "https://www.ozolio.com/explore/EKMC00000773",
       "timezone": "America/New_York",
       "hours": { "start": "10:00", "end": "16:00" }
@@ -114,7 +114,7 @@
       "name": "Grouse Mountain Refuge for Endangered Wildlife",
       "short_name": "Grouse Mountain",
       "location": "North Vancouver, BC",
-      "site": "https://www.grousemountain.com/",
+      "website": "https://www.grousemountain.com/",
       "cams_page": "https://www.ozolio.com/explore/LCTK0000070A",
       "timezone": "America/Vancouver",
       "hours": { "start": "08:30", "end": "16:30" }
@@ -124,7 +124,7 @@
       "name": "Louisville Zoo",
       "short_name": "Louisville Zoo",
       "location": "Louisville, KY",
-      "site": "https://louisvillezoo.org/",
+      "website": "https://louisvillezoo.org/",
       "cams_page": "https://www.ozolio.com/explore/XHPJ00001065",
       "timezone": "America/Kentucky/Louisville",
       "hours": { "start": "10:00", "end": "16:00" }
@@ -134,7 +134,7 @@
       "name": "Toledo Zoo & Aquarium",
       "short_name": "Toledo Zoo",
       "location": "Toledo, OH",
-      "site": "https://www.toledozoo.org/",
+      "website": "https://www.toledozoo.org/",
       "cams_page": "https://www.ozolio.com/explore/PUPL0000198E",
       "timezone": "America/New_York",
       "hours": { "start": "10:00", "end": "16:00" }
@@ -144,7 +144,7 @@
       "name": "New England Aquarium",
       "short_name": "New England Aquarium",
       "location": "Boston, MA",
-      "site": "https://www.neaq.org/",
+      "website": "https://www.neaq.org/",
       "cams_page": "https://www.ozolio.com/explore/MMVG00001A6A",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -154,7 +154,7 @@
       "name": "Clearwater Marine Aquarium",
       "short_name": "Clearwater Marine Aquarium",
       "location": "Clearwater, FL",
-      "site": "https://www.cmaquarium.org/",
+      "website": "https://www.cmaquarium.org/",
       "cams_page": "https://www.ozolio.com/explore/KSGH00000421",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -164,7 +164,7 @@
       "name": "Georgia Aquarium",
       "short_name": "Georgia Aquarium",
       "location": "Atlanta, GA",
-      "site": "https://www.georgiaaquarium.org/",
+      "website": "https://www.georgiaaquarium.org/",
       "cams_page": "https://www.georgiaaquarium.org/webcam/",
       "timezone": "America/New_York",
       "hours": { "start": "09:00", "end": "18:00" }
@@ -174,7 +174,7 @@
       "name": "Smithsonian's National Zoo and Conservation Biology Institute",
       "short_name": "Smithsonian's National Zoo",
       "location": "Washington, DC",
-      "site": "https://nationalzoo.si.edu/",
+      "website": "https://nationalzoo.si.edu/",
       "cams_page": "https://nationalzoo.si.edu/webcams",
       "timezone": "America/New_York",
       "hours": { "start": "08:00", "end": "17:00" }
@@ -184,7 +184,7 @@
       "name": "Houston Zoo",
       "short_name": "Houston Zoo",
       "location": "Houston, TX",
-      "site": "https://www.houstonzoo.org/",
+      "website": "https://www.houstonzoo.org/",
       "cams_page": "https://www.houstonzoo.org/explore/webcams/",
       "timezone": "America/Chicago",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -194,7 +194,7 @@
       "name": "El Paso Zoo",
       "short_name": "El Paso Zoo",
       "location": "El Paso, TX",
-      "site": "https://www.elpasozoo.org/",
+      "website": "https://www.elpasozoo.org/",
       "cams_page": "https://www.elpasozoo.org/zoo-cams",
       "timezone": "America/Denver",
       "hours": { "start": "09:00", "end": "16:00" }
@@ -204,7 +204,7 @@
       "name": "Tennessee Aquarium",
       "short_name": "Tennessee Aquarium",
       "location": "Chattanooga, TN",
-      "site": "https://tnaqua.org/",
+      "website": "https://tnaqua.org/",
       "cams_page": "https://tnaqua.org/explore/live-cams/",
       "timezone": "America/New_York",
       "hours": { "start": "10:00", "end": "19:00" }
@@ -214,7 +214,7 @@
       "name": "The Maryland Zoo",
       "short_name": "Maryland Zoo",
       "location": "Baltimore, MD",
-      "site": "https://www.marylandzoo.org/",
+      "website": "https://www.marylandzoo.org/",
       "cams_page": "https://www.marylandzoo.org/animals/live-cams-feeds/",
       "timezone": "America/New_York",
       "hours": { "start": "10:00", "end": "16:00" }
@@ -224,7 +224,7 @@
       "name": "Sedgwick County Zoo",
       "short_name": "Sedgwick County Zoo",
       "location": "Wichita, KS",
-      "site": "https://scz.org/",
+      "website": "https://scz.org/",
       "cams_page": "https://scz.org/animal-cams",
       "timezone": "America/Chicago",
       "hours": { "start": "09:00", "end": "17:00" }
@@ -234,7 +234,7 @@
       "name": "San Diego Zoo",
       "short_name": "San Diego Zoo",
       "location": "San Diego, CA",
-      "site": "https://zoo.sandiegozoo.org/",
+      "website": "https://zoo.sandiegozoo.org/",
       "cams_page": "https://zoo.sandiegozoo.org/live-cameras",
       "timezone": "America/Los_Angeles",
       "hours": { "start": "08:00", "end": "16:30" },
@@ -245,7 +245,7 @@
       "name": "San Diego Zoo Safari Park",
       "short_name": "San Diego Zoo Safari Park",
       "location": "Escondido, CA",
-      "site": "https://sdzsafaripark.org/",
+      "website": "https://sdzsafaripark.org/",
       "cams_page": "https://sdzsafaripark.org/live-cameras",
       "timezone": "America/Los_Angeles",
       "hours": { "start": "08:00", "end": "16:30" },
@@ -256,7 +256,7 @@
       "name": "SeaWorld San Diego",
       "short_name": "SeaWorld San Diego",
       "location": "San Diego, CA",
-      "site": "https://seaworld.com/san-diego/",
+      "website": "https://seaworld.com/san-diego/",
       "cams_page": "https://seaworld.com/san-diego/live-cameras/",
       "timezone": "America/Los_Angeles",
       "hours": { "start": "10:00", "end": "17:00" }
@@ -266,7 +266,7 @@
       "name": "Lincoln Park Zoo",
       "short_name": "Lincoln Park Zoo",
       "location": "Chicago, IL",
-      "site": "https://www.lpzoo.org/",
+      "website": "https://www.lpzoo.org/",
       "cams_page": "https://www.lpzoo.org/live-cams/",
       "timezone": "America/Chicago",
       "hours": { "start": "10:00", "end": "16:00" }
@@ -276,7 +276,7 @@
       "name": "Marwell Zoo",
       "short_name": "Marwell Zoo",
       "location": "Winchester, England",
-      "site": "https://www.marwell.org.uk/",
+      "website": "https://www.marwell.org.uk/",
       "cams_page": "https://www.marwell.org.uk/keep-in-touch/webcams/",
       "timezone": "Europe/London",
       "hours": { "start": "10:00", "end": "16:00" }
@@ -286,7 +286,7 @@
       "name": "Monterey Bay Aquarium",
       "short_name": "Monterey Bay Aquarium",
       "location": "Monterey, CA",
-      "site": "https://www.montereybayaquarium.org/",
+      "website": "https://www.montereybayaquarium.org/",
       "cams_page": "https://www.montereybayaquarium.org/cams-videos/live-cams"
     },
     {
@@ -294,7 +294,7 @@
       "name": "Aquarium of the Pacific",
       "short_name": "Aquarium of the Pacific",
       "location": "Long Beach, CA",
-      "site": "https://www.aquariumofpacific.org/",
+      "website": "https://www.aquariumofpacific.org/",
       "cams_page": "https://www.aquariumofpacific.org/exhibits/webcams"
     },
     {
@@ -302,7 +302,7 @@
       "name": "Seattle Aquarium",
       "short_name": "Seattle Aquarium",
       "location": "Seattle, WA",
-      "site": "https://www.seattleaquarium.org/",
+      "website": "https://www.seattleaquarium.org/",
       "cams_page": "https://www.seattleaquarium.org/animals/live-cams/"
     },
     {
@@ -310,7 +310,7 @@
       "name": "Saint Louis Zoo",
       "short_name": "Saint Louis Zoo",
       "location": "St. Louis, MO",
-      "site": "https://stlzoo.org/",
+      "website": "https://stlzoo.org/",
       "cams_page": "https://stlzoo.org/animals/live-animal-webcams"
     },
     {
@@ -318,7 +318,7 @@
       "name": "Zoo Miami",
       "short_name": "Zoo Miami",
       "location": "Miami, FL",
-      "site": "https://www.zoomiami.org/",
+      "website": "https://www.zoomiami.org/",
       "cams_page": "https://www.zoomiami.org/live-cams"
     },
     {
@@ -326,7 +326,7 @@
       "name": "Great Plains Zoo",
       "short_name": "Great Plains Zoo",
       "location": "Sioux Falls, SD",
-      "site": "https://www.greatzoo.org/",
+      "website": "https://www.greatzoo.org/",
       "cams_page": "https://www.greatzoo.org/livecams/"
     },
     {
@@ -334,7 +334,7 @@
       "name": "Buttonwood Park Zoo",
       "short_name": "Buttonwood Park Zoo",
       "location": "New Bedford, MA",
-      "site": "https://www.bpzoo.org/",
+      "website": "https://www.bpzoo.org/",
       "cams_page": "https://www.bpzoo.org/animals/red-panda-cam/"
     }
   ],
@@ -394,7 +394,7 @@
     {
       "slug": "river-otter",
       "name": "River Otters",
-      "zoo": "beardsley",
+      "site": "beardsley",
       "animals": ["river-otter"],
       "source": { "type": "ozolio", "id": "EMB_NMXR000006D3" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/river-otter-cam/",
@@ -409,7 +409,7 @@
     {
       "slug": "red-panda-indoor",
       "name": "Red Pandas (indoor)",
-      "zoo": "beardsley",
+      "site": "beardsley",
       "animals": ["red-panda"],
       "source": { "type": "ozolio", "id": "EMB_ELGS00000971" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-red-panda-cam/",
@@ -421,7 +421,7 @@
     {
       "slug": "red-panda-outdoor",
       "name": "Red Pandas (outdoor)",
-      "zoo": "beardsley",
+      "site": "beardsley",
       "animals": ["red-panda"],
       "source": { "type": "ozolio", "id": "CID_XYOB0000092B" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-red-panda-cam/",
@@ -436,7 +436,7 @@
     {
       "slug": "spider-monkey-indoor",
       "name": "Spider Monkeys (indoor)",
-      "zoo": "beardsley",
+      "site": "beardsley",
       "animals": ["spider-monkey"],
       "source": { "type": "ozolio", "id": "EMB_ETRF00000976" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/indoor-spider-monkey-cam/",
@@ -449,7 +449,7 @@
     {
       "slug": "spider-monkey-outdoor",
       "name": "Spider Monkeys (outdoor)",
-      "zoo": "beardsley",
+      "site": "beardsley",
       "animals": ["spider-monkey"],
       "source": { "type": "ozolio", "id": "EMB_SGPR0000096C" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/outdoor-spider-monkey-cam/",
@@ -460,7 +460,7 @@
     {
       "slug": "baby-red-panda",
       "name": "Baby Red Panda (Pabu)",
-      "zoo": "beardsley",
+      "site": "beardsley",
       "animals": ["red-panda"],
       "source": { "type": "ozolio", "id": "" },
       "page": "https://beardsleyzoo.org/plan-your-visit/zoo-cams/baby-red-panda-cam/",
@@ -471,7 +471,7 @@
     {
       "slug": "chattanooga-red-panda",
       "name": "Red Pandas",
-      "zoo": "chattanooga",
+      "site": "chattanooga",
       "animals": ["red-panda"],
       "source": { "type": "hls", "url": "https://cha-fi1-prd-vid-str-002.epbfi.com/live/redpanda.stream/playlist.m3u8" },
       "page": "https://www.chattzoo.org/streams/?id=60026",
@@ -488,7 +488,7 @@
     {
       "slug": "edmonton-red-panda",
       "name": "Red Pandas (indoor)",
-      "zoo": "edmonton",
+      "site": "edmonton",
       "animals": ["red-panda"],
       "source": { "type": "twitch", "channel": "streamingourzoo" },
       "page": "https://www.twitch.tv/streamingourzoo",
@@ -505,7 +505,7 @@
     {
       "slug": "stone-zoo-river-otter",
       "name": "River Otters",
-      "zoo": "stone-zoo",
+      "site": "stone-zoo",
       "animals": ["river-otter"],
       "source": { "type": "ozolio", "id": "CID_XEEP00000C91" },
       "page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
@@ -518,7 +518,7 @@
     {
       "slug": "franklin-park-gorilla",
       "name": "Gorillas",
-      "zoo": "franklin-park-zoo",
+      "site": "franklin-park-zoo",
       "animals": ["gorilla"],
       "source": { "type": "ozolio", "id": "CID_TXOJ00000D40" },
       "page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
@@ -530,7 +530,7 @@
     {
       "slug": "living-desert-wild-dog",
       "name": "African Wild Dogs",
-      "zoo": "living-desert",
+      "site": "living-desert",
       "animals": ["african-wild-dog"],
       "source": { "type": "ozolio", "id": "CID_ZOET00000EAD" },
       "page": "https://www.ozolio.com/explore/ZOET00000EAD",
@@ -545,7 +545,7 @@
     {
       "slug": "pittsburgh-cheetah",
       "name": "Cheetahs",
-      "zoo": "pittsburgh",
+      "site": "pittsburgh",
       "animals": ["cheetah"],
       "source": { "type": "ozolio", "id": "CID_QYIH00000A25" },
       "page": "https://www.ozolio.com/explore/QYIH00000A25",
@@ -557,7 +557,7 @@
     {
       "slug": "oakland-giraffe",
       "name": "Giraffes",
-      "zoo": "oakland",
+      "site": "oakland",
       "animals": ["giraffe"],
       "source": { "type": "ozolio", "id": "CID_NRKX000015DD" },
       "page": "https://www.ozolio.com/explore/NRKX000015DD",
@@ -569,7 +569,7 @@
     {
       "slug": "bronx-lemur",
       "name": "Madagascar! (lemurs)",
-      "zoo": "bronx-zoo",
+      "site": "bronx-zoo",
       "animals": ["lemur"],
       "source": { "type": "ozolio", "id": "CID_CIBE00000EA8" },
       "page": "https://www.ozolio.com/explore/CIBE00000EA8",
@@ -580,7 +580,7 @@
     {
       "slug": "bronx-gorilla",
       "name": "Congo Gorilla Forest",
-      "zoo": "bronx-zoo",
+      "site": "bronx-zoo",
       "animals": ["gorilla"],
       "source": { "type": "ozolio", "id": "CID_CCHK00001308" },
       "page": "https://www.ozolio.com/explore/CCHK00001308",
@@ -591,7 +591,7 @@
     {
       "slug": "bronx-gorilla-2",
       "name": "Congo Gorilla Forest (cam 2)",
-      "zoo": "bronx-zoo",
+      "site": "bronx-zoo",
       "animals": ["gorilla"],
       "source": { "type": "ozolio", "id": "CID_GWOU00001303" },
       "page": "https://www.ozolio.com/explore/GWOU00001303",
@@ -603,7 +603,7 @@
     {
       "slug": "bronx-sea-lion",
       "name": "Sea Lions",
-      "zoo": "bronx-zoo",
+      "site": "bronx-zoo",
       "animals": ["sea-lion"],
       "source": { "type": "ozolio", "id": "CID_QFOQ000011E6" },
       "page": "https://www.ozolio.com/explore/QFOQ000011E6",
@@ -615,7 +615,7 @@
     {
       "slug": "bronx-giraffe",
       "name": "Giraffes",
-      "zoo": "bronx-zoo",
+      "site": "bronx-zoo",
       "animals": ["giraffe"],
       "source": { "type": "ozolio", "id": "CID_SVHF00001871" },
       "page": "https://www.ozolio.com/explore/SVHF00001871",
@@ -627,7 +627,7 @@
     {
       "slug": "nya-sea-lion",
       "name": "Sea Lions (Aquatheater)",
-      "zoo": "ny-aquarium",
+      "site": "ny-aquarium",
       "animals": ["sea-lion"],
       "source": { "type": "ozolio", "id": "CID_HRBY00001A5B" },
       "page": "https://www.ozolio.com/explore/HRBY00001A5B",
@@ -639,7 +639,7 @@
     {
       "slug": "nya-sea-otter",
       "name": "Sea Otters",
-      "zoo": "ny-aquarium",
+      "site": "ny-aquarium",
       "animals": ["sea-otter"],
       "source": { "type": "ozolio", "id": "CID_MDTW00001862" },
       "page": "https://www.ozolio.com/explore/MDTW00001862",
@@ -651,7 +651,7 @@
     {
       "slug": "elmwood-giraffe",
       "name": "Giraffes and Zebras",
-      "zoo": "elmwood-park",
+      "site": "elmwood-park",
       "animals": ["giraffe", "zebra"],
       "source": { "type": "ozolio", "id": "CID_EKMC00000773" },
       "page": "https://www.ozolio.com/explore/EKMC00000773",
@@ -663,7 +663,7 @@
     {
       "slug": "grouse-habitat",
       "name": "Grizzly Bear Habitat",
-      "zoo": "grouse-mountain",
+      "site": "grouse-mountain",
       "animals": ["grizzly-bear"],
       "source": { "type": "ozolio", "id": "CID_LCTK0000070A" },
       "page": "https://www.ozolio.com/explore/LCTK0000070A",
@@ -676,7 +676,7 @@
     {
       "slug": "grouse-pond",
       "name": "Grizzly Bears (pond)",
-      "zoo": "grouse-mountain",
+      "site": "grouse-mountain",
       "animals": ["grizzly-bear"],
       "source": { "type": "ozolio", "id": "CID_HQCJ000005B6" },
       "page": "https://www.ozolio.com/explore/HQCJ000005B6",
@@ -688,7 +688,7 @@
     {
       "slug": "grouse-yard",
       "name": "Grizzly Bears (yard)",
-      "zoo": "grouse-mountain",
+      "site": "grouse-mountain",
       "animals": ["grizzly-bear"],
       "source": { "type": "ozolio", "id": "CID_SGPR0000096C" },
       "page": "https://www.ozolio.com/explore/SGPR0000096C",
@@ -700,7 +700,7 @@
     {
       "slug": "grouse-den",
       "name": "Grizzly Bears (den)",
-      "zoo": "grouse-mountain",
+      "site": "grouse-mountain",
       "animals": ["grizzly-bear"],
       "source": { "type": "ozolio", "id": "CID_ROCJ0000027C" },
       "page": "https://www.ozolio.com/explore/ROCJ0000027C",
@@ -711,7 +711,7 @@
     {
       "slug": "louisville-glacier-run",
       "name": "Glacier Run (polar bears)",
-      "zoo": "louisville",
+      "site": "louisville",
       "animals": ["polar-bear"],
       "source": { "type": "ozolio", "id": "CID_XHPJ00001065" },
       "page": "https://www.ozolio.com/explore/XHPJ00001065",
@@ -723,7 +723,7 @@
     {
       "slug": "louisville-meerkat",
       "name": "Meerkats",
-      "zoo": "louisville",
+      "site": "louisville",
       "animals": ["meerkat"],
       "source": { "type": "ozolio", "id": "CID_WQFT00000FF2" },
       "page": "https://www.ozolio.com/explore/WQFT00000FF2",
@@ -735,7 +735,7 @@
     {
       "slug": "louisville-ferret",
       "name": "Black-footed Ferrets",
-      "zoo": "louisville",
+      "site": "louisville",
       "animals": ["black-footed-ferret"],
       "source": { "type": "ozolio", "id": "CID_QWZP00000EC6" },
       "page": "https://www.ozolio.com/explore/QWZP00000EC6",
@@ -746,7 +746,7 @@
     {
       "slug": "toledo-brown-bear",
       "name": "Brown Bears (Kodiak Ridge)",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["brown-bear"],
       "source": { "type": "ozolio", "id": "CID_PUPL0000198E" },
       "page": "https://www.ozolio.com/explore/PUPL0000198E",
@@ -758,7 +758,7 @@
     {
       "slug": "toledo-lizards",
       "name": "Australian Lizards (Ziems Conservatory)",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["lizard"],
       "source": { "type": "ozolio", "id": "CID_SGBI00001984" },
       "page": "https://www.ozolio.com/explore/SGBI00001984",
@@ -770,7 +770,7 @@
     {
       "slug": "neaq-penguin",
       "name": "Penguins",
-      "zoo": "new-england-aquarium",
+      "site": "new-england-aquarium",
       "animals": ["penguin"],
       "source": { "type": "ozolio", "id": "CID_MMVG00001A6A" },
       "page": "https://www.ozolio.com/explore/MMVG00001A6A",
@@ -781,7 +781,7 @@
     {
       "slug": "clearwater-sea-turtle",
       "name": "Sea Turtle Pool",
-      "zoo": "clearwater-aquarium",
+      "site": "clearwater-aquarium",
       "animals": ["sea-turtle"],
       "source": { "type": "ozolio", "id": "CID_KSGH00000421" },
       "page": "https://www.ozolio.com/explore/KSGH00000421",
@@ -793,7 +793,7 @@
     {
       "slug": "pittsburgh-penguin",
       "name": "Penguins",
-      "zoo": "pittsburgh",
+      "site": "pittsburgh",
       "animals": ["penguin"],
       "source": { "type": "ozolio", "id": "CID_WIXI00000B6F" },
       "page": "https://www.ozolio.com/explore/WIXI00000B6F",
@@ -804,7 +804,7 @@
     {
       "slug": "living-desert-savanna",
       "name": "African Savanna (giraffes)",
-      "zoo": "living-desert",
+      "site": "living-desert",
       "animals": ["giraffe", "ostrich"],
       "source": { "type": "ozolio", "id": "CID_NJNR00000DFE" },
       "page": "https://www.ozolio.com/explore/NJNR00000DFE",
@@ -816,7 +816,7 @@
     {
       "slug": "living-desert-rhino",
       "name": "Rhinos",
-      "zoo": "living-desert",
+      "site": "living-desert",
       "animals": ["rhino"],
       "source": { "type": "ozolio", "id": "CID_EQYM00000E35" },
       "page": "https://www.ozolio.com/explore/EQYM00000E35",
@@ -828,7 +828,7 @@
     {
       "slug": "stone-zoo-wolf",
       "name": "Wolves",
-      "zoo": "stone-zoo",
+      "site": "stone-zoo",
       "animals": ["wolf"],
       "source": { "type": "ozolio", "id": "CID_BVTE00000C73" },
       "page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
@@ -840,7 +840,7 @@
     {
       "slug": "stone-zoo-cougar",
       "name": "Cougars",
-      "zoo": "stone-zoo",
+      "site": "stone-zoo",
       "animals": ["cougar"],
       "source": { "type": "ozolio", "id": "CID_MBDE0000171D" },
       "page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
@@ -852,7 +852,7 @@
     {
       "slug": "franklin-park-gorilla-2",
       "name": "Gorillas (cam 2)",
-      "zoo": "franklin-park-zoo",
+      "site": "franklin-park-zoo",
       "animals": ["gorilla"],
       "source": { "type": "ozolio", "id": "CID_PJRP00000C69" },
       "page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
@@ -863,7 +863,7 @@
     {
       "slug": "georgia-sea-otter",
       "name": "Sea Otters",
-      "zoo": "georgia-aquarium",
+      "site": "georgia-aquarium",
       "animals": ["sea-otter"],
       "source": { "type": "ozolio", "id": "EMB_TWUL00000089" },
       "page": "https://www.georgiaaquarium.org/webcam/southern-sea-otter-webcam/",
@@ -874,7 +874,7 @@
     {
       "slug": "georgia-beluga",
       "name": "Beluga Whales",
-      "zoo": "georgia-aquarium",
+      "site": "georgia-aquarium",
       "animals": ["beluga"],
       "source": { "type": "ozolio", "id": "EMB_MUFZ00000624" },
       "page": "https://www.georgiaaquarium.org/webcam/beluga-whale-webcam/",
@@ -885,7 +885,7 @@
     {
       "slug": "georgia-puffin",
       "name": "Puffins",
-      "zoo": "georgia-aquarium",
+      "site": "georgia-aquarium",
       "animals": ["puffin"],
       "source": { "type": "ozolio", "id": "EMB_ZZKB00000796" },
       "page": "https://www.georgiaaquarium.org/webcam/puffin-cam/",
@@ -896,7 +896,7 @@
     {
       "slug": "georgia-penguin",
       "name": "African Penguins",
-      "zoo": "georgia-aquarium",
+      "site": "georgia-aquarium",
       "animals": ["penguin"],
       "source": { "type": "ozolio", "id": "EMB_TEEZ0000008E" },
       "page": "https://www.georgiaaquarium.org/webcam/african-penguin-cam/",
@@ -907,7 +907,7 @@
     {
       "slug": "georgia-sea-lion",
       "name": "Sea Lions",
-      "zoo": "georgia-aquarium",
+      "site": "georgia-aquarium",
       "animals": ["sea-lion"],
       "source": { "type": "ozolio", "id": "EMB_GFVG0000003E" },
       "page": "https://www.georgiaaquarium.org/webcam/california-sea-lion-cam/",
@@ -918,7 +918,7 @@
     {
       "slug": "smithsonian-panda",
       "name": "Giant Pandas (cam 1)",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["giant-panda"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_panda25/smil:panda125_01.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/panda-cam",
@@ -930,7 +930,7 @@
     {
       "slug": "smithsonian-panda-2",
       "name": "Giant Pandas (cam 2)",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["giant-panda"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_panda25/smil:panda125_02.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/panda-cam",
@@ -942,7 +942,7 @@
     {
       "slug": "smithsonian-lion",
       "name": "Lions",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["lion"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_lion/smil:lion01_all.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/lion-cam",
@@ -954,7 +954,7 @@
     {
       "slug": "smithsonian-elephant",
       "name": "Asian Elephants",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["elephant"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_elephant_zixi/elephant_zixi.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/elephants",
@@ -966,7 +966,7 @@
     {
       "slug": "smithsonian-cheetah",
       "name": "Cheetahs (cam 1)",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["cheetah"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_cheetah_03/cheetah_y14_01_1080_all.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/cheetah-cub-cam",
@@ -978,7 +978,7 @@
     {
       "slug": "smithsonian-cheetah-2",
       "name": "Cheetahs (cam 2)",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["cheetah"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_cheetah_04/cheetah_y14_02_1080_all.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/cheetah-cub-cam",
@@ -990,7 +990,7 @@
     {
       "slug": "smithsonian-mole-rat",
       "name": "Naked Mole-rats",
-      "zoo": "smithsonian",
+      "site": "smithsonian",
       "animals": ["naked-mole-rat"],
       "source": { "type": "hls", "url": "https://nzp-wowza01.si.edu/live_edge_nmr/nmr_1080_all.smil/playlist.m3u8" },
       "page": "https://nationalzoo.si.edu/webcams/naked-mole-rat-cam",
@@ -1001,7 +1001,7 @@
     {
       "slug": "houston-chimpanzee",
       "name": "Chimpanzees",
-      "zoo": "houston",
+      "site": "houston",
       "animals": ["chimpanzee"],
       "source": { "type": "hls", "url": "https://ams-28635.antmedia.cloud:5443/live/streams/chimp-window-camp.m3u8" },
       "page": "https://www.houstonzoo.org/explore/webcams/chimpanzee-cam/",
@@ -1014,7 +1014,7 @@
     {
       "slug": "houston-elephant",
       "name": "Elephants",
-      "zoo": "houston",
+      "site": "houston",
       "animals": ["elephant"],
       "source": { "type": "hls", "url": "https://ams-28635.antmedia.cloud:5443/live/streams/elephant-yard-cam.m3u8" },
       "page": "https://www.houstonzoo.org/explore/webcams/elephant-yard-cam/",
@@ -1027,7 +1027,7 @@
     {
       "slug": "houston-flamingo",
       "name": "Flamingos",
-      "zoo": "houston",
+      "site": "houston",
       "animals": ["flamingo"],
       "source": { "type": "hls", "url": "https://ams-28635.antmedia.cloud:5443/live/streams/flamingo-camera.m3u8" },
       "page": "https://www.houstonzoo.org/explore/webcams/flamingo-cam/",
@@ -1040,7 +1040,7 @@
     {
       "slug": "houston-giraffe",
       "name": "Giraffes",
-      "zoo": "houston",
+      "site": "houston",
       "animals": ["giraffe"],
       "source": { "type": "hls", "url": "https://ams-28635.antmedia.cloud:5443/live/streams/giraffe-platform-cam.m3u8" },
       "page": "https://www.houstonzoo.org/explore/webcams/giraffe-feeding-platform/",
@@ -1053,7 +1053,7 @@
     {
       "slug": "houston-gorilla",
       "name": "Gorillas",
-      "zoo": "houston",
+      "site": "houston",
       "animals": ["gorilla"],
       "source": { "type": "hls", "url": "https://ams-28635.antmedia.cloud:5443/live/streams/gorilla-cam.m3u8" },
       "page": "https://www.houstonzoo.org/explore/webcams/gorilla-habitat-cam/",
@@ -1066,7 +1066,7 @@
     {
       "slug": "houston-giant-otter",
       "name": "Giant Otters",
-      "zoo": "houston",
+      "site": "houston",
       "animals": ["giant-otter"],
       "source": { "type": "hls", "url": "https://ams-28635.antmedia.cloud:5443/live/streams/pantanal-otter-cam.m3u8" },
       "page": "https://www.houstonzoo.org/explore/webcams/pantanal-otter-cam/",
@@ -1079,7 +1079,7 @@
     {
       "slug": "el-paso-giraffe",
       "name": "Giraffes",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["giraffe"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/ZOOGF.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/giraffe-cam",
@@ -1091,7 +1091,7 @@
     {
       "slug": "el-paso-meerkat",
       "name": "Meerkats",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["meerkat"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/ZooM.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/meerkat-cam",
@@ -1103,7 +1103,7 @@
     {
       "slug": "el-paso-orangutan",
       "name": "Orangutans (cam 1)",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["orangutan"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/ZooOG.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/orangutan-cam-1",
@@ -1115,7 +1115,7 @@
     {
       "slug": "el-paso-orangutan-2",
       "name": "Orangutans (cam 2)",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["orangutan"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/ZooOGPG.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/orangutan-cam-2",
@@ -1127,7 +1127,7 @@
     {
       "slug": "el-paso-sea-lion",
       "name": "Sea Lions",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["sea-lion"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/ZooSLO.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/sea-lion-cam-outside",
@@ -1139,7 +1139,7 @@
     {
       "slug": "el-paso-penguin",
       "name": "Magellanic Penguins (land)",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["penguin"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/zoopg.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/magellanic-penguins-play-area-cam",
@@ -1151,7 +1151,7 @@
     {
       "slug": "el-paso-penguin-pool",
       "name": "Magellanic Penguins (pool)",
-      "zoo": "el-paso",
+      "site": "el-paso",
       "animals": ["penguin"],
       "source": { "type": "hls", "url": "https://zoocams.elpasozoo.org/zoops.m3u8" },
       "page": "https://www.elpasozoo.org/zoo-cams/magellanic-penguins-water-cam",
@@ -1163,7 +1163,7 @@
     {
       "slug": "tnaqua-penguin",
       "name": "Penguins' Rock",
-      "zoo": "tennessee-aquarium",
+      "site": "tennessee-aquarium",
       "animals": ["penguin"],
       "source": { "type": "hls", "url": "https://5ad79df289937.streamlock.net/Aquarium-WebCams/Penguins.stream/playlist.m3u8" },
       "page": "https://tnaqua.org/livestream/penguins-rock/",
@@ -1174,7 +1174,7 @@
     {
       "slug": "tnaqua-river-otter",
       "name": "River Otter Falls",
-      "zoo": "tennessee-aquarium",
+      "site": "tennessee-aquarium",
       "animals": ["river-otter"],
       "source": { "type": "hls", "url": "https://5ad79df289937.streamlock.net/Aquarium-WebCams/Otters.stream/playlist.m3u8" },
       "page": "https://tnaqua.org/livestream/river-otter-falls/",
@@ -1187,7 +1187,7 @@
     {
       "slug": "maryland-watering-hole",
       "name": "African Watering Hole",
-      "zoo": "maryland-zoo",
+      "site": "maryland-zoo",
       "animals": ["zebra", "ostrich"],
       "source": { "type": "ipcamlive", "alias": "5c9cde2216c24" },
       "page": "https://www.marylandzoo.org/animals/live-cams-feeds/african-watering-hole-live-cam/",
@@ -1199,7 +1199,7 @@
     {
       "slug": "maryland-elephant",
       "name": "Elephants",
-      "zoo": "maryland-zoo",
+      "site": "maryland-zoo",
       "animals": ["elephant"],
       "source": { "type": "ipcamlive", "alias": "5d0a262b59a97" },
       "page": "https://www.marylandzoo.org/animals/live-cams-feeds/elephant-live-cam/",
@@ -1211,7 +1211,7 @@
     {
       "slug": "maryland-giraffe",
       "name": "Giraffes",
-      "zoo": "maryland-zoo",
+      "site": "maryland-zoo",
       "animals": ["giraffe"],
       "source": { "type": "ipcamlive", "alias": "5d0a729743d32" },
       "page": "https://www.marylandzoo.org/animals/live-cams-feeds/giraffe-live-cam/",
@@ -1223,7 +1223,7 @@
     {
       "slug": "maryland-lion",
       "name": "Lions",
-      "zoo": "maryland-zoo",
+      "site": "maryland-zoo",
       "animals": ["lion"],
       "source": { "type": "ipcamlive", "alias": "5d163bcb4b0f7" },
       "page": "https://www.marylandzoo.org/animals/live-cams-feeds/lion-live-cam/",
@@ -1235,7 +1235,7 @@
     {
       "slug": "maryland-penguin",
       "name": "Penguins",
-      "zoo": "maryland-zoo",
+      "site": "maryland-zoo",
       "animals": ["penguin"],
       "source": { "type": "ipcamlive", "alias": "5d093f79dd5a4" },
       "page": "https://www.marylandzoo.org/animals/live-cams-feeds/penguin-live-cams/",
@@ -1247,7 +1247,7 @@
     {
       "slug": "sedgwick-penguin",
       "name": "Penguin Cove",
-      "zoo": "sedgwick-county",
+      "site": "sedgwick-county",
       "animals": ["penguin"],
       "source": { "type": "ipcamlive", "alias": "penguincove" },
       "page": "https://scz.org/animal-cams",
@@ -1259,7 +1259,7 @@
     {
       "slug": "sedgwick-elephant",
       "name": "Elephants (north)",
-      "zoo": "sedgwick-county",
+      "site": "sedgwick-county",
       "animals": ["elephant"],
       "source": { "type": "ipcamlive", "alias": "elephantnorth" },
       "page": "https://scz.org/animal-cams",
@@ -1271,7 +1271,7 @@
     {
       "slug": "sedgwick-elephant-2",
       "name": "Elephants (south)",
-      "zoo": "sedgwick-county",
+      "site": "sedgwick-county",
       "animals": ["elephant"],
       "source": { "type": "ipcamlive", "alias": "elephantsouth" },
       "page": "https://scz.org/animal-cams",
@@ -1283,7 +1283,7 @@
     {
       "slug": "sdz-ape",
       "name": "Orangutans and Siamangs",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["orangutan", "siamang"],
       "source": { "type": "camzone", "channel": "ape" },
       "page": "https://zoo.sandiegozoo.org/cams/ape-cam",
@@ -1295,7 +1295,7 @@
     {
       "slug": "sdz-baboon",
       "name": "Baboons",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["baboon"],
       "source": { "type": "camzone", "channel": "zssd-baboon" },
       "page": "https://zoo.sandiegozoo.org/cams/baboon-cam",
@@ -1307,7 +1307,7 @@
     {
       "slug": "sdz-panda",
       "name": "Giant Pandas",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["giant-panda"],
       "source": { "type": "camzone", "channel": "zssd-panda" },
       "page": "https://zoo.sandiegozoo.org/cams/giant-panda-cam",
@@ -1319,7 +1319,7 @@
     {
       "slug": "sdz-hippo",
       "name": "Hippos",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["hippo"],
       "source": { "type": "camzone", "channel": "zssd-hippo" },
       "page": "https://zoo.sandiegozoo.org/cams/hippo-cam",
@@ -1331,7 +1331,7 @@
     {
       "slug": "sdz-koala",
       "name": "Koalas",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["koala"],
       "source": { "type": "camzone", "channel": "zssd-koala" },
       "page": "https://zoo.sandiegozoo.org/cams/koala-cam",
@@ -1343,7 +1343,7 @@
     {
       "slug": "sdz-penguin",
       "name": "African Penguins",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["penguin"],
       "source": { "type": "camzone", "channel": "zssd-penguin" },
       "page": "https://zoo.sandiegozoo.org/cams/penguin-cam",
@@ -1355,7 +1355,7 @@
     {
       "slug": "sdz-polar-bear",
       "name": "Polar Bears",
-      "zoo": "san-diego-zoo",
+      "site": "san-diego-zoo",
       "animals": ["polar-bear"],
       "source": { "type": "camzone", "channel": "polarplunge" },
       "page": "https://zoo.sandiegozoo.org/cams/polar-cam",
@@ -1367,7 +1367,7 @@
     {
       "slug": "sdsp-elephant",
       "name": "Elephants",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["elephant"],
       "source": { "type": "camzone", "channel": "zssd-elephant-2025" },
       "page": "https://sdzsafaripark.org/cams/elephant-cam",
@@ -1379,7 +1379,7 @@
     {
       "slug": "sdsp-giraffe",
       "name": "Giraffes",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["giraffe"],
       "source": { "type": "camzone", "channel": "zssd-kijami" },
       "page": "https://sdzsafaripark.org/cams/giraffe-cam",
@@ -1391,7 +1391,7 @@
     {
       "slug": "sdsp-lion",
       "name": "Lions",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["lion"],
       "source": { "type": "camzone", "channel": "zssd-lion" },
       "page": "https://sdzsafaripark.org/cams/lion-cam",
@@ -1403,7 +1403,7 @@
     {
       "slug": "sdsp-tiger",
       "name": "Tigers",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["tiger"],
       "source": { "type": "camzone", "channel": "zssd-tiger" },
       "page": "https://sdzsafaripark.org/cams/tiger-cam",
@@ -1415,7 +1415,7 @@
     {
       "slug": "sdsp-condor",
       "name": "California Condors",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["condor"],
       "source": { "type": "camzone", "channel": "zssd-condorhd" },
       "page": "https://sdzsafaripark.org/cams/condor-cam",
@@ -1427,7 +1427,7 @@
     {
       "slug": "sdsp-owl",
       "name": "Burrowing Owls (aviary)",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["burrowing-owl"],
       "source": { "type": "camzone", "channel": "zssd-owlaviary" },
       "page": "https://sdzsafaripark.org/cams/burrowing-owl-cams",
@@ -1439,7 +1439,7 @@
     {
       "slug": "sdsp-owl-burrow",
       "name": "Burrowing Owls (burrow)",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["burrowing-owl"],
       "source": { "type": "camzone", "channel": "zssd-owlburrow" },
       "page": "https://sdzsafaripark.org/cams/burrowing-owl-cams",
@@ -1450,7 +1450,7 @@
     {
       "slug": "sdsp-platypus",
       "name": "Platypuses (cam 1)",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["platypus"],
       "source": { "type": "camzone", "channel": "zssd-platypus" },
       "page": "https://sdzsafaripark.org/cams/platypus-cam",
@@ -1461,7 +1461,7 @@
     {
       "slug": "sdsp-platypus-2",
       "name": "Platypuses (cam 2)",
-      "zoo": "sd-safari-park",
+      "site": "sd-safari-park",
       "animals": ["platypus"],
       "source": { "type": "camzone", "channel": "zssd-platypus2" },
       "page": "https://sdzsafaripark.org/cams/platypus-cam",
@@ -1472,7 +1472,7 @@
     {
       "slug": "seaworld-penguin",
       "name": "Penguins",
-      "zoo": "seaworld-san-diego",
+      "site": "seaworld-san-diego",
       "animals": ["penguin"],
       "source": { "type": "camzone", "channel": "sea-penguin" },
       "page": "https://seaworld.com/san-diego/live-cameras/penguins",
@@ -1483,7 +1483,7 @@
     {
       "slug": "seaworld-sea-otter",
       "name": "Sea Otters",
-      "zoo": "seaworld-san-diego",
+      "site": "seaworld-san-diego",
       "animals": ["sea-otter"],
       "source": { "type": "camzone", "channel": "sea-otter" },
       "page": "https://seaworld.com/san-diego/live-cameras/sea-otters",
@@ -1494,7 +1494,7 @@
     {
       "slug": "lincoln-park-lion",
       "name": "African Lions",
-      "zoo": "lincoln-park",
+      "site": "lincoln-park",
       "animals": ["lion"],
       "source": { "type": "twitch", "channel": "zoolifelions" },
       "page": "https://www.lpzoo.org/live-cams/",
@@ -1506,7 +1506,7 @@
     {
       "slug": "marwell-flamingo",
       "name": "Flamingos",
-      "zoo": "marwell",
+      "site": "marwell",
       "animals": ["flamingo"],
       "source": { "type": "hls", "url": "https://stream.wildlifestreaming.io:8443/Marwell/marwell_flamingo.stream/playlist.m3u8" },
       "page": "https://www.marwell.org.uk/keep-in-touch/webcams/",
@@ -1518,7 +1518,7 @@
     {
       "slug": "monterey-sea-otters",
       "name": "Sea Otters",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["sea-otter"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/sea-otter-cam",
       "enabled": false,
@@ -1530,7 +1530,7 @@
     {
       "slug": "monterey-penguins",
       "name": "African Penguins",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["penguin"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/penguin-cam",
       "enabled": false,
@@ -1542,7 +1542,7 @@
     {
       "slug": "monterey-jellies",
       "name": "Jellies (sea nettles)",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["jelly"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/jelly-cam",
       "enabled": false,
@@ -1554,7 +1554,7 @@
     {
       "slug": "monterey-moon-jellies",
       "name": "Moon Jellies",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["jelly"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/moon-jelly-cam",
       "enabled": false,
@@ -1566,7 +1566,7 @@
     {
       "slug": "monterey-kelp-forest",
       "name": "Kelp Forest",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["fish"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/kelp-forest-cam",
       "enabled": false,
@@ -1578,7 +1578,7 @@
     {
       "slug": "monterey-coral-reef",
       "name": "Coral Reef",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["fish"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/coral-reef-cam",
       "enabled": false,
@@ -1590,7 +1590,7 @@
     {
       "slug": "monterey-sharks",
       "name": "Sharks",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["shark"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/shark-cam",
       "enabled": false,
@@ -1602,7 +1602,7 @@
     {
       "slug": "monterey-open-sea",
       "name": "Open Sea",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["fish", "shark", "sea-turtle"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/open-sea-cam",
       "enabled": false,
@@ -1614,7 +1614,7 @@
     {
       "slug": "monterey-aviary",
       "name": "Aviary",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["bird"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/aviary-cam",
       "enabled": false,
@@ -1626,7 +1626,7 @@
     {
       "slug": "monterey-spider-crabs",
       "name": "Spider Crabs",
-      "zoo": "monterey-bay",
+      "site": "monterey-bay",
       "animals": ["spider-crab"],
       "page": "https://www.montereybayaquarium.org/cams-videos/live-cams/spider-crab-cam",
       "enabled": false,
@@ -1638,7 +1638,7 @@
     {
       "slug": "aop-penguins",
       "name": "Magellanic Penguins",
-      "zoo": "aquarium-pacific",
+      "site": "aquarium-pacific",
       "animals": ["penguin"],
       "page": "https://www.aquariumofpacific.org/exhibits/webcams/penguin_cam_above",
       "enabled": false,
@@ -1650,7 +1650,7 @@
     {
       "slug": "aop-penguins-underwater",
       "name": "Magellanic Penguins (underwater)",
-      "zoo": "aquarium-pacific",
+      "site": "aquarium-pacific",
       "animals": ["penguin"],
       "page": "https://www.aquariumofpacific.org/exhibits/webcams/penguin_cam_below",
       "enabled": false,
@@ -1662,7 +1662,7 @@
     {
       "slug": "aop-shark-lagoon",
       "name": "Shark Lagoon",
-      "zoo": "aquarium-pacific",
+      "site": "aquarium-pacific",
       "animals": ["shark"],
       "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_shark_lagoon",
       "enabled": false,
@@ -1674,7 +1674,7 @@
     {
       "slug": "aop-tropical-reef",
       "name": "Tropical Reef",
-      "zoo": "aquarium-pacific",
+      "site": "aquarium-pacific",
       "animals": ["fish"],
       "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_tropical_reef",
       "enabled": false,
@@ -1686,7 +1686,7 @@
     {
       "slug": "aop-blue-cavern",
       "name": "Blue Cavern",
-      "zoo": "aquarium-pacific",
+      "site": "aquarium-pacific",
       "animals": ["fish"],
       "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_blue_cavern",
       "enabled": false,
@@ -1698,7 +1698,7 @@
     {
       "slug": "aop-coral-predators",
       "name": "Coral Predators",
-      "zoo": "aquarium-pacific",
+      "site": "aquarium-pacific",
       "animals": ["fish"],
       "page": "https://www.aquariumofpacific.org/exhibits/webcams/webcam_sc_exhibit",
       "enabled": false,
@@ -1710,7 +1710,7 @@
     {
       "slug": "seattle-sea-otters",
       "name": "Sea Otters",
-      "zoo": "seattle-aquarium",
+      "site": "seattle-aquarium",
       "animals": ["sea-otter"],
       "page": "https://www.seattleaquarium.org/animals/live-cams/",
       "enabled": false,
@@ -1722,7 +1722,7 @@
     {
       "slug": "stl-penguins-puffins",
       "name": "Penguin & Puffin Coast",
-      "zoo": "saint-louis",
+      "site": "saint-louis",
       "animals": ["penguin", "puffin"],
       "page": "https://stlzoo.org/animals/live-animal-webcams",
       "enabled": false,
@@ -1733,7 +1733,7 @@
     {
       "slug": "stl-rotating",
       "name": "Polar bears, grizzlies or sea lions (changes daily)",
-      "zoo": "saint-louis",
+      "site": "saint-louis",
       "animals": ["polar-bear", "grizzly-bear", "sea-lion"],
       "page": "https://stlzoo.org/animals/live-animal-webcams",
       "enabled": false,
@@ -1745,7 +1745,7 @@
     {
       "slug": "miami-meerkats",
       "name": "MeerKam",
-      "zoo": "zoo-miami",
+      "site": "zoo-miami",
       "animals": ["meerkat"],
       "page": "https://www.zoomiami.org/meerkat-live-cam",
       "enabled": false,
@@ -1756,7 +1756,7 @@
     {
       "slug": "miami-flamingos",
       "name": "Flamingo Cam",
-      "zoo": "zoo-miami",
+      "site": "zoo-miami",
       "animals": ["flamingo"],
       "page": "https://www.zoomiami.org/flamingo-cam",
       "enabled": false,
@@ -1767,7 +1767,7 @@
     {
       "slug": "great-plains-black-bears",
       "name": "Black Bears",
-      "zoo": "great-plains",
+      "site": "great-plains",
       "animals": ["black-bear"],
       "page": "https://www.greatzoo.org/livecams/",
       "enabled": false,
@@ -1778,7 +1778,7 @@
     {
       "slug": "great-plains-brown-bears",
       "name": "Coastal Brown Bears",
-      "zoo": "great-plains",
+      "site": "great-plains",
       "animals": ["brown-bear"],
       "page": "https://www.greatzoo.org/livecams/",
       "enabled": false,
@@ -1789,7 +1789,7 @@
     {
       "slug": "lincoln-park-macaques",
       "name": "Japanese Macaques",
-      "zoo": "lincoln-park",
+      "site": "lincoln-park",
       "animals": ["japanese-macaque"],
       "page": "https://www.lpzoo.org/live-cams/",
       "enabled": false,
@@ -1800,7 +1800,7 @@
     {
       "slug": "lincoln-park-iguanas",
       "name": "Jamaican Iguanas",
-      "zoo": "lincoln-park",
+      "site": "lincoln-park",
       "animals": ["jamaican-iguana"],
       "page": "https://www.lpzoo.org/live-cams/",
       "enabled": false,
@@ -1811,7 +1811,7 @@
     {
       "slug": "lincoln-park-free-flight",
       "name": "Free Flight (McCormick Bird House)",
-      "zoo": "lincoln-park",
+      "site": "lincoln-park",
       "animals": ["bird"],
       "page": "https://www.lpzoo.org/live-cams/",
       "enabled": false,
@@ -1822,7 +1822,7 @@
     {
       "slug": "buttonwood-red-pandas",
       "name": "Red Pandas",
-      "zoo": "buttonwood",
+      "site": "buttonwood",
       "animals": ["red-panda"],
       "page": "https://www.bpzoo.org/animals/red-panda-cam/",
       "enabled": false,
@@ -1833,7 +1833,7 @@
     {
       "slug": "georgia-ocean-voyager",
       "name": "Ocean Voyager",
-      "zoo": "georgia-aquarium",
+      "site": "georgia-aquarium",
       "animals": ["shark", "fish"],
       "page": "https://www.georgiaaquarium.org/webcam/",
       "enabled": false,
@@ -1844,7 +1844,7 @@
     {
       "slug": "tennessee-secret-reef",
       "name": "Secret Reef",
-      "zoo": "tennessee-aquarium",
+      "site": "tennessee-aquarium",
       "animals": ["shark", "fish"],
       "page": "https://tnaqua.org/explore/live-cams/",
       "enabled": false,
@@ -1855,7 +1855,7 @@
     {
       "slug": "tennessee-lake-sturgeon",
       "name": "Lake Sturgeon",
-      "zoo": "tennessee-aquarium",
+      "site": "tennessee-aquarium",
       "animals": ["fish"],
       "page": "https://tnaqua.org/explore/live-cams/",
       "enabled": false,
@@ -1866,7 +1866,7 @@
     {
       "slug": "toledo-aquarium-reef",
       "name": "Pacific Reef (Aquarium)",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["fish"],
       "page": "https://www.toledozoo.org/live",
       "enabled": false,
@@ -1877,7 +1877,7 @@
     {
       "slug": "neaq-giant-ocean-tank",
       "name": "Giant Ocean Tank",
-      "zoo": "new-england-aquarium",
+      "site": "new-england-aquarium",
       "animals": ["fish", "shark", "sea-turtle"],
       "page": "https://www.ozolio.com/explore/KSZV00001A6F",
       "enabled": false,
@@ -1888,7 +1888,7 @@
     {
       "slug": "toledo-sea-lions",
       "name": "Seals and Sea Lions (underwater)",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["sea-lion", "seal"],
       "page": "https://www.toledozoo.org/live",
       "enabled": false,
@@ -1899,7 +1899,7 @@
     {
       "slug": "toledo-africa",
       "name": "Africa! Savanna",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["giraffe", "zebra", "ostrich"],
       "page": "https://www.toledozoo.org/live",
       "enabled": false,
@@ -1910,7 +1910,7 @@
     {
       "slug": "toledo-river-otters",
       "name": "American River Otters",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["river-otter"],
       "page": "https://www.toledozoo.org/live",
       "enabled": false,
@@ -1921,7 +1921,7 @@
     {
       "slug": "toledo-red-pandas",
       "name": "Red Pandas (Primate Forest)",
-      "zoo": "toledo",
+      "site": "toledo",
       "animals": ["red-panda"],
       "page": "https://www.toledozoo.org/live",
       "enabled": false,

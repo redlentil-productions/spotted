@@ -2,12 +2,12 @@
 declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 
-$zs = site_zoos() ?: zoos();
+$zs = listed_sites() ?: sites();
 $detection = cams_config()['detection'] ?? [];
 $cooldown = (int)($detection['cooldown_min'] ?? 45);
 $frames = (int)($detection['burst_frames'] ?? 3);
-$zooLinks = implode(', ', array_map(
-    fn($z) => '<a href="' . h($z['cams_page'] ?? $z['site'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>',
+$siteLinks = implode(', ', array_map(
+    fn($z) => '<a href="' . h($z['cams_page'] ?? $z['website'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>',
     $zs
 ));
 
@@ -18,13 +18,13 @@ page_header('About Spotted');
   <p class="lede">Zoo cams are wonderful, but the animals spend a lot of the day asleep or out of view. Spotted watches the cams
     for you and sends an email when something is moving, so you can tune in while they're up and about.</p>
   <p>It's an unofficial fan project, built for fun and not for profit. It isn't affiliated with or endorsed by any zoo.
-    Right now it watches the public cams of <?= $zooLinks ?>.</p>
+    Right now it watches the public cams of <?= $siteLinks ?>.</p>
 
   <h2 id="how">How it works</h2>
   <ol>
-    <li><strong>Looking.</strong> Every five minutes, during each zoo's camera hours only, a small program takes
+    <li><strong>Looking.</strong> Every five minutes, during each site's camera hours only, a small program takes
       <?= $frames ?> still snapshots from each cam, about a minute apart. It uses the same public images anyone sees on
-      the zoo's own cam page.</li>
+      the cam's own page.</li>
     <li><strong>Spotting.</strong> It compares the snapshots to find what changed between them. It ignores parts of the
       picture that always move, such as trees, water or an on-screen clock, and allows for clouds and changing light.
       No AI is involved: it's simple picture comparison, so it's sometimes fooled by a keeper, a bird or a shadow.</li>
@@ -86,7 +86,7 @@ page_header('About Spotted');
 
   <h2 id="support">Love the animals?</h2>
   <p>The real work is done by the zoos and their keepers. If you enjoy the cams, please visit or support them:
-    <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['site'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>', $zs)) ?>.</p>
+    <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['website'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>', $zs)) ?>.</p>
   <p><a href="./">&larr; Back to the cams</a></p>
 </article>
 <?php page_footer();
