@@ -30,8 +30,9 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 .tag { margin: 0.25rem 0 0; color: var(--muted); font-size: 1.1rem; }
 .intro { background: var(--tint); border-radius: 10px; padding: 1rem 1.5rem; margin: 0.5rem 0 1rem; }
 .intro p { max-width: var(--text-width); margin: 0; }
-.intro p + p { margin-top: 0.6rem; }
-/* On wide screens, one column per paragraph: they're short enough to read side by side. */
+.intro-cols { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--line); }
+.intro-cols p + p { margin-top: 0.6rem; }
+/* On wide screens, one column per tag, side by side under the wider intro paragraph. */
 @media (min-width: 800px) {
   .intro-cols:has(p + p) { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
   .intro-cols p + p { margin-top: 0; }
@@ -39,6 +40,7 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 /* The "No alerts" tag from cams without alerts, inline in text. */
 .pill-tag { display: inline-block; vertical-align: 0.1em; padding: 0 0.5rem; border-radius: 999px; background: #1f2a22; color: #f6f1e7; font-size: 0.75rem; font-weight: 600; line-height: 1.5; }
 .intro .badge { vertical-align: 0.1em; }
+.intro-cols .badge, .intro-cols .pill-tag { margin-right: 0.2rem; }
 h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .flash { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 0.75rem 1rem; border-radius: 6px; }
 

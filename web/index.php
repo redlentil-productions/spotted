@@ -147,18 +147,23 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
 ?>
 <section class="intro" aria-labelledby="how-heading">
   <h2 id="how-heading">How it works</h2>
-  <div class="intro-cols">
   <p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
   in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
   It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
-  <?php if ($hasCalibrating): ?>Cams marked <span class="badge">Calibrating</span> are new: their sightings show here, but they won’t send alerts
-  until we’ve taught them what to ignore.<?php endif; ?> <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
-  <?php if ($hasFeeds): ?>
-  <p>Cams marked <span class="pill-tag">No alerts</span> are ones Spotted can’t check. Most are on YouTube, which blocks
-  automated checks. Others play only on the zoo’s own site or on EarthCam, need a Zoolife sign-in, or never stop moving,
-  like fish tanks. You can still watch them from here.</p>
-  <?php endif; ?>
+  <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+  <?php if ($hasCalibrating || $hasFeeds): ?>
+  <div class="intro-cols">
+    <?php if ($hasCalibrating): ?>
+    <p><span class="badge">Calibrating</span> These cams are new. Their sightings show here, but they won’t send alerts
+    until we’ve taught them what to ignore.</p>
+    <?php endif; ?>
+    <?php if ($hasFeeds): ?>
+    <p><span class="pill-tag">No alerts</span> Spotted can’t check these cams. Most are on YouTube, which blocks
+    automated checks. Others play only on the zoo’s own site or on EarthCam, need a Zoolife sign-in, or never stop
+    moving, like fish tanks. You can still watch them from here.</p>
+    <?php endif; ?>
   </div>
+  <?php endif; ?>
 </section>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
