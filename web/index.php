@@ -191,11 +191,12 @@ page_header(count($zoos) === 1 ? 'Spotted: ' . reset($zoos)['short_name'] . ' ca
           <article class="cam feed" data-cam="<?= h($slug) ?>"<?= isset($cams[$slug]) ? '' : ' hidden' ?>>
             <?php if ($embed = youtube_embed_url($cam)): ?>
             <div class="feed-tile" data-player>
-              <a class="play" href="<?= h($cam['page']) ?>" target="_blank" rel="noopener" data-embed="<?= h($embed) ?>" data-title="<?= h($cam['name'] . ', ' . ($z['short_name'] ?? $z['name'] ?? '')) ?>"><?= $play ?><span>Play here</span><span class="sr"> <?= h($cam['name']) ?></span></a>
-              <span class="from">Loads YouTube’s player</span><span class="tag">No alerts</span>
+              <a class="play" href="<?= h($cam['page']) ?>" target="_blank" rel="noopener" data-embed="<?= h($embed) ?>" data-title="<?= h($cam['name'] . ', ' . ($z['short_name'] ?? $z['name'] ?? '')) ?>"><?= $play ?><span class="label">Play here</span><span class="sr"> <?= h($cam['name']) ?></span><span class="from">Loads YouTube’s player</span></a>
+              <span class="tag">No alerts</span>
             </div>
             <?php else: ?>
-            <div class="feed-tile"><?= $play ?><span>Plays on <?= h($via['host']) ?></span><span class="tag">No alerts</span></div>
+            <?php /* The whole tile opens the cam, like a photo. It's the same link as "Watch on …" below, so it's skipped by keyboard and screen readers. */ ?>
+            <a class="feed-tile" href="<?= h($cam['page']) ?>" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><?= $play ?><span class="label">Plays on <?= h($via['host']) ?></span><span class="tag">No alerts</span></a>
             <?php endif; ?>
             <div class="body">
               <h3><?= h($cam['name']) ?></h3>
