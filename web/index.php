@@ -159,7 +159,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
       <p>Use the search box and filter tabs below to find the camera feeds you want to watch. You can also
       <a href="#signup">sign up to receive alerts</a> by entering your email. We only use it for alerts and never share
       it, and every email has a one-click unsubscribe link.</p>
-      <p><a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+      <p><a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a></p>
     </div>
     <figure class="intro-example">
       <img src="example-sighting.jpg" width="640" height="360" alt="A sighting: a yellow box drawn around a red panda on top of its climbing tower">
