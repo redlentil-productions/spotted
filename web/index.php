@@ -169,7 +169,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     <div class="intro-cols">
       <?php if ($hasFeeds): ?>
       <p>Camera feeds marked <span class="pill-tag">No alerts</span> never send alert emails. They’re on YouTube or other sites
-      we can’t check. You can still watch them.</p>
+      we can’t check. You can click to watch them.</p>
       <?php endif; ?>
       <?php if ($hasCalibrating): ?>
       <p>Camera feeds marked <span class="badge">Calibrating</span> are new. Their sightings show here, but no alert emails
