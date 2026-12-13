@@ -94,7 +94,7 @@ added once their Ozolio IDs are looked up.
 | Bronx Zoo JungleWorld, Sea Bird Aviary, Treetop | Offline when checked; JungleWorld and Treetop have no single animal. |
 | Grouse Mountain Lower Pond, Outpost | Lower Pond's poster was months old; Outpost is a scenery cam. |
 | Oakland Zoo mountain lion cub rescue (`NNTE000013DA`) | Offline. |
-| BC SPCA Wild ARC rehab cams, humane society cat rooms, falcon and heron nests | Not zoos. |
+| BC SPCA Wild ARC rehab cams, humane society cat rooms, falcon and heron nests | Not zoos. State wildlife agency cams are noted below for later. |
 | Zoo Miami (flamingos, meerkats) | EarthCam, whose terms restrict reusing its streams. |
 | Toronto Zoo, Great Plains Zoo, Lincoln Park Zoo's other cams | Zoolife: sign-in required. |
 | Monterey Bay Aquarium, Aquarium of the Pacific, Seattle Aquarium, Oregon Zoo, Saint Louis Zoo | YouTube, which Spotted doesn't support. |
@@ -106,3 +106,32 @@ added once their Ozolio IDs are looked up.
 | San Diego Zoo red pandas | Pre-recorded. |
 | Buttonwood Park Zoo | IPCamLive with a domain lock. |
 | Mexican zoos | No public cams found. |
+
+## For later: state wildlife agency cams
+
+Not added. They aren't zoos, and the site only knows about zoos. If `zoos` is renamed to something broader
+(such as "sites"), agencies and other non-zoo cams could be listed too. Whether they would need detection
+settings or `ignore` areas at all is undecided.
+
+**Pennsylvania Game Commission** ([wildlife cams page](https://www.pa.gov/agencies/pgc/wildlife/wildlife-viewing/wildlife-cams.html)),
+streamed by HDOnTap. Checked Dec 12, 2026, at night:
+
+| Cam | HDOnTap page | Snapshot name | Notes |
+| --- | --- | --- | --- |
+| Farm Country bald eagles (Lancaster County) | `stream/795150` | `hdontap_lancaster-eagles_ptz-cam-HDOT-multicam` | Worked: 500×281, refreshed about every 2.5 minutes. A second camera's snapshot (`…_4k-cam-HDOT-multicam`) timed out. |
+| Hanover bald eagles (near Codorus State Park) | `stream/204942` | `hdontap_hanover-eagles_upper-ptz-cam-HDOT-multicam` | Worked (upper camera). The main nest camera (`hdontap_hanover-eagles_pov_video`) had no snapshot that loaded. |
+| Snow geese (Middle Creek) | `stream/387619` | `pagc_snow-geese_ptz-CUST` | Worked: 640×360. |
+| Elk | `stream/228253` | — | No stream on the page when checked; the page says the season began Aug 1 with no end date set. |
+
+- Snapshots: `https://portal.hdontap.com/snapshot/<name>`. The name is in the stream page's player settings
+  (`previewImg`, or `previews` for multi-camera pages). `portal.hdontap.com/robots.txt` disallows everything
+  except `/snapshot/`. They refresh more slowly than a burst, so a source would need `slow = True` (like Twitch).
+- Each page also has a full-resolution HLS URL on `live.hdontap.com`, but its token expires 12 hours after the
+  page loads, so it would have to be re-read from the page each run. That host isn't on the dev allowlist.
+- Images carry a burned-in "LIVE" badge and a timestamp that changes every frame. The cams run 24 hours, in
+  night vision (no color) after dark, and the eagle nests are active from about December to July.
+- HDOnTap offers a public embed page for each stream (`…/embed/`); no domain lock was seen. Their terms of
+  service weren't found.
+
+**Minnesota DNR** runs a seasonal EagleCam and FalconCam on its own site and YouTube. Not checked:
+`dnr.state.mn.us` redirects to `www.dnr.state.mn.us`, which isn't on the dev allowlist.
