@@ -167,8 +167,8 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     until we’ve taught them what to ignore.</p>
     <?php endif; ?>
     <?php if ($hasFeeds): ?>
-    <p><span class="pill-tag">No alerts</span> Spotted can’t check these cams: they’re on YouTube or EarthCam, locked to
-    the zoo’s site, need a sign-in, or never stop moving. You can still watch them here.</p>
+    <p><span class="pill-tag">No alerts</span> These cams play on YouTube or other sites Spotted can’t check, or never
+    stop moving. You can still watch them.</p>
     <?php endif; ?>
   </div>
   <?php endif; ?>
