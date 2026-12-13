@@ -167,9 +167,8 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
     until we’ve taught them what to ignore.</p>
     <?php endif; ?>
     <?php if ($hasFeeds): ?>
-    <p><span class="pill-tag">No alerts</span> Spotted can’t check these cams. Most are on YouTube, which blocks
-    automated checks. Others play only on the zoo’s own site or on EarthCam, need a Zoolife sign-in, or never stop
-    moving, like fish tanks. You can still watch them from here.</p>
+    <p><span class="pill-tag">No alerts</span> Spotted can’t check these cams: they’re on YouTube or EarthCam, locked to
+    the zoo’s site, need a sign-in, or never stop moving. You can still watch them here.</p>
     <?php endif; ?>
   </div>
   <?php endif; ?>
