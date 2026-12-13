@@ -53,13 +53,15 @@ $link = function (array $rules, string $tab = 'cams') use ($hide): string {
     return './' . ($parts ? '?' . implode('&', $parts) : '');
 };
 
-// Every listed cam is on the page, grouped by zoo, with the cams without alerts after the others;
-// the ones the filter leaves out are hidden, so the filter can change in the browser without reloading.
-$zooOrder = array_flip(array_keys(zoos()));
-$camOrder = array_flip(array_keys($listed));
+// Every listed cam is on the page, A–Z by cam name (cams without alerts mixed in), and cams with the same name
+// by zoo, ignoring a leading "The". "Cam 2" sorts before "cam 10". The ones the filter leaves out are hidden,
+// so the filter can change in the browser without reloading.
+$zooSortName = function (array $cam): string {
+    $z = zoos()[$cam['zoo']] ?? [];
+    return preg_replace('/^the\s+/i', '', (string)($z['short_name'] ?? $z['name'] ?? ''));
+};
 $allCams = $listed;
-$sortKey = fn($slug) => [cam_has_alerts($listed[$slug]) ? 0 : 1, $zooOrder[$listed[$slug]['zoo']] ?? 0, $camOrder[$slug]];
-uksort($allCams, fn($a, $b) => $sortKey($a) <=> $sortKey($b));
+uasort($allCams, fn($a, $b) => strnatcasecmp($a['name'], $b['name']) ?: strnatcasecmp($zooSortName($a), $zooSortName($b)));
 
 // Each zoo's and animal's count is the cams it would show alongside the visitor's other picks.
 $without = fn(string $kind) => array_values(array_filter($filter, fn($r) => $r[0] !== $kind));
