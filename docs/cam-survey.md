@@ -79,11 +79,15 @@ in `cams.json`). Visitors can hide them. They start on trial, so for now only `/
 | Great Plains Zoo | black bears, coastal brown bears | Zoolife |
 | Lincoln Park Zoo | Japanese macaques, Jamaican iguanas, Free Flight (bird house) | Zoolife. Its lions are watched through Twitch. |
 | Buttonwood Park Zoo | red pandas | IPCamLive locked to the zoo's site. The cam page didn't load when checked. |
-| Georgia Aquarium, Tennessee Aquarium | Ocean Voyager; Secret Reef, Lake Sturgeon | Fish tanks: always moving |
+| Georgia Aquarium, Tennessee Aquarium, Toledo Zoo, New England Aquarium | Ocean Voyager; Secret Reef, Lake Sturgeon; Pacific Reef (`EMB_YQCM0000134E`); Giant Ocean Tank (`CID_KSZV00001A6F`) | Fish tanks: always moving |
 
 Not listed: Oregon Zoo (no live cams now, only YouTube playlists) and Toronto Zoo (its site was down when
-checked; its cams are on Zoolife). Toledo, New England Aquarium and New York Aquarium fish tanks could be
-added once their Ozolio IDs are looked up.
+checked; its cams are on Zoolife). New York Aquarium's fish tank (Canyon's Edge) could be added once its Ozolio ID is looked up.
+
+Toledo Zoo's own cam page (toledozoo.org/live) has Ozolio embeds that aren't in Spotted yet and could be
+watched for alerts: sea lions and seals (`EMB_WPES0000133A`), Ziems Conservatory (`EMB_HDNF00001358`),
+Africa! (`EMB_PSOU00001362`), river otters (`EMB_MTUV000012FE`) and red pandas (`EMB_ZEQP00001330`).
+`EMB_ELQU0000135D` is the brown bears, already watched as `CID_PUPL0000198E`.
 
 ## Left out
 

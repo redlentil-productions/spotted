@@ -1848,6 +1848,28 @@
       "alerts": false,
       "via": "busy",
       "trial": true
+    },
+    {
+      "slug": "toledo-aquarium-reef",
+      "name": "Pacific Reef (Aquarium)",
+      "zoo": "toledo",
+      "animals": ["fish"],
+      "page": "https://www.toledozoo.org/live",
+      "enabled": false,
+      "alerts": false,
+      "via": "busy",
+      "trial": true
+    },
+    {
+      "slug": "neaq-giant-ocean-tank",
+      "name": "Giant Ocean Tank",
+      "zoo": "new-england-aquarium",
+      "animals": ["fish", "shark", "sea-turtle"],
+      "page": "https://www.ozolio.com/explore/KSZV00001A6F",
+      "enabled": false,
+      "alerts": false,
+      "via": "busy",
+      "trial": true
     }
   ],
   "detection": {
