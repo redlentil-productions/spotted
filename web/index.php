@@ -145,11 +145,14 @@ $lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill
 
 page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
 ?>
-<div class="intro"><p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
+<section class="intro" aria-labelledby="how-heading">
+  <h2 id="how-heading">How it works</h2>
+  <p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
   in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
   It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
   <?php if ($hasCalibrating): ?>Cams marked <span class="badge">Calibrating</span> are new: their sightings show here, but they won’t send alerts
-  until we’ve taught them what to ignore.<?php endif; ?> <a href="about.php#how">How it works</a></p></div>
+  until we’ve taught them what to ignore.<?php endif; ?> <a href="about.php#how">Read more<span class="sr"> about how it works</span></a></p>
+</section>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
 <?php endif; ?>
