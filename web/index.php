@@ -159,7 +159,6 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
       <p>Use the search box and filter tabs below to find the camera feeds you want to watch. You can also
       <a href="#signup">sign up to receive alerts</a> by entering your email. We only use it for alerts and never share
       it, and every email has a one-click unsubscribe link.</p>
-      <p><a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a></p>
     </div>
     <figure class="intro-example">
       <img src="example-sighting.jpg" width="640" height="360" alt="A sighting: a yellow box drawn around a red panda on top of its climbing tower">
@@ -177,6 +176,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
       <?php endif; ?>
     </div>
     <?php endif; ?>
+    <p class="intro-links"><a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a></p>
   </div>
 </details>
 <?php if (isset($messages[$flash])): ?>
@@ -245,8 +245,9 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
             <?php else: ?>
               <div class="placeholder"><?= $cam['enabled'] ? 'No sightings yet' : 'Camera feed not live yet' ?></div>
             <?php endif; ?>
+            <?php if (cam_calibrating($cam)): ?><span class="badge on-img" title="New cam: sightings are shown, but no alerts are sent until it’s tuned">Calibrating</span><?php endif; ?>
             <div class="body">
-              <h3><?= h($cam['name']) ?><?php if (cam_calibrating($cam)): ?> <span class="badge" title="New cam: sightings are shown, but no alerts are sent until it’s tuned">Calibrating</span><?php endif; ?></h3>
+              <h3><?= h($cam['name']) ?></h3>
               <p class="meta">
                 <?php if (count($sites) > 1 && $z): ?><?= h($z['short_name'] ?? $z['name']) ?> · <?php endif; ?>
                 <?php if (!$cam['enabled']): ?><?= h($cam['note'] ?? 'Not being watched right now.') ?>

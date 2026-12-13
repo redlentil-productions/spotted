@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SPOTTED_VERSION = '1.26';
+const SPOTTED_VERSION = '1.27';
 
 /** Where the source code is published, as the AGPL asks: linked from every page. */
 const SPOTTED_SOURCE_URL = 'https://github.com/redlentil-productions/spotted';
@@ -584,11 +584,11 @@ function page_footer(): void {
     ?></main>
 <footer>
 <?php $zs = listed_sites() ?: sites(); ?>
-<p>Spotted is an unofficial fan project and is not affiliated with <?= h(list_words(array_column($zs, 'name'))) ?>.
+<p>Spotted is an unofficial fan project and is not affiliated with <?= h(list_words(array_column($zs, 'name'))) ?>.</p>
 <?php $watched = array_column(alert_cams(listed_cams()), 'site'); $iz = array_filter($zs, fn($z) => in_array($z['slug'], $watched, true)) ?: $zs; ?>
-Camera images come from public cams at
-<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['website'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $iz)) ?>.
-Love the animals? Visit or support the places that care for them:
+<p>Camera images come from public cams at
+<?= implode(', ', array_map(fn($z) => '<a href="' . h($z['cams_page'] ?? $z['website'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $iz)) ?>.</p>
+<p>Love the animals? Visit or support the places that care for them:
 <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['website'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['short_name'] ?? $z['name']) . '</a>', $zs)) ?>.</p>
 <p>&copy; 2026 <a href="https://lentil.red/" target="_blank" rel="noopener">Red Lentil Productions</a> · <a href="about.php">About Spotted</a> · <a href="about.php#safe">Privacy and safety</a> ·
 Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>:

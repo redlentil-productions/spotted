@@ -40,16 +40,18 @@ main, .top, footer { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 .intro summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 /* The intro paragraphs with an example sighting to the right, then a column for each cam tag across the
    whole panel. Narrow screens stack them: paragraphs, example, tags. */
-.intro-main { display: grid; grid-template-areas: "lead" "example" "cols"; gap: 1rem; }
+.intro-main { display: grid; grid-template-areas: "lead" "example" "cols" "links"; gap: 1rem; }
 .intro-lead { grid-area: lead; }
 .intro-lead p + p { margin-top: 0.6rem; }
 .intro-example { grid-area: example; margin: 0; max-width: 24rem; }
 .intro-example img { display: block; width: 100%; height: auto; border-radius: 6px; }
-.intro-cols { grid-area: cols; padding-top: 0.85rem; border-top: 1px solid var(--line); }
+.intro-cols, .intro-links { padding-top: 0.85rem; border-top: 1px solid var(--line); }
+.intro-cols { grid-area: cols; }
+.intro p.intro-links { grid-area: links; max-width: none; }
 .intro p { max-width: var(--text-width); margin: 0; }
 .intro-cols p + p { margin-top: 0.6rem; }
 @media (min-width: 800px) {
-  .intro-main { grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); grid-template-areas: "lead example" "cols cols"; column-gap: 2.5rem; align-items: start; }
+  .intro-main { grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); grid-template-areas: "lead example" "cols cols" "links links"; column-gap: 2.5rem; align-items: start; }
   .intro-example { max-width: none; }
   .intro-cols:has(p + p) { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
   .intro-cols p + p { margin-top: 0; }
@@ -152,12 +154,11 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   .cams { grid-template-columns: 1fr; }
 }
 .cam h3 { margin: 0 0 0.25rem; font-size: 1.1rem; }
-/* The Calibrating badge sits at the right edge, level with the cam's name. */
-.cam h3:has(.badge) { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.cam h3 .badge { flex: none; }
 .badge { display: inline-block; vertical-align: middle; font-size: 0.75rem; font-weight: 600;
   padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px dashed var(--accent); color: var(--accent); }
-.cam.calibrating { border-style: dashed; }
+.cam.calibrating { border-style: dashed; position: relative; }
+/* On a calibrating cam the badge sits on the image's top-left corner, where "No alerts" sits on the others. */
+.badge.on-img { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 1; pointer-events: none; padding: 0.1rem 0.55rem; background: var(--card); }
 /* Cams without alerts: links to feeds Spotted can't watch (YouTube, sign-ins, locked players, fish tanks). */
 .feed-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
   aspect-ratio: 16 / 9; background: #e4ece6; color: #2f5d46; font-size: 0.85rem; font-weight: 600; }
