@@ -50,7 +50,12 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 
 - The Hostinger connector can't run SQL. To look at data, get a sign-in link with
   `hosting_databases_phpmyadmin-link` (database list: `hosting_databases_list`) and give it to the user.
-- The PHP avoids PHP 8-only features (`match`, `str_contains`): the server's PHP version hasn't been checked.
+- The server runs PHP 8.3 with GD (checked Dec 13, 2026). The code still avoids PHP 8-only features (`match`,
+  `str_contains`), so it also runs on older PHP locally.
+- Alert emails are built in `private/mail.php`: plain text plus HTML, with the snapshot shrunk to 960px (about
+  70–100 KB) and embedded in the email. To try an email change on the server, upload `private/mail.php` first (the
+  old `lib.php` doesn't load it) and run a one-off script that sends to the user only and deletes itself afterward
+  (`@unlink(__FILE__)`): the connector can't delete single files.
 
 ## What a session can and can't reach
 
