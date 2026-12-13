@@ -147,6 +147,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
 ?>
 <section class="intro" aria-labelledby="how-heading">
   <h2 id="how-heading">How it works</h2>
+  <div class="intro-cols">
   <p>Every five minutes, Spotted compares a few snapshots from each cam. When something moves on two checks
   in a row, it posts the picture here with a box around each spot that changed and emails the cam’s followers.
   It looks for movement, not animals, so a box sometimes lands on a keeper, a shadow or a swaying branch.
@@ -157,6 +158,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
   automated checks. Others play only on the zoo’s own site or on EarthCam, need a Zoolife sign-in, or never stop moving,
   like fish tanks. You can still watch them from here.</p>
   <?php endif; ?>
+  </div>
 </section>
 <?php if (isset($messages[$flash])): ?>
 <p class="flash"><?= h($messages[$flash]) ?></p>
