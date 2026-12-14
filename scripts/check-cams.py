@@ -84,6 +84,8 @@ def check(cfg: dict) -> list[str]:
                 errors.append(f"cam {s!r}: youtube_channel must be a channel id (UC…)")
             if not str(c.get("page", "")).startswith("https://"):
                 errors.append(f"cam {s!r}: a cam without alerts needs an https page to link to")
+        if c.get("hidden") and c.get("enabled"):
+            errors.append(f"cam {s!r}: a hidden cam can't be enabled")
         if c.get("enabled"):
             errors.extend(f"cam {s!r}: {p}" for p in source_problems(c.get("source")))
 

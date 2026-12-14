@@ -40,9 +40,13 @@ function cams_config(): array {
     return $data;
 }
 
-/** Cams shown on the site: all of them, calibrating ones (still being tuned, so no alerts yet) included. */
+/**
+ * Cams shown on the site: calibrating ones (still being tuned, so no alerts yet) included, but not those
+ * with "hidden": true (turned off because their feed is frozen or offline). Sites and animals with only
+ * hidden cams aren't listed either.
+ */
 function listed_cams(): array {
-    return cams();
+    return array_filter(cams(), function ($c) { return empty($c['hidden']); });
 }
 
 /**

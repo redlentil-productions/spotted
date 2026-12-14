@@ -62,7 +62,7 @@ Notes on these:
 - Several cams were offline or dark when first checked in the evening (Bronx gorillas cam 2,
   Louisville ferrets, Tennessee otters, most Maryland and Sedgwick cams). The watcher skips them while
   they're off.
-- **Turned off on Dec 14** after the first runs (`"enabled": false`, with a note on the site):
+- **Turned off and hidden on Dec 14** after the first runs (`"enabled": false`, `"hidden": true`):
   - Images frozen in every run: Pittsburgh cheetahs and penguins, Bronx giraffes and gorillas cam 2
     (black), Grouse Mountain habitat and yard, and the San Diego Zoo pandas.
   - Offline in every run: the Tennessee otters (stream URL 404) and, according to IPCamLive's stream

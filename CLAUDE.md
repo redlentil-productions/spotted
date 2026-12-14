@@ -113,6 +113,8 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   Deploy `api/sighting.php` before a watcher that posts trial sightings, or an old copy would email about them.
   Before removing `trial`, review a few days of detections and draw `ignore` polygons (visitor areas,
   stream overlays, water, wind-blown trees) on daytime snapshots, with a 10% grid laid over them.
+- A cam turned off because its feed is frozen or offline has `"enabled": false`, `"hidden": true` and a `note`. Hidden
+  cams, and sites or animals with only hidden cams, aren't listed on the site. To bring one back, remove all three.
 - `shadow_filter` is for outdoor cams. Leave it off for indoor cams and night-mode feeds, which have no color to
   compare.
 - Sources live in `watcher/sources.py`:
