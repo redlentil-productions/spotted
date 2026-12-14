@@ -62,6 +62,13 @@ Notes on these:
 - Several cams were offline or dark when first checked in the evening (Bronx gorillas cam 2,
   Louisville ferrets, Tennessee otters, most Maryland and Sedgwick cams). The watcher skips them while
   they're off.
+- **Turned off on Dec 14** after the first runs (`"enabled": false`, with a note on the site):
+  - Images frozen in every run: Pittsburgh cheetahs and penguins, Bronx giraffes and gorillas cam 2
+    (black), Grouse Mountain habitat and yard, and the San Diego Zoo pandas.
+  - Offline in every run: the Tennessee otters (stream URL 404) and, according to IPCamLive's stream
+    status, the Sedgwick elephants ×2 and the Maryland watering hole.
+  - The Georgia Aquarium puffin cam now never alerts (`busy`): its kelp sways in every frame.
+  - Turn a cam back on once its feed changes between runs again.
 - Camera hours are estimates from each zoo's winter opening hours. Check them against the zoos' sites.
 
 ## Listed without alerts (Dec 2026)

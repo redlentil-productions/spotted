@@ -431,7 +431,7 @@
         [[0.09, 0.73], [0.17, 0.73], [0.17, 0.84], [0.09, 0.84]]
       ],
       "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade), and the mossy log beside it (shade set off two false alerts on Dec 12).",
-      "detection": { "shadow_filter": true, "min_blob_frac": 0.0012, "min_total_frac": 0.0012 }
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0025, "min_total_frac": 0.0025 }
     },
     {
       "slug": "spider-monkey-indoor",
@@ -549,7 +549,8 @@
       "animals": ["cheetah"],
       "source": { "type": "ozolio", "id": "CID_QYIH00000A25" },
       "page": "https://www.ozolio.com/explore/QYIH00000A25",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
@@ -596,10 +597,10 @@
       "animals": ["gorilla"],
       "source": { "type": "ozolio", "id": "CID_GWOU00001303" },
       "page": "https://www.ozolio.com/explore/GWOU00001303",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
-      "ignore": [],
-      "note": "Offline (black poster) when first checked."
+      "ignore": []
     },
     {
       "slug": "bronx-sea-lion",
@@ -625,7 +626,8 @@
       "animals": ["giraffe"],
       "source": { "type": "ozolio", "id": "CID_SVHF00001871" },
       "page": "https://www.ozolio.com/explore/SVHF00001871",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
@@ -677,11 +679,11 @@
       "animals": ["grizzly-bear"],
       "source": { "type": "ozolio", "id": "CID_LCTK0000070A" },
       "page": "https://www.ozolio.com/explore/LCTK0000070A",
-      "enabled": true,
+      "enabled": false,
+      "note": "The bears hibernate from about December to April: see the den cam. This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
-      "detection": { "shadow_filter": true },
-      "note": "The bears hibernate from about December to April: see the den cam."
+      "detection": { "shadow_filter": true }
     },
     {
       "slug": "grouse-pond",
@@ -702,7 +704,8 @@
       "animals": ["grizzly-bear"],
       "source": { "type": "ozolio", "id": "CID_SGPR0000096C" },
       "page": "https://www.ozolio.com/explore/SGPR0000096C",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
@@ -807,7 +810,8 @@
       "animals": ["penguin"],
       "source": { "type": "ozolio", "id": "CID_WIXI00000B6F" },
       "page": "https://www.ozolio.com/explore/WIXI00000B6F",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": []
     },
@@ -899,7 +903,9 @@
       "animals": ["puffin"],
       "source": { "type": "ozolio", "id": "EMB_ZZKB00000796" },
       "page": "https://www.georgiaaquarium.org/webcam/puffin-cam/",
-      "enabled": true,
+      "enabled": false,
+      "alerts": false,
+      "via": "busy",
       "trial": true,
       "ignore": []
     },
@@ -1188,11 +1194,11 @@
       "animals": ["river-otter"],
       "source": { "type": "hls", "url": "https://5ad79df289937.streamlock.net/Aquarium-WebCams/Otters.stream/playlist.m3u8" },
       "page": "https://tnaqua.org/livestream/river-otter-falls/",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed has been offline since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
-      "detection": { "shadow_filter": true },
-      "note": "Stream was off (404) when first checked in the evening."
+      "detection": { "shadow_filter": true }
     },
     {
       "slug": "maryland-watering-hole",
@@ -1201,7 +1207,8 @@
       "animals": ["zebra", "ostrich"],
       "source": { "type": "ipcamlive", "alias": "5c9cde2216c24" },
       "page": "https://www.marylandzoo.org/animals/live-cams-feeds/african-watering-hole-live-cam/",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed has been offline since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
@@ -1273,7 +1280,8 @@
       "animals": ["elephant"],
       "source": { "type": "ipcamlive", "alias": "elephantnorth" },
       "page": "https://scz.org/animal-cams",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed has been offline since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
@@ -1285,7 +1293,8 @@
       "animals": ["elephant"],
       "source": { "type": "ipcamlive", "alias": "elephantsouth" },
       "page": "https://scz.org/animal-cams",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed has been offline since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
@@ -1321,7 +1330,8 @@
       "animals": ["giant-panda"],
       "source": { "type": "camzone", "channel": "zssd-panda" },
       "page": "https://zoo.sandiegozoo.org/cams/giant-panda-cam",
-      "enabled": true,
+      "enabled": false,
+      "note": "This camera feed's picture hasn't changed since at least Dec 13, so it isn't being watched for now.",
       "trial": true,
       "ignore": [],
       "detection": { "shadow_filter": true }
