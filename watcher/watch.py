@@ -270,8 +270,19 @@ def main() -> int:
             continue
 
         work = [work_frame(img, det["work_width"]) for _, img in frames]
-        mask = build_mask(work[0]["gray"].shape, cam.get("ignore", []))
-        pairs = [motion_between(work[i], work[i + 1], mask, det) for i in range(len(work) - 1)]
+        masks: dict = {}
+        pairs = []
+        for a, b in zip(work, work[1:]):
+            shape = a["gray"].shape
+            if b["gray"].shape != shape:
+                # The feed switched resolution mid-burst (a different camera or a
+                # placeholder image): the two frames can't be compared.
+                pairs.append({"changed": 0.0, "raw_changed": 0.0, "blobs": [], "shadows": [],
+                              "lighting": False, "moving": False, "resized": True})
+                continue
+            if shape not in masks:
+                masks[shape] = build_mask(shape, cam.get("ignore", []))
+            pairs.append(motion_between(a, b, masks[shape], det))
         stale = all(frames[i][0] == frames[i + 1][0] for i in range(len(frames) - 1))
         moving_pairs = [p for p in pairs if p["moving"]]
         active = bool(moving_pairs) and not stale
@@ -287,6 +298,8 @@ def main() -> int:
         status = "stale" if stale else ("moving" if active else "still")
         if any(p["lighting"] for p in pairs):
             status += " (lighting change ignored)"
+        if any(p.get("resized") for p in pairs):
+            status += " (frame size changed)"
         note = ""
         cooldown_ok = time.time() - st["last_alert"] >= det["cooldown_min"] * 60
         if active:
