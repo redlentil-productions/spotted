@@ -119,7 +119,9 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   - **ozolio:** no new code needed. Ozolio's public directory, `ozolio.com/explore/<ID>`, lists many zoo cams;
     the poster API needs the ID with a `CID_` prefix (Beardsley's embeds use `EMB_…` IDs). A black ~33 KB image
     means the cam is offline. Posters are cached for up to 15 minutes, and some stop refreshing outside zoo
-    hours (reported as `stale`, which never alerts). The directory also lists Beardsley's cams under other IDs,
+    hours (reported as `stale`, which never alerts). A cam whose poster only refreshes every few minutes is
+    `stale` in most runs: add `"slow": true` to its `source` so the watcher also compares it with the previous
+    run's image, as it does for Twitch. A cam that's `stale` in every run is frozen or offline. The directory also lists Beardsley's cams under other IDs,
     so compare snapshots before adding one that looks new.
   - **hls:** public `.m3u8` streams. One segment is downloaded per frame (Chattanooga: about 7.8 MB).
   - **twitch:** the channel's public preview image, which changes about every 5 minutes. The watcher compares it

@@ -520,7 +520,7 @@
       "name": "Gorillas",
       "site": "franklin-park-zoo",
       "animals": ["gorilla"],
-      "source": { "type": "ozolio", "id": "CID_TXOJ00000D40" },
+      "source": { "type": "ozolio", "id": "CID_TXOJ00000D40", "slow": true },
       "page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
       "enabled": true,
       "trial": true,
@@ -586,7 +586,8 @@
       "page": "https://www.ozolio.com/explore/CCHK00001308",
       "enabled": true,
       "trial": true,
-      "ignore": []
+      "ignore": [],
+      "detection": { "shadow_filter": true }
     },
     {
       "slug": "bronx-gorilla-2",
@@ -609,7 +610,12 @@
       "page": "https://www.ozolio.com/explore/QFOQ000011E6",
       "enabled": true,
       "trial": true,
-      "ignore": [],
+      "ignore": [
+        [[0.00, 0.50], [0.20, 0.59], [0.40, 0.62], [0.60, 0.60], [0.80, 0.55], [1.00, 0.47], [1.00, 1.00], [0.00, 1.00]],
+        [[0.00, 0.00], [0.13, 0.00], [0.12, 0.05], [0.00, 0.07]],
+        [[0.80, 0.00], [1.00, 0.00], [1.00, 0.07], [0.82, 0.05]]
+      ],
+      "ignore_notes": "The visitor path, railing, planting and signs below the pool wall, and the paths at the top corners. Visitors at the railing set off most trial detections.",
       "detection": { "shadow_filter": true }
     },
     {
@@ -633,7 +639,11 @@
       "page": "https://www.ozolio.com/explore/HRBY00001A5B",
       "enabled": true,
       "trial": true,
-      "ignore": [],
+      "ignore": [
+        [[0.00, 0.90], [1.00, 0.90], [1.00, 1.00], [0.00, 1.00]],
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.30], [0.00, 0.30]]
+      ],
+      "ignore_notes": "The stands along the bottom edge and the trees and walkway beyond the back wall. The audience set off most trial detections.",
       "detection": { "shadow_filter": true }
     },
     {
@@ -678,7 +688,7 @@
       "name": "Grizzly Bears (pond)",
       "site": "grouse-mountain",
       "animals": ["grizzly-bear"],
-      "source": { "type": "ozolio", "id": "CID_HQCJ000005B6" },
+      "source": { "type": "ozolio", "id": "CID_HQCJ000005B6", "slow": true },
       "page": "https://www.ozolio.com/explore/HQCJ000005B6",
       "enabled": true,
       "trial": true,
@@ -748,7 +758,7 @@
       "name": "Brown Bears (Kodiak Ridge)",
       "site": "toledo",
       "animals": ["brown-bear"],
-      "source": { "type": "ozolio", "id": "CID_PUPL0000198E" },
+      "source": { "type": "ozolio", "id": "CID_PUPL0000198E", "slow": true },
       "page": "https://www.ozolio.com/explore/PUPL0000198E",
       "enabled": true,
       "trial": true,
@@ -760,7 +770,7 @@
       "name": "Australian Lizards (Ziems Conservatory)",
       "site": "toledo",
       "animals": ["lizard"],
-      "source": { "type": "ozolio", "id": "CID_SGBI00001984" },
+      "source": { "type": "ozolio", "id": "CID_SGBI00001984", "slow": true },
       "page": "https://www.ozolio.com/explore/SGBI00001984",
       "enabled": true,
       "trial": true,
@@ -772,7 +782,7 @@
       "name": "Penguins",
       "site": "new-england-aquarium",
       "animals": ["penguin"],
-      "source": { "type": "ozolio", "id": "CID_MMVG00001A6A" },
+      "source": { "type": "ozolio", "id": "CID_MMVG00001A6A", "slow": true },
       "page": "https://www.ozolio.com/explore/MMVG00001A6A",
       "enabled": true,
       "trial": true,
@@ -854,7 +864,7 @@
       "name": "Gorillas (cam 2)",
       "site": "franklin-park-zoo",
       "animals": ["gorilla"],
-      "source": { "type": "ozolio", "id": "CID_PJRP00000C69" },
+      "source": { "type": "ozolio", "id": "CID_PJRP00000C69", "slow": true },
       "page": "https://www.zoonewengland.org/franklin-park-zoo/live-cams/",
       "enabled": true,
       "trial": true,
@@ -1456,7 +1466,12 @@
       "page": "https://sdzsafaripark.org/cams/platypus-cam",
       "enabled": true,
       "trial": true,
-      "ignore": []
+      "ignore": [
+        [[0.00, 0.08], [0.25, 0.04], [0.40, 0.08], [0.40, 0.32], [0.20, 0.38], [0.00, 0.36]],
+        [[0.57, 0.13], [0.80, 0.13], [0.80, 0.60], [0.57, 0.60]],
+        [[0.00, 0.72], [0.25, 0.72], [0.27, 1.00], [0.00, 1.00]]
+      ],
+      "ignore_notes": "The water inflow at the top left, the hanging branch and the bubbles at the bottom left, with room for the camera's two positions. The plant bed is left in."
     },
     {
       "slug": "sdsp-platypus-2",
@@ -1467,7 +1482,10 @@
       "page": "https://sdzsafaripark.org/cams/platypus-cam",
       "enabled": true,
       "trial": true,
-      "ignore": []
+      "ignore": [
+        [[0.00, 0.14], [0.11, 0.14], [0.11, 0.70], [0.00, 0.70]]
+      ],
+      "ignore_notes": "The pale shape at the left edge (a reflection on the glass, in every trial detection)."
     },
     {
       "slug": "seaworld-penguin",

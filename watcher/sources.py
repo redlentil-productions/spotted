@@ -37,11 +37,14 @@ class Source:
     # True when the image changes less often than the burst spans (a few minutes).
     # The watcher then also compares against the image kept from the previous run,
     # and a run that sees no new image leaves the cam's streak as it was.
+    # A cam can also turn it on with "slow": true in its source (some Ozolio posters
+    # only refresh every few minutes).
     slow = False
 
     def __init__(self, slug: str, conf: dict):
         self.slug = slug
         self.conf = conf
+        self.slow = bool(conf.get("slow", type(self).slow))
 
     def prepare(self) -> bool:
         """Runs once before the burst. Return False to skip the cam this run."""
