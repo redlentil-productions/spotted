@@ -59,7 +59,8 @@ function cam_calibrating(array $cam): bool {
 
 /**
  * Feeds Spotted can't watch, by their "via" in cams.json: who plays them (shown as "Plays on …"),
- * the link's words, and a short reason. Keep the keys in step with VIA in scripts/check-cams.py.
+ * the link's words, and a short reason. A cam's own "why" in cams.json replaces the reason.
+ * Keep the keys in step with VIA in scripts/check-cams.py.
  */
 const FEED_VIA = [
     'youtube' => ['host' => 'YouTube', 'action' => 'Watch on YouTube', 'why' => 'On YouTube'],
@@ -67,6 +68,7 @@ const FEED_VIA = [
     'earthcam' => ['host' => 'EarthCam', 'action' => 'Watch on EarthCam', 'why' => 'On EarthCam'],
     'zoo-site' => ['host' => 'the zoo’s site', 'action' => 'Watch on the zoo’s site', 'why' => 'Plays only on the zoo’s site'],
     'busy' => ['host' => 'the zoo’s site', 'action' => 'Watch live', 'why' => 'Always moving, so no alerts'],
+    'hdontap' => ['host' => 'HDOnTap', 'action' => 'Watch on HDOnTap', 'why' => 'Plays on HDOnTap'],
 ];
 
 /** Whether Spotted watches a cam and can alert about it. False for links to feeds it can't watch. */
@@ -555,7 +557,7 @@ function site_tagline(): string {
     $zs = listed_sites();
     return count($zs) === 1
         ? 'Alerts when the animals on the ' . reset($zs)['short_name'] . ' camera feeds are up and about.'
-        : 'Alerts when the animals on zoo camera feeds are up and about.';
+        : 'Alerts when the animals on zoo and wildlife camera feeds are up and about.';
 }
 
 function page_header(string $title): void {

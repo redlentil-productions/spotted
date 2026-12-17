@@ -336,6 +336,17 @@
       "location": "New Bedford, MA",
       "website": "https://www.bpzoo.org/",
       "cams_page": "https://www.bpzoo.org/animals/red-panda-cam/"
+    },
+    {
+      "slug": "pa-game-commission",
+      "name": "Pennsylvania Game Commission",
+      "short_name": "PA Game Commission",
+      "location": "Pennsylvania",
+      "website": "https://www.pa.gov/agencies/pgc",
+      "cams_page": "https://www.pa.gov/agencies/pgc/wildlife/wildlife-viewing/wildlife-cams",
+      "timezone": "America/New_York",
+      "hours": { "start": "07:00", "end": "18:00" },
+      "hours_notes": "The cams run all day and night, but are watched in daylight only: after dark they switch to black-and-white night vision and the eagles sit still on the nest."
     }
   ],
   "animals": [
@@ -388,7 +399,9 @@
     { "slug": "japanese-macaque", "name": "Japanese Macaques" },
     { "slug": "jamaican-iguana", "name": "Jamaican Iguanas" },
     { "slug": "lizard", "name": "Lizards" },
-    { "slug": "seal", "name": "Seals" }
+    { "slug": "seal", "name": "Seals" },
+    { "slug": "bald-eagle", "name": "Bald Eagles" },
+    { "slug": "snow-goose", "name": "Snow Geese" }
   ],
   "cams": [
     {
@@ -1966,6 +1979,47 @@
       "enabled": false,
       "alerts": false,
       "via": "zoo-site",
+      "trial": true
+    },
+    {
+      "slug": "pgc-farm-country-eagles",
+      "name": "Farm Country Bald Eagles",
+      "site": "pa-game-commission",
+      "animals": ["bald-eagle"],
+      "source": { "type": "hdontap", "snapshot": "hdontap_lancaster-eagles_ptz-cam-HDOT-multicam" },
+      "page": "https://hdontap.com/stream/795150/pennsylvania-farm-country-bald-eagle-live-cams/",
+      "enabled": true,
+      "trial": true,
+      "ignore": [
+        [[0.0, 0.0], [0.30, 0.0], [0.30, 0.30], [0.0, 0.30]],
+        [[0.78, 0.92], [1.0, 0.92], [1.0, 1.0], [0.78, 1.0]]
+      ],
+      "ignore_notes": "The burned-in LIVE badge (top left) and the timestamp (bottom right), which changes in every snapshot.",
+      "detection": { "shadow_filter": true, "cooldown_min": 180 },
+      "note": "A wild bald eagle nest in Lancaster County, active about December to July. An eagle is often on the nest, so alerts are spaced at least 3 hours apart."
+    },
+    {
+      "slug": "pgc-hanover-eagles",
+      "name": "Hanover Bald Eagles",
+      "site": "pa-game-commission",
+      "animals": ["bald-eagle"],
+      "page": "https://hdontap.com/stream/204942/hanover-eagles-nest-live-cam/",
+      "enabled": false,
+      "alerts": false,
+      "via": "hdontap",
+      "why": "No snapshot of the nest to watch",
+      "trial": true
+    },
+    {
+      "slug": "pgc-snow-geese",
+      "name": "Snow Geese (Middle Creek)",
+      "site": "pa-game-commission",
+      "animals": ["snow-goose"],
+      "page": "https://hdontap.com/stream/387619/pennsylvania-snow-geese-live-webcam/",
+      "enabled": false,
+      "alerts": false,
+      "via": "hdontap",
+      "why": "Open water that's always moving, so no alerts",
       "trial": true
     }
   ],

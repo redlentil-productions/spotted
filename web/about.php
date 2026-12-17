@@ -15,9 +15,9 @@ page_header('About Spotted');
 ?>
 <article class="about">
   <h1>About Spotted</h1>
-  <p class="lede">Zoo camera feeds are wonderful, but the animals spend a lot of the day asleep or out of view. Spotted watches the camera feeds
+  <p class="lede">Zoo and wildlife camera feeds are wonderful, but the animals spend a lot of the day asleep or out of view. Spotted watches the camera feeds
     for you and sends an email when something is moving, so you can tune in while they're up and about.</p>
-  <p>It's an unofficial fan project, built for fun and not for profit. It isn't affiliated with or endorsed by any zoo.
+  <p>It's an unofficial fan project, built for fun and not for profit. It isn't affiliated with or endorsed by any zoo or wildlife agency.
     Right now it watches the public camera feeds of <?= $siteLinks ?>.</p>
 
   <h2 id="how">How it works</h2>
@@ -58,16 +58,16 @@ page_header('About Spotted');
       is sent to us.</li>
   </ul>
 
-  <h3>For the zoos and their animals</h3>
+  <h3>For the camera owners and their animals</h3>
   <ul>
-    <li><strong>Only public images.</strong> Spotted uses camera feeds that zoos already share openly with the public, and
+    <li><strong>Only public images.</strong> Spotted uses camera feeds that zoos and wildlife agencies already share openly with the public, and
       leaves out any camera feed whose owner has limited where it can be shown.</li>
     <li><strong>A light touch.</strong> A handful of still images every five minutes, only while the cameras are
       meant to be on, is far less than one person watching the stream. Spotted never records video.</li>
-    <li><strong>Visitors go back to the zoo.</strong> Every alert and every camera feed links to the zoo's own live stream, and
+    <li><strong>Visitors go back to the source.</strong> Every alert and every camera feed links to its owner's own live stream, and
       only the most recent few hundred snapshots are kept here.</li>
     <li><strong>Nothing changes for the animals.</strong> Spotted only looks at pictures that are already online. It
-      has no connection to the zoos' cameras or systems.</li>
+      has no connection to the cameras or the systems behind them.</li>
   </ul>
 
   <h3>Under the hood</h3>
@@ -87,10 +87,10 @@ page_header('About Spotted');
   <p>That means you're welcome to use it, change it and run your own copy, for your favorite zoo or anything else.
     In return, if you share it or run a changed version as a website, you must make your source code available to
     its users under the same license. That keeps Spotted and everything built from it open for everyone.</p>
-  <p class="fine">The license covers Spotted's code. The camera images belong to the zoos that publish them.</p>
+  <p class="fine">The license covers Spotted's code. The camera images belong to the zoos and agencies that publish them.</p>
 
   <h2 id="support">Love the animals?</h2>
-  <p>The real work is done by the zoos and their keepers. If you enjoy the camera feeds, please visit or support them:
+  <p>The real work is done by the zoos, their keepers and the wildlife agencies. If you enjoy the camera feeds, please visit or support them:
     <?= implode(', ', array_map(fn($z) => '<a href="' . h($z['website'] ?? $z['cams_page'] ?? '#') . '" target="_blank" rel="noopener">' . h($z['name']) . '</a>', $zs)) ?>.</p>
   <p><a href="./">&larr; Back to the camera feeds</a></p>
 </article>

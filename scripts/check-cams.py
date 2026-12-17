@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "watcher"))
 from sources import problems as source_problems  # noqa: E402
 
 # Why a feed can't be watched (see "via" on cams with "alerts": false). Keep in step with FEED_VIA in lib.php.
-VIA = {"youtube", "zoolife", "earthcam", "zoo-site", "busy"}
+VIA = {"youtube", "zoolife", "earthcam", "zoo-site", "busy", "hdontap"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
@@ -82,6 +82,8 @@ def check(cfg: dict) -> list[str]:
                 errors.append(f"cam {s!r}: youtube must be an 11-character video id")
             if "youtube_channel" in c and not re.match(r"^UC[A-Za-z0-9_-]{22}$", str(c["youtube_channel"])):
                 errors.append(f"cam {s!r}: youtube_channel must be a channel id (UC…)")
+            if "why" in c and not (isinstance(c["why"], str) and c["why"].strip()):
+                errors.append(f"cam {s!r}: why must be a short sentence")
             if not str(c.get("page", "")).startswith("https://"):
                 errors.append(f"cam {s!r}: a cam without alerts needs an https page to link to")
         if c.get("hidden") and c.get("enabled"):

@@ -104,7 +104,8 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   `sites` list, each cam's `site`, `?site=` links and `site` subscription rules. They were `zoo` until Dec 2026.
   The PHP still reads an old `cams.json` (`zoos`, `zoo`) and old `?zoo=` and `?tab=zoos` links, but the old PHP
   can't read the new `cams.json`: deploy the PHP files before `private/cams.json`, or the site breaks and
-  `trigger.php` stops starting the watcher. Site text about zoos themselves (the tagline, the About page) stays.
+  `trigger.php` stops starting the watcher. Since the Pennsylvania Game Commission was added (Dec 17), the tagline,
+  About page and signup email say "zoo and wildlife camera feeds"; the alert email subject is unchanged.
 
 - New cams start with `"trial": true`: watched, and detections stored on the site with no alerts (the watcher
   sends `trial=1`; `sighting.php` also checks its own `cams.json`). Visitors see them with a "Calibrating" badge
@@ -133,6 +134,11 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
     `sNN.ipcamlive.com` server, so testing locally needs that host allowed too.
   - **camzone:** `https://<channel>.preview.api.camzonecdn.com/previewimage` (San Diego Zoo, Safari Park,
     SeaWorld). One host per channel. San Diego replays the day's footage after dark, so its hours end at 16:30.
+  - **hdontap:** `https://portal.hdontap.com/snapshot/<snapshot>` (Pennsylvania Game Commission). The name is in
+    the stream page's player settings (`previewImg`, or `previews` on multi-camera pages); `robots.txt` allows only
+    `/snapshot/`. 500×281 or 640×360, `slow`. The images carry a LIVE badge and a timestamp, masked with `ignore`.
+    The cams run all night in night vision, so the site's hours are daylight only. Nest cams use a 3-hour
+    `cooldown_min`, since an eagle is often on the nest.
   - To check an Ozolio embed (`EMB_…`) for a domain lock, call
     `relay.ozolio.com/ses.api?cmd=init&oid=<id>&ver=5&channel=0&control=1&document=https%3A%2F%2Fspotted.lentil.red%2F`:
     it answers with the session and the cam's directory page (`home`). `EMB_` and `CID_` IDs are separate: the same
@@ -172,5 +178,8 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   thresholds (0.0012) since Dec 13; check its trial detections before drawing `ignore` areas. Its Europe/London hours (10:00–16:00) start the cron window at 05:00 Eastern; zoos in Australia
   or New Zealand would run it through the US night. Everything else outside North America was YouTube, Streamdays
   (bot challenge) or sign-in only (see `docs/cam-survey-international.md`).
+- State wildlife agencies: the Pennsylvania Game Commission (Dec 17). Farm Country's eagle nest is watched on trial,
+  daylight only, with a 3-hour cooldown; Hanover's eagles and Middle Creek's snow geese are link-only cards. After about a
+  week of trial detections, the user decides whether nest motion alerts are useful (see `docs/cam-survey.md`).
 - Next (step 4), before many cams leave trial: a per-subscriber email limit or digest, ntfy topics per zoo and
   animal, and alert subjects that name the zoo.

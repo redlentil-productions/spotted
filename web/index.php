@@ -143,7 +143,7 @@ $ext = '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill=
 $play = '<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>';
 $lens = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 
-page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' cam alerts' : 'Spotted: zoo cam alerts');
+page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' cam alerts' : 'Spotted: zoo and wildlife cam alerts');
 ?>
 <?php /* An accordion: open by default. Collapsing it is remembered in this browser (browse.js), and the script
    after the summary closes it again before it's drawn. Without JavaScript it still opens and closes. */ ?>
@@ -234,7 +234,7 @@ page_header(count($sites) === 1 ? 'Spotted: ' . reset($sites)['short_name'] . ' 
             <?php endif; ?>
             <div class="body">
               <h3><?= h($cam['name']) ?></h3>
-              <p class="meta"><?php if (count($sites) > 1 && $z): ?><?= h($z['short_name'] ?? $z['name']) ?> · <?php endif; ?><?= h($via['why']) ?></p>
+              <p class="meta"><?php if (count($sites) > 1 && $z): ?><?= h($z['short_name'] ?? $z['name']) ?> · <?php endif; ?><?= h($cam['why'] ?? $via['why']) ?></p>
               <p class="links"><a href="<?= h($cam['page']) ?>" target="_blank" rel="noopener" class="out"><?= h($via['action']) ?><?= $ext ?><span class="sr"> (opens <?= h($via['host']) ?>)</span></a></p>
             </div>
           </article>

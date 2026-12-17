@@ -5,7 +5,7 @@ A cam in cams.json names its source:
     "source": { "type": "ozolio", "id": "EMB_NMXR000006D3" }
 
 Types: ozolio (id), hls (url of the .m3u8 playlist), twitch (channel),
-ipcamlive (alias), camzone (channel).
+ipcamlive (alias), camzone (channel), hdontap (snapshot).
 Each type is a Source subclass registered in SOURCES. To add a provider, write a
 subclass that sets `type` and `required` and implements fetch(), and prepare() if
 it needs to look something up (a stream server, a token) before the burst starts.
@@ -265,7 +265,24 @@ class Camzone(Source):
         return self.get_image(self.URL.format(channel=self.conf["channel"]))
 
 
-SOURCES: dict[str, type[Source]] = {cls.type: cls for cls in (Ozolio, HLS, Twitch, IPCamLive, Camzone)}
+class HDOnTap(Source):
+    """HDOnTap cams (the Pennsylvania Game Commission's, among others): the public snapshot
+    of a stream, 500x281 or 640x360, refreshed about every 2.5 minutes.
+
+    "snapshot" is the name in the stream page's player settings (previewImg, or previews on
+    pages with several cameras). portal.hdontap.com's robots.txt allows /snapshot/ only.
+    """
+
+    type = "hdontap"
+    required = ("snapshot",)
+    slow = True
+    URL = "https://portal.hdontap.com/snapshot/{snapshot}"
+
+    def fetch(self) -> bytes | None:
+        return self.get_image(self.URL.format(snapshot=self.conf["snapshot"]))
+
+
+SOURCES: dict[str, type[Source]] = {cls.type: cls for cls in (Ozolio, HLS, Twitch, IPCamLive, Camzone, HDOnTap)}
 
 
 def problems(conf: object) -> list[str]:
