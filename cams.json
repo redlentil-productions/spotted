@@ -417,7 +417,8 @@
         [[0.31, 0.60], [0.37, 0.56], [0.50, 0.57], [0.555, 0.63], [0.56, 0.74], [0.54, 0.82], [0.43, 0.83], [0.36, 0.74], [0.31, 0.66]]
       ],
       "ignore_notes": "Outside the enclosure (visitor paths, fence, trees, glass panels), and the middle of the pond, where the floating disc drifts (it set off every otter alert on Dec 12). Rocks, logs, banks and the pond's edges stay watched.",
-      "detection": { "shadow_filter": true }
+      "detection": { "shadow_filter": true, "ignore_color": { "hsv_min": [98, 70, 170], "hsv_max": [116, 255, 255], "min_frac": 0.35 } },
+      "detection_notes": "ignore_color is the blue floating disc: it drifts all over the pond, so its color is skipped instead of masking the water."
     },
     {
       "slug": "red-panda-indoor",
@@ -441,10 +442,12 @@
       "enabled": true,
       "ignore": [
         [[0.0, 0.64], [0.09, 0.64], [0.09, 0.86], [0.0, 0.86]],
-        [[0.09, 0.73], [0.17, 0.73], [0.17, 0.84], [0.09, 0.84]]
+        [[0.09, 0.73], [0.17, 0.73], [0.17, 0.84], [0.09, 0.84]],
+        [[0.96, 0.00], [1.00, 0.00], [1.00, 1.00], [0.93, 1.00]]
       ],
-      "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade), and the mossy log beside it (shade set off two false alerts on Dec 12).",
-      "detection": { "shadow_filter": true, "min_blob_frac": 0.0025, "min_total_frac": 0.0025 }
+      "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade), and the mossy log beside it (shade set off two false alerts on Dec 12). Also the red building wall at the right edge (Dec 20).",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0025, "min_total_frac": 0.0025, "chroma_threshold": 0.2 },
+      "detection_notes": "In low winter sun, grass going between sun and shade changes color by 0.14-0.19; a red panda against it by about 0.26. Hence the higher chroma_threshold."
     },
     {
       "slug": "spider-monkey-indoor",
@@ -526,7 +529,8 @@
       "trial": true,
       "ignore": [],
       "ignore_notes": "Not drawn yet: first snapshot was in night mode.",
-      "detection": { "shadow_filter": true }
+      "detection": { "shadow_filter": true, "ignore_color": { "hsv_min": [98, 70, 170], "hsv_max": [116, 255, 255], "min_frac": 0.35 } },
+      "detection_notes": "ignore_color is the blue floating disc: it drifts all over the pond, so its color is skipped instead of masking the water."
     },
     {
       "slug": "franklin-park-gorilla",
@@ -601,8 +605,12 @@
       "page": "https://www.ozolio.com/explore/CCHK00001308",
       "enabled": true,
       "trial": true,
-      "ignore": [],
-      "detection": { "shadow_filter": true }
+      "ignore": [
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.28], [0.00, 0.28]],
+        [[0.54, 0.00], [0.74, 0.00], [0.72, 0.60], [0.56, 0.60]]
+      ],
+      "ignore_notes": "The treetops and the big trunk in the middle, where patches of sun moved in the trial detections.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.006, "min_total_frac": 0.0075 }
     },
     {
       "slug": "bronx-gorilla-2",
@@ -748,7 +756,10 @@
       "page": "https://www.ozolio.com/explore/XHPJ00001065",
       "enabled": true,
       "trial": true,
-      "ignore": [],
+      "ignore": [
+        [[0.78, 0.00], [1.00, 0.00], [1.00, 0.36], [0.78, 0.26]]
+      ],
+      "ignore_notes": "Visitors behind the right-hand windows. The bears walk in front of the middle window, so it is left in.",
       "detection": { "shadow_filter": true }
     },
     {
@@ -807,7 +818,11 @@
       "page": "https://www.ozolio.com/explore/MMVG00001A6A",
       "enabled": true,
       "trial": true,
-      "ignore": []
+      "ignore": [
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.36], [0.75, 0.33], [0.62, 0.21], [0.45, 0.21], [0.42, 0.31], [0.00, 0.42]]
+      ],
+      "ignore_notes": "Visitors on the ramps, the whale skeleton and the walls. The tops of the rocks, where penguins stand, are left in.",
+      "detection": { "min_blob_frac": 0.006, "min_total_frac": 0.0075 }
     },
     {
       "slug": "clearwater-sea-turtle",
@@ -867,8 +882,12 @@
       "page": "https://www.zoonewengland.org/stone-zoo/live-cams/",
       "enabled": true,
       "trial": true,
-      "ignore": [],
-      "detection": { "shadow_filter": true }
+      "ignore": [
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.36], [0.00, 0.40]],
+        [[0.00, 0.00], [0.10, 0.00], [0.12, 0.50], [0.14, 0.85], [0.22, 1.00], [0.00, 1.00]]
+      ],
+      "ignore_notes": "The road and houses behind the fence, and the near tree trunk and rock at the left edge, where moving sunlight set off most trial detections.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0075, "min_total_frac": 0.0095 }
     },
     {
       "slug": "stone-zoo-cougar",
@@ -902,7 +921,10 @@
       "page": "https://www.georgiaaquarium.org/webcam/southern-sea-otter-webcam/",
       "enabled": true,
       "trial": true,
-      "ignore": []
+      "ignore": [
+        [[0.58, 0.37], [0.82, 0.37], [0.82, 0.62], [0.78, 0.95], [0.60, 0.95]]
+      ],
+      "ignore_notes": "The glare of the lamp on the water, which never stops moving. The otters are still seen in the rest of the pool."
     },
     {
       "slug": "georgia-beluga",
@@ -1055,8 +1077,12 @@
       "page": "https://www.houstonzoo.org/explore/webcams/elephant-yard-cam/",
       "enabled": true,
       "trial": true,
-      "ignore": [],
-      "detection": { "shadow_filter": true },
+      "ignore": [
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.22], [0.00, 0.25]],
+        [[0.00, 0.40], [0.09, 0.40], [0.09, 1.00], [0.00, 1.00]]
+      ],
+      "ignore_notes": "Trees and buildings beyond the yard, and the bushes and fence post at the left edge.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0055, "min_total_frac": 0.007 },
       "note": "Stream URL follows Ant Media's standard layout and couldn't be fetched from the dev environment (port 5443): check the first runs' logs."
     },
     {
@@ -1168,8 +1194,12 @@
       "page": "https://www.elpasozoo.org/zoo-cams/sea-lion-cam-outside",
       "enabled": true,
       "trial": true,
-      "ignore": [],
-      "detection": { "shadow_filter": true }
+      "ignore": [
+        [[0.00, 0.50], [0.30, 0.53], [0.45, 0.56], [0.62, 0.61], [0.75, 0.57], [0.87, 0.52], [1.00, 0.45], [1.00, 1.00], [0.00, 1.00]],
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.15], [0.80, 0.13], [0.40, 0.14], [0.25, 0.24], [0.00, 0.38]]
+      ],
+      "ignore_notes": "Visitors at the glass, the glass and the rock in front of the pool, and the shade sails overhead. The pool, the haul-out rock and the waterfall stay watched.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0115, "min_total_frac": 0.0145 }
     },
     {
       "slug": "el-paso-penguin",
@@ -1501,11 +1531,12 @@
       "enabled": true,
       "trial": true,
       "ignore": [
+        [[0.20, 0.30], [0.50, 0.28], [0.50, 0.50], [0.33, 0.56], [0.18, 0.54]],
         [[0.00, 0.08], [0.25, 0.04], [0.40, 0.08], [0.40, 0.32], [0.20, 0.38], [0.00, 0.36]],
         [[0.57, 0.13], [0.80, 0.13], [0.80, 0.60], [0.57, 0.60]],
         [[0.00, 0.72], [0.25, 0.72], [0.27, 1.00], [0.00, 1.00]]
       ],
-      "ignore_notes": "The water inflow at the top left, the hanging branch and the bubbles at the bottom left, with room for the camera's two positions. The plant bed is left in."
+      "ignore_notes": "The water inflow at the top left (and the splash below it, since Dec 21), the hanging branch and the bubbles at the bottom left, with room for the camera's two positions. The plant bed is left in."
     },
     {
       "slug": "sdsp-platypus-2",
@@ -1517,9 +1548,11 @@
       "enabled": true,
       "trial": true,
       "ignore": [
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.30], [0.70, 0.25], [0.00, 0.15]],
         [[0.00, 0.14], [0.11, 0.14], [0.11, 0.70], [0.00, 0.70]]
       ],
-      "ignore_notes": "The pale shape at the left edge (a reflection on the glass, in every trial detection)."
+      "ignore_notes": "The pale shape at the left edge (a reflection on the glass, in every trial detection), and the rippling water surface along the top.",
+      "detection": { "min_blob_frac": 0.0055, "min_total_frac": 0.0065 }
     },
     {
       "slug": "seaworld-penguin",
@@ -1564,8 +1597,11 @@
       "page": "https://www.marwell.org.uk/keep-in-touch/webcams/",
       "enabled": true,
       "trial": true,
-      "ignore": [],
-      "detection": { "shadow_filter": true, "min_blob_frac": 0.0012, "min_total_frac": 0.0012 }
+      "ignore": [
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.48], [0.00, 0.49]]
+      ],
+      "ignore_notes": "Trees and sky above the flamingos.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.0024, "min_total_frac": 0.0024 }
     },
     {
       "slug": "monterey-sea-otters",

@@ -90,6 +90,12 @@ def check(cfg: dict) -> list[str]:
             errors.append(f"cam {s!r}: a hidden cam can't be enabled")
         if c.get("enabled"):
             errors.extend(f"cam {s!r}: {p}" for p in source_problems(c.get("source")))
+        color = (c.get("detection") or {}).get("ignore_color")
+        if color is not None:
+            ranges = [color.get("hsv_min"), color.get("hsv_max")]
+            if not all(isinstance(r, list) and len(r) == 3 and all(isinstance(v, int) and 0 <= v <= 255 for v in r)
+                       for r in ranges) or not 0 < color.get("min_frac", 0) <= 1:
+                errors.append(f"cam {s!r}: ignore_color needs hsv_min and hsv_max (3 numbers, 0-255) and min_frac (0-1)")
 
     for a in sorted(animals - used_animals):
         errors.append(f"animal {a!r}: no cam shows it")

@@ -89,6 +89,16 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
 - Tune from real images, not guesses. Draw a proposed `ignore` polygon over several alert images and look at it
   before committing. Most Beardsley cams move between a few camera positions during the day, so a mask in 0–1
   coordinates lands in slightly different places: check it on images from each position.
+- Detection thresholds are fractions of the *watched* area, so a big `ignore` mask makes a cam more sensitive. When a
+  mask covers more than about a quarter of the picture, raise `min_blob_frac` and `min_total_frac` to match
+  (base value divided by the fraction still watched).
+- `detection.ignore_color` (HSV range plus `min_frac`) skips movement that is mostly one color: the blue floating disc in
+  the Beardsley and Stone Zoo otter ponds, which drifts everywhere, so masks can't follow it. An otter pushing the disc
+  can be skipped with it; one swimming clear of it isn't.
+- The watcher skips a pair of frames when the camera switched between color and night vision, and drops partly decoded
+  video frames (the last good row smeared downward, seen on Houston's elephants).
+- The site keeps only the newest `keep_sightings` images over all cams (300, about one day with 80 cams), so review
+  within a day.
 - Things already tried and rejected, so don't re-propose them without new evidence:
   - A thin-shape filter for swaying ropes (spider monkey cam): ropes that move enough to trigger are as wide as
     real animals, which are often half-hidden.

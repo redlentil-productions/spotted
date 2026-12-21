@@ -51,6 +51,14 @@ def decode(jpeg: bytes) -> np.ndarray | None:
     return img
 
 
+def is_smeared(img: np.ndarray) -> bool:
+    """A partly decoded video frame: the last good row is repeated down the rest of the picture."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    repeated = np.abs(np.diff(gray, axis=0)).mean(axis=1) < 2
+    detailed = gray.std(axis=1)[1:] > 10  # plain rows (a dark cam, black bars) don't count
+    return float((repeated & detailed).mean()) > 0.2
+
+
 def work_frame(img: np.ndarray, width: int) -> dict:
     """Downscaled versions of a snapshot used for comparison."""
     h, w = img.shape[:2]
@@ -62,7 +70,21 @@ def work_frame(img: np.ndarray, width: int) -> dict:
     col = small.astype(np.float32)
     total = col.sum(axis=2, keepdims=True)
     chroma = col / np.maximum(total, 1.0)
-    return {"gray": gray, "chroma": chroma, "total": total[..., 0]}
+    hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
+    return {"gray": gray, "chroma": chroma, "total": total[..., 0], "hsv": hsv,
+            "saturation": float(hsv[..., 1].mean())}
+
+
+def night_switch(a: dict, b: dict) -> bool:
+    """Whether the camera went between color and black-and-white night vision."""
+    low, high = sorted((a["saturation"], b["saturation"]))
+    return low < 12 and high > 30
+
+
+def ignored_color(a: dict, b: dict, color: dict) -> np.ndarray:
+    """Pixels that have the ignored color (such as a floating toy's) in either frame."""
+    lo, hi = np.array(color["hsv_min"], np.uint8), np.array(color["hsv_max"], np.uint8)
+    return (cv2.inRange(a["hsv"], lo, hi) | cv2.inRange(b["hsv"], lo, hi)) > 0
 
 
 def build_mask(shape: tuple[int, int], ignore: list) -> np.ndarray:
@@ -99,9 +121,11 @@ def motion_between(a: dict, b: dict, mask: np.ndarray, det: dict) -> dict:
     binary = cv2.dilate(binary, kernel, iterations=2)
     changed = float((binary > 0).sum()) / area
     lighting = changed > det["lighting_frac"]
-    blobs, shadows, kept_px = [], [], 0
+    blobs, shadows, toys, kept_px = [], [], [], 0
     if not lighting:
         evidence = color_change(a, b, det) if det.get("shadow_filter") else None
+        color = det.get("ignore_color")
+        toy = ignored_color(a, b, color) if color else None
         contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         for c in contours:
             if cv2.contourArea(c) / area < det["min_blob_frac"]:
@@ -111,6 +135,9 @@ def motion_between(a: dict, b: dict, mask: np.ndarray, det: dict) -> dict:
             cv2.drawContours(blob, [c], -1, 255, thickness=cv2.FILLED)
             inside = (blob > 0) & (binary > 0)
             px = int(inside.sum())
+            if toy is not None and px and float(toy[inside].mean()) >= color["min_frac"]:
+                toys.append(box)  # mostly the floating toy, where it was or where it went
+                continue
             if evidence is not None and px and float(evidence[inside].mean()) < det["min_evidence_frac"]:
                 shadows.append(box)  # only brightness changed: a shadow or light patch
                 continue
@@ -118,7 +145,7 @@ def motion_between(a: dict, b: dict, mask: np.ndarray, det: dict) -> dict:
             kept_px += px
     score = kept_px / area
     moving = (not lighting) and bool(blobs) and score >= det["min_total_frac"]
-    return {"changed": score, "raw_changed": changed, "blobs": blobs, "shadows": shadows,
+    return {"changed": score, "raw_changed": changed, "blobs": blobs, "shadows": shadows, "toys": toys,
             "lighting": lighting, "moving": moving}
 
 
@@ -247,6 +274,9 @@ def main() -> int:
             results = dict(zip(sources, pool.map(lambda s: s.fetch(), sources.values())))
         for slug, jpeg in results.items():
             img = decode(jpeg) if jpeg else None
+            if img is not None and is_smeared(img):
+                print(f"{slug}: broken frame skipped")
+                continue
             if img is not None:
                 bursts[slug].append((jpeg, img))
 
@@ -280,6 +310,10 @@ def main() -> int:
                 pairs.append({"changed": 0.0, "raw_changed": 0.0, "blobs": [], "shadows": [],
                               "lighting": False, "moving": False, "resized": True})
                 continue
+            if night_switch(a, b):
+                pairs.append({"changed": 0.0, "raw_changed": 0.0, "blobs": [], "shadows": [],
+                              "lighting": False, "moving": False, "night": True})
+                continue
             if shape not in masks:
                 masks[shape] = build_mask(shape, cam.get("ignore", []))
             pairs.append(motion_between(a, b, masks[shape], det))
@@ -300,6 +334,8 @@ def main() -> int:
             status += " (lighting change ignored)"
         if any(p.get("resized") for p in pairs):
             status += " (frame size changed)"
+        if any(p.get("night") for p in pairs):
+            status += " (night vision switched)"
         note = ""
         cooldown_ok = time.time() - st["last_alert"] >= det["cooldown_min"] * 60
         if active:
@@ -325,9 +361,11 @@ def main() -> int:
             else:
                 note = f"confirming {st['streak']}/{det['confirm_runs']}"
         n_shadow = sum(len(p["shadows"]) for p in pairs)
+        n_toy = sum(len(p.get("toys", [])) for p in pairs)
         print(f"{slug}: {status} score={score:.4f} streak={st['streak']} "
               f"pairs={[round(p['changed'], 4) for p in pairs]}"
-              f"{f' shadows_ignored={n_shadow}' if n_shadow else ''} {note}")
+              f"{f' shadows_ignored={n_shadow}' if n_shadow else ''}"
+              f"{f' toys_ignored={n_toy}' if n_toy else ''} {note}")
         summary.append((slug, status, score, st["streak"], note))
 
     state_path.parent.mkdir(parents=True, exist_ok=True)
