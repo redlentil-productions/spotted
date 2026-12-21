@@ -25,8 +25,8 @@ return [
     // Minimum minutes between notifications for the same cam (on top of the watcher's own).
     'alert_cooldown_min' => 30,
 
-    // How many sighting images to keep on disk.
-    'keep_sightings' => 300,
+    // How many sighting images to keep on disk for each cam (about 1 GB in all with 80 cams at 40).
+    'keep_per_cam' => 40,
 
     // Used by private/trigger.php (Hostinger cron) to start the watcher workflow.
     // Fine-grained GitHub token: only this repository, Actions: Read and write.
