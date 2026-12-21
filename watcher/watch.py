@@ -54,9 +54,10 @@ def decode(jpeg: bytes) -> np.ndarray | None:
 def is_smeared(img: np.ndarray) -> bool:
     """A partly decoded video frame: the last good row is repeated down the rest of the picture."""
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    repeated = np.abs(np.diff(gray, axis=0)).mean(axis=1) < 2
-    detailed = gray.std(axis=1)[1:] > 10  # plain rows (a dark cam, black bars) don't count
-    return float((repeated & detailed).mean()) > 0.2
+    bottom = gray[-max(2, gray.shape[0] // 5):]
+    if bottom[-1].std() < 10:  # a plain last row (a dark cam, a black bar) says nothing
+        return False
+    return float(np.abs(bottom - bottom[-1]).mean(axis=1).max()) < 4
 
 
 def work_frame(img: np.ndarray, width: int) -> dict:
