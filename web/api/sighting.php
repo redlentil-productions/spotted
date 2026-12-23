@@ -90,12 +90,15 @@ if ($notify) {
     }
 }
 
-// Keep the uploads folder from growing forever.
-$keep = (int)(config()['keep_sightings'] ?? 300);
-$old = $pdo->query('SELECT id, image FROM sightings ORDER BY created_at DESC LIMIT 100000 OFFSET ' . max(1, $keep))->fetchAll();
-foreach ($old as $o) {
+// Keep the uploads folder from growing forever. The limit is per cam, so busy cams don't push out
+// the photos of quiet ones. Only this cam just gained a photo, so only its older ones need checking.
+$keep = max(1, (int)(config()['keep_per_cam'] ?? 40));
+$old = $pdo->prepare('SELECT id, image FROM sightings WHERE cam = ? ORDER BY created_at DESC, id DESC LIMIT 100000 OFFSET ' . $keep);
+$old->execute([$slug]);
+$delete = $pdo->prepare('DELETE FROM sightings WHERE id = ?');
+foreach ($old->fetchAll() as $o) {
     @unlink(__DIR__ . '/../uploads/' . $o['image']);
-    $pdo->prepare('DELETE FROM sightings WHERE id = ?')->execute([$o['id']]);
+    $delete->execute([$o['id']]);
 }
 
 echo json_encode(['ok' => true, 'trial' => $trial, 'notified' => $notify, 'emails' => $sent, 'image' => $rel]);
