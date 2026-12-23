@@ -97,8 +97,8 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
   can be skipped with it; one swimming clear of it isn't.
 - The watcher skips a pair of frames when the camera switched between color and night vision, and drops partly decoded
   video frames (the last good row smeared downward, seen on Houston's elephants).
-- The site keeps only the newest `keep_sightings` images over all cams (300, about one day with 80 cams), so review
-  within a day.
+- The site keeps the newest `keep_per_cam` images for each cam (default 40, since Dec 23; before that 300 over all
+  cams, about one day). Busy cams keep two or three days, quiet ones a week or more.
 - Things already tried and rejected, so don't re-propose them without new evidence:
   - A thin-shape filter for swaying ropes (spider monkey cam): ropes that move enough to trigger are as wide as
     real animals, which are often half-hidden.
