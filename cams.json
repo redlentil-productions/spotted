@@ -447,7 +447,7 @@
       ],
       "ignore_notes": "Shelter roof in the bottom-left corner (color shifts in shade), and the mossy log beside it (shade set off two false alerts on Dec 12). Also the red building wall at the right edge (Dec 20).",
       "detection": { "shadow_filter": true, "min_blob_frac": 0.0025, "min_total_frac": 0.0025, "chroma_threshold": 0.2 },
-      "detection_notes": "In low winter sun, grass going between sun and shade changes color by 0.14-0.19; a red panda against it by about 0.26. Hence the higher chroma_threshold."
+      "detection_notes": "In low winter sun, grass going between sun and shade changes color by 0.14-0.19; a red panda against it by about 0.26. Hence the higher chroma_threshold. Since about Dec 22 the camera pans between a wide view and closer views of the climbing frame; red pandas also come out of a door in the building wall, so only its far edge is masked."
     },
     {
       "slug": "spider-monkey-indoor",
@@ -771,7 +771,10 @@
       "page": "https://www.ozolio.com/explore/WQFT00000FF2",
       "enabled": true,
       "trial": true,
-      "ignore": [],
+      "ignore": [
+        [[0.00, 0.00], [0.14, 0.00], [0.13, 0.28], [0.00, 0.36]]
+      ],
+      "ignore_notes": "Visitors at the glass railing in the top-left corner (Dec 22).",
       "detection": { "shadow_filter": true }
     },
     {
@@ -922,9 +925,9 @@
       "enabled": true,
       "trial": true,
       "ignore": [
-        [[0.58, 0.37], [0.82, 0.37], [0.82, 0.62], [0.78, 0.95], [0.60, 0.95]]
+        [[0.48, 0.37], [0.82, 0.37], [0.82, 0.62], [0.78, 1.00], [0.48, 1.00]]
       ],
-      "ignore_notes": "The glare of the lamp on the water, which never stops moving. The otters are still seen in the rest of the pool."
+      "ignore_notes": "The glare of the lamp on the water, which never stops moving. Wide enough for the tighter framing seen on Dec 23. The otters are still seen in the rest of the pool."
     },
     {
       "slug": "georgia-beluga",
@@ -1078,11 +1081,11 @@
       "enabled": true,
       "trial": true,
       "ignore": [
-        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.22], [0.00, 0.25]],
-        [[0.00, 0.40], [0.09, 0.40], [0.09, 1.00], [0.00, 1.00]]
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.22], [0.32, 0.24], [0.00, 0.30]],
+        [[0.00, 0.28], [0.10, 0.28], [0.10, 1.00], [0.00, 1.00]]
       ],
-      "ignore_notes": "Trees and buildings beyond the yard, and the bushes and fence post at the left edge.",
-      "detection": { "shadow_filter": true, "min_blob_frac": 0.0055, "min_total_frac": 0.007 },
+      "ignore_notes": "Trees and buildings beyond the yard, the overhanging leaves at the top left, and the bushes and fence post at the left edge.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.006, "min_total_frac": 0.0075 },
       "note": "Stream URL follows Ant Media's standard layout and couldn't be fetched from the dev environment (port 5443): check the first runs' logs."
     },
     {
@@ -1196,10 +1199,10 @@
       "trial": true,
       "ignore": [
         [[0.00, 0.50], [0.30, 0.53], [0.45, 0.56], [0.62, 0.61], [0.75, 0.57], [0.87, 0.52], [1.00, 0.45], [1.00, 1.00], [0.00, 1.00]],
-        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.15], [0.80, 0.13], [0.40, 0.14], [0.25, 0.24], [0.00, 0.38]]
+        [[0.00, 0.00], [1.00, 0.00], [1.00, 0.62], [0.90, 0.62], [0.88, 0.20], [0.62, 0.12], [0.46, 0.20], [0.41, 0.33], [0.12, 0.33], [0.00, 0.45]]
       ],
-      "ignore_notes": "Visitors at the glass, the glass and the rock in front of the pool, and the shade sails overhead. The pool, the haul-out rock and the waterfall stay watched.",
-      "detection": { "shadow_filter": true, "min_blob_frac": 0.0115, "min_total_frac": 0.0145 }
+      "ignore_notes": "Visitors at the glass, the glass and the rock in front of the pool, the shade sails overhead, and the rock walls behind and to the right of the pool, where patches of sun move all day (Dec 22). The pool, the haul-out rocks and the waterfall stay watched.",
+      "detection": { "shadow_filter": true, "min_blob_frac": 0.015, "min_total_frac": 0.019 }
     },
     {
       "slug": "el-paso-penguin",
@@ -1531,12 +1534,13 @@
       "enabled": true,
       "trial": true,
       "ignore": [
-        [[0.20, 0.30], [0.50, 0.28], [0.50, 0.50], [0.33, 0.56], [0.18, 0.54]],
+        [[0.18, 0.30], [0.38, 0.20], [0.58, 0.20], [0.58, 0.52], [0.33, 0.58], [0.18, 0.54]],
         [[0.00, 0.08], [0.25, 0.04], [0.40, 0.08], [0.40, 0.32], [0.20, 0.38], [0.00, 0.36]],
         [[0.57, 0.13], [0.80, 0.13], [0.80, 0.60], [0.57, 0.60]],
         [[0.00, 0.72], [0.25, 0.72], [0.27, 1.00], [0.00, 1.00]]
       ],
-      "ignore_notes": "The water inflow at the top left (and the splash below it, since Dec 21), the hanging branch and the bubbles at the bottom left, with room for the camera's two positions. The plant bed is left in."
+      "ignore_notes": "The water inflow at the top left (and the splash below it, since Dec 21), the hanging branch and the bubbles at the bottom left, with room for the camera's two positions. The plant bed is left in.",
+      "detection": { "min_blob_frac": 0.0068, "min_total_frac": 0.0085 }
     },
     {
       "slug": "sdsp-platypus-2",

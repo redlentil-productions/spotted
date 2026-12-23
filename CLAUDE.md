@@ -104,6 +104,8 @@ The site is spotted.lentil.red on Hostinger shared hosting. Its root is the subd
     real animals, which are often half-hidden.
   - A texture (gradient) based shadow filter: sunlit leaf litter changes texture in shade. The color-change
     filter (`shadow_filter`) is what works.
+- Cams whose framing changes: Beardsley's outdoor red pandas (several pan and zoom positions since Dec 22), Georgia's
+  sea otters (a tighter view on Dec 23), San Diego's koalas (switches between views, so it has no masks), and Edmonton.
 - Decisions the user made: watch the otter pond except its middle, where the floating disc drifts; leave rope-sway
   alerts on the indoor spider monkey cam (they usually mean a monkey or keeper is nearby).
 - Ask before changing detection settings or masks that weren't requested.
